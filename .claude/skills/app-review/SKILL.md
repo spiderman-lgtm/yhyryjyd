@@ -208,6 +208,23 @@ user se pucho, `publish_plug`, phir `report_published`.
 
 Report `viasocket-review/reports/<app-slug>-<YYYY-MM-DD>.md` mein save karo aur chat mein short version do.
 
+**Default output = BUG LIST.** User sirf app ka naam de to chat mein sabse pehle ye ek numbered bug list do (P0 → P3),
+har galti ek line, kuch chhoota na ho (code, form, sample, connection, app details, publish, version, Bug-N, missing
+actions/triggers sab):
+
+```markdown
+## <App> — Bug list (X bugs: P0 a · P1 b · P2 c · P3 d) · Result: Approved/Rejected
+| # | Sev | Kahan (action → field / connection / plug) | Bug | Fix |
+|---|---|---|---|---|
+
+### Missing actions/triggers (banane hain)
+| Naam | Type | Kyun | API endpoint |
+
+### Unverified (check nahi ho paya)
+- ...
+```
+Uske baad dry run summary aur score short mein; poori detail report file mein.
+
 ```markdown
 # Review Report — <App>
 - Date · Plug link (DH URL) · Result: Approved/Rejected · Round: 1/2/3
@@ -285,6 +302,7 @@ User jab bhi bug, galti ya improvement bataye:
 6. Review ke dauraan nayi tarah ki galti mile → Section 6 mein add karo, same tareeke se.
 
 ## 10. Changelog
+- 2026-12-12: Default output ab numbered Bug list (app ka naam dene par) — user ki request.
 - 2026-12-12: Bug-1 joda (user ka bug) — ID field ka source help mein, aur missing Get/List action ko bug report karna. Example: OSuite Register Identity.
 - 2026-12-12: OSuite review round 2 — C10 label par secret wala rule (P0), testCode duplicate header, network/list_plugins/auth-versions limits jode.
 - 2026-12-12: Skill bani — manual process + plug-review 22 checks + code-runtime checklist + dh-workflow (dry run, review, publish, report) + OSuite learned checks ek file mein merge.
