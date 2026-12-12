@@ -126,6 +126,11 @@ Code checklist (`code-runtime.md`), har block par:
   2. Wo action plug mein us exact naam se maujood ho.
   3. Plug mein koi action wo ID nahi deta (na Get, na List, na Create ka output) → **bug**: help fix + missing **Get/List action** suggest karo (naam + API endpoint). Docs mein us ID ka REST endpoint hi nahi (ID app ke bahar se aata hai, jaise SDK) → action suggest mat karo; help mein exact batao ID kahan milti hai.
   4. Report mein `Bug-1` tag ke saath: action, field, abhi ka help, sahi help, missing action.
+- **Write actions ke required fields [Bug-2]** — har Create/Update/POST/PUT/PATCH action par:
+  1. Form mein **ek bhi required field nahi** (ya sirf path id) → red flag. API ke required body fields docs se nikalo; docs mein nahi → live run (user permission) ya API ka validation error padh kar confirm karo.
+  2. Code mein **hidden required**: optional field ke liye `throw new Error(...)` (jaise "Enter Fields or External IDs") → form mein required/clear help nahi = bug.
+  3. Payload khaali ja sakta hai (sab optional, filter sab hata de) → API error dega = bug.
+  4. Report mein `Bug-2` tag: action, kaunsa field required hona chahiye, abhi kya hai, API ka error (agar mila).
 - Form valid: `facts.fields` = `inputjson.inputFields`, `steps.root` top-level fields; valid JSON, unique keys, `"input groups"` exact spelling; har field code/dropdown/condition mein use; `visibilityCondition` real keys + single quotes; generators `context?.inputData?.<key>` padhein; triggers mein `aifield` nahi.
 - Stable keys: published version ki koi field/action/connection key rename/remove nahi; field ko input group mein move nahi.
 - Layout: parent → required → optional; 10-15+ fields par "Additional Fields"; objects = input groups; standalone help field sirf warning/prerequisite/trigger setup ke liye.
@@ -172,7 +177,7 @@ ya secret kabhi nahi.
 | 4 | Auth | P0 | C4–C6, F10 |
 | 5 | Matches API docs | P0 | C, V6 |
 | 6 | Every parameter once | P0 | G |
-| 7 | Fields mirror docs | P0 | G |
+| 7 | Fields mirror docs | P0 | G, Bug-2 (write actions ke required fields) |
 | 8 | Valid form | P0 | G |
 | 9 | Stable keys | P0 | G |
 | 10 | Safe payload + plain code | P1 | F2, F6, F15 |
@@ -290,6 +295,7 @@ Multi-app summary: `| App | Used ver | Latest ver | Lowest score | Status | Top 
 | Bug-# | Bug | Kahan dikhta hai | Linked check | Kaise pakdein |
 |---|---|---|---|---|
 | Bug-1 | Create (ya koi bhi) action mein ID field hai par help nahi batata ID kahan se aayegi; aur us ID ka Get/List action plug mein nahi hai | Field help, actions list | Step G "ID ka source", #20, #12 | Har ID field ka help padho → source action ka naam hai? wo action plug mein hai? nahi to help fix + Get/List action suggest. Example: OSuite → Register Identity → Agent ID |
+| Bug-2 | POST/write actions mein koi required field nahi, phir bhi run par error (API ko required fields chahiye; ya code optional field ke liye throw karta hai; ya payload khaali jaata hai) | Write action ka form + code | Step G "Write actions ke required fields", #7 | Har write action: required fields gino; 0 → API ke required fields confirm; code mein optional field par throw dhoondo. Example: Osiro Create Lead, Update Lead, Update Lead Visibility |
 
 ## 8. Limits
 - viaSocket ke apne plugs: sirf padhna + feedback; edit nahi.
@@ -311,6 +317,7 @@ User jab bhi bug, galti ya improvement bataye:
 6. Review ke dauraan nayi tarah ki galti mile → Section 6 mein add karo, same tareeke se.
 
 ## 10. Changelog
+- 2026-12-12: Bug-2 joda (user ka bug) — POST actions bina required fields ke error dete hain. Osiro mein pakda nahi gaya tha.
 - 2026-12-12: Osiro review se 8 learned checks (broken OpenAPI, nested try, help vs code, list shape, null samples, tag dropdown, UI webhooks, do APIs).
 - 2026-12-12: Network fetch tip (curl via proxy), Make 403, Bug-1 mein "endpoint hi nahi to action suggest mat karo".
 - 2026-12-12: Default output ab numbered Bug list (app ka naam dene par) — user ki request.
