@@ -86,7 +86,7 @@ error format, rate limits, scopes, auth, saare hosts, webhook APIs.
 | C7 | testCode | P0 | Ek endpoint, preferably signed-in account (`/me`); latest version |
 | C8 | testCode shape [Learned] | P1 | Ek `try` → `response?.data`, `catch (error) { throw error; }`; 200 error body par `throw new Error(response?.data?.error)`; errorComponent nahi |
 | C9 | testCode permission [Learned] | P1 | Endpoint ko admin key chahiye → non-admin connect nahi kar payega: halka endpoint lo ya help mein likho |
-| C10 | Label | P2 | `label.path` bare path, real connection par account ki apni value dikhe (naam/email), "undefined" nahi |
+| C10 | Label | P0 | `label.path` bare path, real connection par account ki apni value dikhe (naam/email/org), "undefined" nahi. **API key / secret (masked bhi) label kabhi nahi** [Learned] |
 | C11 | Fields | P2 | Har field ka API key, secrets `password` type, generic label, placeholder = real format ki bare value |
 | C12 | Key guide/help [Manual] | P2 | Help mein menu path (kahan se key milegi) + sirf wo page jo key deta hai; link chalta ho |
 | C13 | Help link [Learned] | P3 | Help mein API docs ka link nahi — key wale page ka link |
@@ -252,6 +252,8 @@ Multi-app summary: `| App | Used ver | Latest ver | Lowest score | Status | Top 
 | OSuite | Action sample mein `viasocket_help` | H sample |
 | OSuite | Samples andaze se (docs mein example nahi) | H sample |
 | OSuite | Get Pairing dropdown khali — test data nahi, code sahi | J |
+| OSuite (round 2) | Connection label = API key (`nd_******20f`) | C10 |
+| OSuite (round 2) | testCode header khud set karta hai jabki requestParams bhejte hain | C8 |
 
 ## 7. Known bugs (team)
 
@@ -263,6 +265,9 @@ Multi-app summary: `| App | Used ver | Latest ver | Lowest score | Status | Top 
 - viaSocket ke apne plugs: sirf padhna + feedback; edit nahi.
 - Competitor pages block ho sakte hain → report mein likho.
 - Write actions live sirf permission se.
+- Is cloud session ka network app docs aur Zapier/Make/n8n/Pipedream block kar sakta hai → V1-V3 aur M3 "Unverified" likho, plug ke `metadata.aiContext` ke docs notes use karo, aur user ko batao kaunse hosts allow karne hain.
+- `list_plugins` 200 par kat jaata hai: plug na mile to id se `get/plugins?filter=getPluginDetails` ya user se link maango.
+- `list_auth_versions` `fields` ke saath 400 de sakta hai → bina `fields` ke call karo (client secret kabhi mat dikhao).
 
 ## 9. Is skill ko update karna (bug / improvement aane par)
 
@@ -275,4 +280,5 @@ User jab bhi bug, galti ya improvement bataye:
 6. Review ke dauraan nayi tarah ki galti mile → Section 6 mein add karo, same tareeke se.
 
 ## 10. Changelog
+- 2026-12-12: OSuite review round 2 — C10 label par secret wala rule (P0), testCode duplicate header, network/list_plugins/auth-versions limits jode.
 - 2026-12-12: Skill bani — manual process + plug-review 22 checks + code-runtime checklist + dh-workflow (dry run, review, publish, report) + OSuite learned checks ek file mein merge.
