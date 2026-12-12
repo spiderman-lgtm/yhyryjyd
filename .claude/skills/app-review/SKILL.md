@@ -276,6 +276,14 @@ Multi-app summary: `| App | Used ver | Latest ver | Lowest score | Status | Top 
 | OSuite | Get Pairing dropdown khali — test data nahi, code sahi | J |
 | OSuite (round 2) | Connection label = API key (`nd_******20f`) | C10 |
 | OSuite (round 2) | testCode header khud set karta hai jabki requestParams bhejte hain | C8 |
+| Osiro | OpenAPI ke schemas tute (Zod objects) → body fields docs mein nahi, plug ne andaze se banaye | #5/#6: body undocumented = ek JSON Body field + `Note:`, ya live confirm |
+| Osiro | Nested try (JSON.parse ke liye inner try/catch) | F1 |
+| Osiro | Help ek behaviour promise karta hai jo code nahi karta (empty tag → filter drop) | G text: help aur code match |
+| Osiro | List action raw response deta hai, `{ data, message }` nahi | F13 |
+| Osiro | Samples null | H sample |
+| Osiro | Tag naam text field jabki List Tags hai | G dropdown |
+| Osiro | Webhooks UI mein (ek URL, kai events) par trigger 0 | A8, I (manual trigger + event filter) |
+| Osiro | Docs mein do APIs (key wali Hunter + org API bina auth docs) | V5: sirf wahi API jiska auth documented |
 
 ## 7. Known bugs (team)
 
@@ -303,6 +311,7 @@ User jab bhi bug, galti ya improvement bataye:
 6. Review ke dauraan nayi tarah ki galti mile → Section 6 mein add karo, same tareeke se.
 
 ## 10. Changelog
+- 2026-12-12: Osiro review se 8 learned checks (broken OpenAPI, nested try, help vs code, list shape, null samples, tag dropdown, UI webhooks, do APIs).
 - 2026-12-12: Network fetch tip (curl via proxy), Make 403, Bug-1 mein "endpoint hi nahi to action suggest mat karo".
 - 2026-12-12: Default output ab numbered Bug list (app ka naam dene par) — user ki request.
 - 2026-12-12: Bug-1 joda (user ka bug) — ID field ka source help mein, aur missing Get/List action ko bug report karna. Example: OSuite Register Identity.
