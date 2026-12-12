@@ -121,6 +121,11 @@ Code checklist (`code-runtime.md`), har block par:
 - Types docs jaisi: number, boolean, date (date field date type + sahi format; user kabhi timestamp compute na kare). Kai values → multiselect/`list`.
 - Enums → dropdown, API ki asli values. Banaya hua value nahi [Learned: OSuite "snapshot"]. Sirf ek documented value → field mat banao, code bheje [Learned].
 - Id → dynamic dropdown (API list karti ho to), parents ke saath; options mein `sample`; paging/search sirf API support kare to; dry run mein non-empty list, khali account par clear message. Text id sirf Update/Delete ke record ke liye.
+- **ID ka source [Bug-1]** — har action (khaas kar Create) ke har ID field ke liye (agent_id, contact_id, action_id…):
+  1. Help mein likha ho ki ID **kahan se milegi**, plug ke **exact action naam** ke saath ("You can get it from List Pairings or Get Pairing."), ya agar user khud naya ID banata hai to saaf likho ("Your own unique ID for the new agent, e.g. agent-007").
+  2. Wo action plug mein us exact naam se maujood ho.
+  3. Plug mein koi action wo ID nahi deta (na Get, na List, na Create ka output) → **bug**: help fix + missing **Get/List action** suggest karo (naam + API endpoint). Endpoint docs mein confirm na ho to "endpoint unverified" likho.
+  4. Report mein `Bug-1` tag ke saath: action, field, abhi ka help, sahi help, missing action.
 - Form valid: `facts.fields` = `inputjson.inputFields`, `steps.root` top-level fields; valid JSON, unique keys, `"input groups"` exact spelling; har field code/dropdown/condition mein use; `visibilityCondition` real keys + single quotes; generators `context?.inputData?.<key>` padhein; triggers mein `aifield` nahi.
 - Stable keys: published version ki koi field/action/connection key rename/remove nahi; field ko input group mein move nahi.
 - Layout: parent → required → optional; 10-15+ fields par "Additional Fields"; objects = input groups; standalone help field sirf warning/prerequisite/trigger setup ke liye.
@@ -172,7 +177,7 @@ ya secret kabhi nahi.
 | 9 | Stable keys | P0 | G |
 | 10 | Safe payload + plain code | P1 | F2, F6, F15 |
 | 11 | Dropdowns | P1 | G |
-| 12 | Action design | P1 | H, E |
+| 12 | Action design | P1 | H, E, Bug-1 (missing Get/List action) |
 | 13 | Components | P1 | H |
 | 14 | Trigger blocks | P0 | I |
 | 15 | Polling | P1 | I |
@@ -180,7 +185,7 @@ ya secret kabhi nahi.
 | 17 | Safe to repeat | P1 | F11, H |
 | 18 | Dry run | P0 | J |
 | 19 | Field layout | P2 | G |
-| 20 | Field text | P3 | G |
+| 20 | Field text | P2 | G, Bug-1 (ID ka source help mein) |
 | 21 | Connection | P0 | D |
 | 22 | Name and description | P3 | H, I |
 | M1 | App details [Manual] | — | B |
@@ -259,7 +264,7 @@ Multi-app summary: `| App | Used ver | Latest ver | Lowest score | Status | Top 
 
 | Bug-# | Bug | Kahan dikhta hai | Linked check | Kaise pakdein |
 |---|---|---|---|---|
-| — | _(user ke bugs yahan aayenge)_ | | | |
+| Bug-1 | Create (ya koi bhi) action mein ID field hai par help nahi batata ID kahan se aayegi; aur us ID ka Get/List action plug mein nahi hai | Field help, actions list | Step G "ID ka source", #20, #12 | Har ID field ka help padho → source action ka naam hai? wo action plug mein hai? nahi to help fix + Get/List action suggest. Example: OSuite → Register Identity → Agent ID |
 
 ## 8. Limits
 - viaSocket ke apne plugs: sirf padhna + feedback; edit nahi.
@@ -280,5 +285,6 @@ User jab bhi bug, galti ya improvement bataye:
 6. Review ke dauraan nayi tarah ki galti mile → Section 6 mein add karo, same tareeke se.
 
 ## 10. Changelog
+- 2026-12-12: Bug-1 joda (user ka bug) — ID field ka source help mein, aur missing Get/List action ko bug report karna. Example: OSuite Register Identity.
 - 2026-12-12: OSuite review round 2 — C10 label par secret wala rule (P0), testCode duplicate header, network/list_plugins/auth-versions limits jode.
 - 2026-12-12: Skill bani — manual process + plug-review 22 checks + code-runtime checklist + dh-workflow (dry run, review, publish, report) + OSuite learned checks ek file mein merge.
