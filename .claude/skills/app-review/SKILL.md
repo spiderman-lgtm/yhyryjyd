@@ -124,7 +124,7 @@ Code checklist (`code-runtime.md`), har block par:
 - **ID ka source [Bug-1]** — har action (khaas kar Create) ke har ID field ke liye (agent_id, contact_id, action_id…):
   1. Help mein likha ho ki ID **kahan se milegi**, plug ke **exact action naam** ke saath ("You can get it from List Pairings or Get Pairing."), ya agar user khud naya ID banata hai to saaf likho ("Your own unique ID for the new agent, e.g. agent-007").
   2. Wo action plug mein us exact naam se maujood ho.
-  3. Plug mein koi action wo ID nahi deta (na Get, na List, na Create ka output) → **bug**: help fix + missing **Get/List action** suggest karo (naam + API endpoint). Endpoint docs mein confirm na ho to "endpoint unverified" likho.
+  3. Plug mein koi action wo ID nahi deta (na Get, na List, na Create ka output) → **bug**: help fix + missing **Get/List action** suggest karo (naam + API endpoint). Docs mein us ID ka REST endpoint hi nahi (ID app ke bahar se aata hai, jaise SDK) → action suggest mat karo; help mein exact batao ID kahan milti hai.
   4. Report mein `Bug-1` tag ke saath: action, field, abhi ka help, sahi help, missing action.
 - Form valid: `facts.fields` = `inputjson.inputFields`, `steps.root` top-level fields; valid JSON, unique keys, `"input groups"` exact spelling; har field code/dropdown/condition mein use; `visibilityCondition` real keys + single quotes; generators `context?.inputData?.<key>` padhein; triggers mein `aifield` nahi.
 - Stable keys: published version ki koi field/action/connection key rename/remove nahi; field ko input group mein move nahi.
@@ -287,6 +287,7 @@ Multi-app summary: `| App | Used ver | Latest ver | Lowest score | Status | Top 
 - viaSocket ke apne plugs: sirf padhna + feedback; edit nahi.
 - Competitor pages block ho sakte hain → report mein likho.
 - Write actions live sirf permission se.
+- Network: allowed host ke baad bhi WebFetch/web-fetch agent purane rules par reh sakta hai → Bash `curl -sL` (proxy) se fetch karo. Make.com 403 (bot protection) deta hai → "manually check" likho. Zapier/n8n/Pipedream 404 = app wahan nahi.
 - Is cloud session ka network app docs aur Zapier/Make/n8n/Pipedream block kar sakta hai → V1-V3 aur M3 "Unverified" likho, plug ke `metadata.aiContext` ke docs notes use karo, aur user ko batao kaunse hosts allow karne hain.
 - `list_plugins` 200 par kat jaata hai: plug na mile to id se `get/plugins?filter=getPluginDetails` ya user se link maango.
 - `list_auth_versions` `fields` ke saath 400 de sakta hai → bina `fields` ke call karo (client secret kabhi mat dikhao).
@@ -302,6 +303,7 @@ User jab bhi bug, galti ya improvement bataye:
 6. Review ke dauraan nayi tarah ki galti mile → Section 6 mein add karo, same tareeke se.
 
 ## 10. Changelog
+- 2026-12-12: Network fetch tip (curl via proxy), Make 403, Bug-1 mein "endpoint hi nahi to action suggest mat karo".
 - 2026-12-12: Default output ab numbered Bug list (app ka naam dene par) — user ki request.
 - 2026-12-12: Bug-1 joda (user ka bug) — ID field ka source help mein, aur missing Get/List action ko bug report karna. Example: OSuite Register Identity.
 - 2026-12-12: OSuite review round 2 — C10 label par secret wala rule (P0), testCode duplicate header, network/list_plugins/auth-versions limits jode.
