@@ -163,7 +163,7 @@ Code checklist (`code-runtime.md`), har block par:
 
 ### Step G2 — Dropdown audit (MANDATORY, every dropdown / multiselect / boolean, user rule 2026-12-13)
 Check each dropdown one by one and tick it. Never skip, never sample only a few.
-1. **Static options vs docs:** every option is a real value the API accepts, spelled exactly; no value missing (e.g. a status, a sort key); no value invented; labels readable; the sent value is the API value, not the label.
+1. **Static options vs docs — COMPLETE list:** the dropdown must show **every** value the API docs list for that field (count them: docs count = options count), spelled exactly, not a shortened or "common" subset. No value missing (e.g. a status, a sort key, a plan-only value — keep it and mark it in help); no value invented; labels readable; the sent value is the API value, not the label. Report `docs N values / plug M options` for each static dropdown.
 2. **Right control:** one allowed value → dropdown, not multiselect; several allowed → multiselect (array); Yes/No → boolean with Yes/No options; a fixed small set shown directly (T-B5).
 3. **Dynamic dropdown (list loaded from API):** a component exists and is linked; right endpoint; returns `{label, value}` only; searches and pages when the API does; loads in a dry run (non-empty) and a clear message when the account is empty; dependent dropdown refreshes when its parent changes; the parent field is required.
 4. **ID fields:** dropdown when the API has a list endpoint, plain text for Delete / search-by-ID (T-B3); help names the exact action when it stays text (Bug-1).
@@ -196,6 +196,12 @@ Report as a tick table: `Action | Field | Type | Options OK | Source OK | Loads 
 - Inputs: static dropdown/boolean/text ki values docs ke examples se; multiselect parent array; **id kabhi invent nahi**.
 - Har fail par batao: code ki galti hai ya test account mein data nahi (`empty_result` with sahi code = data nahi) [Learned].
 - Records paste mat karo, sirf summary.
+
+**Dynamic dropdown does not load in the dry run (user rule 2026-12-13):**
+1. First find the cause: code/endpoint wrong (bug), or the test account simply has no records (`empty_result` with correct code = DATA).
+2. If it is DATA: create the missing test record so the dropdown can load, using the plug's own Create action (or the app's API docs if no Create action exists). This is a live write, so ask the user once per app before doing it: say exactly which records will be created (minimal, clearly named "viaSocket review test"), then create them, rerun the dropdown, and record the result. If a Delete action exists, offer to remove the test records afterwards. Never touch the user's existing records.
+3. If there is no way to create the record (no Create action, no API), mark the dropdown "not testable — Unverified", never "pass".
+4. Do not accept an empty dropdown as OK; an account with real data must show options.
 
 **Tiered dry run per action (user rule 2026-12-13)** — har action 3 tarah se chalao, taaki manual test mein ek bhi bug na mile:
 1. **Tier 1 — sirf required fields** (baaki khaali). Pass hona chahiye. Fail = hidden required (Bug-2) ya code galat.
@@ -563,6 +569,7 @@ User jab bhi bug, galti ya improvement bataye:
 6. Review ke dauraan nayi tarah ki galti mile (Step L) → user ke kahe bina bhi khud Section 6 mein add karo, same tareeke se, aur review ke end mein user ko batao.
 
 ## 10. Changelog
+- 2026-12-13: User rule — static dropdowns must list ALL docs values (docs N / plug M check); dynamic dropdown empty in dry run → find cause, and if the account has no data create minimal test records (with the user's OK per app) so it can be tested.
 - 2026-12-13: User rule — mandatory dropdown audit (Step G2): static options vs docs, right control, dynamic dropdown load/search/paging/dependency, ID fields, and what to do when the option list is not available (dynamic via API, documented-only static with custom fallback, account-specific list, or text + Unverified + feedback). T-B11–T-B13. Tick table in report.
 - 2026-12-13: Zendesk Support review (38 actions, 12 triggers): 7 learned checks (refresh code, old connection versions, no live pointer, draft clutter, cursor paging, created_at, delete by search).
 - 2026-12-13: User rule — plain-language answers (no jargon, what is wrong / why it matters / what to change, short, examples).
