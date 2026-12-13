@@ -1,9 +1,13 @@
 ---
-name: app-review
-description: Review a viaSocket plug (app) end to end — app details, API docs and version, connection, competitor coverage (Zapier/Make/n8n/Pipedream), every action and trigger, code, fields, samples, publish state — and report Approved/Rejected with every issue, where it is and how to fix it. Use when the user gives one or more app names and asks to review, check or audit them ("osuite.ai review karo", "ye 10 apps check karo"), or gives a bug/improvement for the review process (then update this skill).
+name: devesh-claude-skills-review
+description: Review a viaSocket plug (app) end to end — app details, API docs and version, connection, competitor coverage (Zapier/Make/n8n/Pipedream), every action and trigger, code, fields, samples, publish state — and report Approved/Rejected with every issue, where it is and how to fix it. Use when the user gives one or more app names and asks to review, check or audit them ("osuite.ai review karo", "ye 10 apps check karo"), or gives a bug/improvement for the review process (then update ONLY this file).
 ---
 
-# viaSocket App Review (merged skill)
+# Devesh Claude Skills Review — viaSocket App Review
+
+> **Ye apni alag file hai.** Saare bugs, suggestions aur improvements SIRF isi file mein update hote hain.
+> viaSocket ki guides / knowledge-base files sirf PADHNE ke liye hain — unhe kabhi edit nahi karna, na unki copy banani.
+> Review karte waqt rules isi file se lagao.
 
 Ye EK file sab kuch rakhti hai: team ka manual process, viaSocket ki `plug-review.md` ke 22 checks, `code-runtime.md`
 ki code checklist, `dh-workflow.md` ke review/dry-run rules, pichle reviews se seekhe checks, known bugs, report
@@ -13,8 +17,8 @@ Source guides (viaSocket, live — har review se pehle zaroori section dobara pa
 `quickstart-viasocket-developer-hub` → `https://viasocket.com/docs/plugs/knowledge-base/<file>.md`
 (`plug-review.md`, `dh-workflow.md`, `code-runtime.md`, `input-fields.md`, `actions.md`, `triggers.md`,
 `connections.md`, `publish-policy.md`). Read with `call_any_read_api_of_viasocket`, `headers: {}`; page ends with
-`END OF PAGE`. Agar guide aur is skill mein takraav ho → guide jeetegi; farak report mein likho aur Section 9 se is
-skill ko update karo. (`dh-review-agent.md` abhi 404 hai.)
+`END OF PAGE`. Agar guide aur is file mein takraav ho → farak report mein likho, user se pucho, aur faisla Section 9 se ISI
+file mein likho (guide ko kabhi update nahi karna). (`dh-review-agent.md` abhi 404 hai.)
 
 ---
 
@@ -413,13 +417,14 @@ nahi milta, publish timeout — ye plug ke bug nahi, par review ke dauraan aaye 
 
 User jab bhi bug, galti ya improvement bataye:
 1. Samjho kis step/check se juda hai. Naya hai to naya ID do (`[Bug-N]` Section 7 mein, ya step table mein nayi row tag `[Manual]`/`[Learned]` ke saath). Purana rule galat hai to use badlo, duplicate mat banao.
-2. Isi file mein update karo (koi alag file nahi). Score table (Section 3) mein mapping bhi.
+2. SIRF isi file (`.claude/skills/devesh-claude-skills-review/SKILL.md`) mein update karo — koi aur file, koi viaSocket guide, koi nayi skill nahi. Score table (Section 3) mein mapping bhi.
 3. Section 10 (Changelog) mein ek line: date, kya badla, kyun.
 4. Agar change viaSocket guide se takraata hai → user ko batao ki guide kya kehti hai, user ka faisla lo.
 5. Commit aur push branch par (user ki permission ke saath), aur user ko bata do kya badla.
 6. Review ke dauraan nayi tarah ki galti mile → Section 6 mein add karo, same tareeke se.
 
 ## 10. Changelog
+- 2026-12-13: Skill ka naam `app-review` se `devesh-claude-skills-review` kiya (confusion na ho). Rule: saare bugs/suggestions sirf isi file mein; viaSocket guides sirf padhne ke liye.
 - 2026-12-13: Section 7b joda — Slack #viasocket-connector-improvement ke saare team-reported issues dedupe karke 61 checks (T-A fields vs docs, T-B field types, T-C help/placeholder, T-D code, T-E components, T-F connection, T-G triggers, T-H app/publish). Step K aur scoring mein mapping.
 - 2026-12-12: Bug-2 joda (user ka bug) — POST actions bina required fields ke error dete hain. Osiro mein pakda nahi gaya tha.
 - 2026-12-12: Osiro review se 8 learned checks (broken OpenAPI, nested try, help vs code, list shape, null samples, tag dropdown, UI webhooks, do APIs).
