@@ -255,6 +255,8 @@ user se pucho, `publish_plug`, phir `report_published`.
 
 Report `viasocket-review/reports/<app-slug>-<YYYY-MM-DD>.md` mein save karo aur chat mein short version do.
 
+**Chat output = SIRF BUG LIST, ENGLISH mein** [User rule 2026-12-13]: koi intro, dry run table, score, "jo sahi hai", explanation ya extra data chat mein nahi — sirf bugs (kahan, kya galat, fix) aur missing actions/triggers. Baaki sab report file mein.
+
 **Default output = BUG LIST.** User sirf app ka naam de to chat mein sabse pehle ye ek numbered bug list do (P0 → P3),
 har galti ek line, kuch chhoota na ho (code, form, sample, connection, app details, publish, version, Bug-N, missing
 actions/triggers sab):
@@ -476,6 +478,7 @@ User jab bhi bug, galti ya improvement bataye:
 6. Review ke dauraan nayi tarah ki galti mile (Step L) → user ke kahe bina bhi khud Section 6 mein add karo, same tareeke se, aur review ke end mein user ko batao.
 
 ## 10. Changelog
+- 2026-12-13: User rule — chat output sirf bug list, English mein, faltu data nahi.
 - 2026-12-13: VeritaHire review se 5 learned checks (credit billing, async building response, undocumented params via live error, sample keys vs dry run, banaya hua required rule) + CAP_STOP limit + network unrestricted note.
 - 2026-12-13: User rule — Step L (apna dimag, `[Own]` bugs, naye patterns khud Section 6 mein), Step E mein docs-based resource matrix + priority (competitor par na ho tab bhi), Step J mein full dry run (connection wali app, write chain permission se) + root-cause tags (CODE/FIELDS/DOCS/VERSION/AUTH/BASE URL/COMPONENT/DATA/PLAN), report mein dry run fix list.
 - 2026-12-13: Skill ka naam `app-review` se `devesh-claude-skills-review` kiya (confusion na ho). Rule: saare bugs/suggestions sirf isi file mein; viaSocket guides sirf padhne ke liye.
