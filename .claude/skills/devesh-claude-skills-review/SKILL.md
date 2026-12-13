@@ -100,6 +100,11 @@ error format, rate limits, scopes, auth, saare hosts, webhook APIs.
 - Zapier, Make.com, n8n, Pipedream par us app ke actions/triggers ki list (public pages, `web-fetch` agent). Page block ho → report mein likho, andaza nahi.
 - Table: `Action/Trigger | viaSocket | Zapier | Make | n8n | Pipedream | API endpoint?`
 - Sirf 3 use cases tak mat ruko. Missing ke **naam** (Verb + Object / New + Object) + priority (High/Medium/Low) + reason; sirf wahi suggest karo jiska API endpoint hai.
+- **Khud ka gap analysis (competitor par na ho tab bhi)** [User rule]: API docs ke har resource (contact, lead, deal, invoice, ticket, webhook…) ke liye CRUD + List/Search + trigger ki matrix banao:
+  `Resource | Create | Get | Update | Delete | List/Search | New/Updated trigger | Plug mein hai? | Competitor mein? | Priority`
+  - Priority apne dimag se: **High** = app ka core object (CRM → contact/lead/deal; helpdesk → ticket; billing → invoice/payment), ya kisi existing action ke ID ka source (Bug-1), ya webhook event; **Medium** = secondary objects, update/delete; **Low** = admin/settings/rare endpoints.
+  - Plug mein sirf 2-3 actions → poori matrix zaroor do; "top 10 banane layak" list alag se, reason ke saath (kaunsa automation use case khulta hai).
+  - Competitor par bhi nahi hai par API mein hai aur useful hai → suggest karo, "competitor par nahi, API-backed" note ke saath.
 
 ### Step F — Har action: code
 Code checklist (`code-runtime.md`), har block par:
@@ -162,8 +167,39 @@ Code checklist (`code-runtime.md`), har block par:
 - Har fail par batao: code ki galti hai ya test account mein data nahi (`empty_result` with sahi code = data nahi) [Learned].
 - Records paste mat karo, sirf summary.
 
+**Full dry run (jab user aisi app de jiska connection bana hai)** [User rule]:
+1. Test connection dhoondho (Step A) → pehle connection ka test API chalao. Pass ho to aage, fail ho to wahi P0 bug (auth/test endpoint) aur ruk jao.
+2. **Saare read actions + dropdown components + trigger samples** chalao (ek-ek karke, batch 3-5). IDs dropdown/List action ke output se lo, invent nahi.
+3. **Write actions** (Create/Update/Delete/Send): user se ek baar poochho "test account par write actions chala dun?" — haan mile to Create → Get → Update → Delete chain chalao (apna banaya test record hi update/delete karo), nahi to sirf code + fields padh kar "not executed".
+4. "Test API chalti hai par actions nahi" → test aur action ke beech farak dhoondho: base URL/host, API version, header/auth format, scopes, path.
+5. Har fail ka **root cause** is table se tag karo (andaza nahi — error message, status code, docs aur code mila kar):
+
+| Cause tag | Pehchaan | Fix kahan |
+|---|---|---|
+| CODE | Syntax/runtime error, "X is not defined", galat property path, wrong method, body/query galat jagah, JSON.parse fail | Action code |
+| FIELDS | 400/422 "missing/invalid param", required field optional hai, enum value galat, type galat, field key docs se alag | Form (inputjson) |
+| DOCS | Code docs jaisa hai par API alag behave karti hai (docs purane/galat) | Report note + live response se fix |
+| VERSION | Deprecated/old endpoint, 404/410 on path, response shape badla | Endpoint/version update |
+| AUTH/SCOPE | 401/403, scope missing, token refresh fail, header format galat, test API alag host par | Connection |
+| BASE URL | Region/subdomain/host galat, DNS/404 on host | Connection field / code host |
+| COMPONENT | Dropdown khaali ya error, label/value galat, component missing/not linked | Component |
+| DATA | Sahi code par khaali result (test account mein data nahi) | Bug nahi — note |
+| PLAN/LIMIT | 402/429, plan feature nahi, rate limit | Bug nahi — note (help mein likho) |
+
+6. Output: **Fix list** (Section 5) — har failing action/trigger: kya chalaya, kya error aaya (status + message, secrets ke bina), cause tag, exact fix (code line / field / connection), sev.
+
 ### Step K — Known bugs check
 Section 7 ki har bug line (Bug-N) **aur** Section 7b ki har team-reported line (T-A … T-H) is app par check karo. Jo mile wo Bug list mein ID ke saath.
+
+### Step L — Apna dimag (checklist ke bahar) [User rule]
+Checklist khatam hone ke baad bhi khud socho — ek real user is plug se automation banaye to kahan atkega?
+- **User journey:** connect → trigger → action chain banao (jaise "New Lead → Create Deal"). Kya trigger ka output agle action ke ID field mein seedha jaata hai? Kya koi zaroori step (Get, Search, Find-or-create) missing hai?
+- **Consistency:** ek hi object ke actions mein field naam/format alag (Create mein `email`, Update mein `Email Address`), date format alag, ek action paginate karta hai doosra nahi.
+- **Edge cases:** khaali input, special characters, bahut bada list, 404 record, duplicate create, timezone.
+- **Docs ke andar chhupi baatein:** rate limits, required headers, idempotency, webhook signature, sandbox vs live host — plug ne handle kiya?
+- **Security/data:** code ya sample mein personal data, log mein secret.
+- Jo bhi mile → Bug list mein `[Own]` tag ke saath (sev, kahan, fix).
+- **Naya pattern ho** (kisi bhi app par lag sakta hai) → khud Section 6 (Learned checks) mein nayi row add karo + changelog line, aur review ke end mein user ko batao "ye naya point skill mein joda". Commit/push user ki permission ke rule se.
 
 ## 3. Scoring
 
@@ -230,6 +266,15 @@ actions/triggers sab):
 
 ### Missing actions/triggers (banane hain)
 | Naam | Type | Kyun | API endpoint |
+
+### Dry run fix list (connection wali app par)
+| # | Action/Trigger | Chalaya? | Error (status + msg) | Cause (CODE/FIELDS/DOCS/VERSION/AUTH/BASE URL/COMPONENT/DATA/PLAN) | Exact fix | Sev |
+
+### Banane layak actions/triggers (apna analysis + competitors)
+| Naam | Type | Priority | Reason | API endpoint | Competitor mein? |
+
+### Naye points jo skill mein jode (Step L)
+- ...
 
 ### Unverified (check nahi ho paya)
 - ...
@@ -421,9 +466,10 @@ User jab bhi bug, galti ya improvement bataye:
 3. Section 10 (Changelog) mein ek line: date, kya badla, kyun.
 4. Agar change viaSocket guide se takraata hai → user ko batao ki guide kya kehti hai, user ka faisla lo.
 5. Commit aur push branch par (user ki permission ke saath), aur user ko bata do kya badla.
-6. Review ke dauraan nayi tarah ki galti mile → Section 6 mein add karo, same tareeke se.
+6. Review ke dauraan nayi tarah ki galti mile (Step L) → user ke kahe bina bhi khud Section 6 mein add karo, same tareeke se, aur review ke end mein user ko batao.
 
 ## 10. Changelog
+- 2026-12-13: User rule — Step L (apna dimag, `[Own]` bugs, naye patterns khud Section 6 mein), Step E mein docs-based resource matrix + priority (competitor par na ho tab bhi), Step J mein full dry run (connection wali app, write chain permission se) + root-cause tags (CODE/FIELDS/DOCS/VERSION/AUTH/BASE URL/COMPONENT/DATA/PLAN), report mein dry run fix list.
 - 2026-12-13: Skill ka naam `app-review` se `devesh-claude-skills-review` kiya (confusion na ho). Rule: saare bugs/suggestions sirf isi file mein; viaSocket guides sirf padhne ke liye.
 - 2026-12-13: Section 7b joda — Slack #viasocket-connector-improvement ke saare team-reported issues dedupe karke 61 checks (T-A fields vs docs, T-B field types, T-C help/placeholder, T-D code, T-E components, T-F connection, T-G triggers, T-H app/publish). Step K aur scoring mein mapping.
 - 2026-12-12: Bug-2 joda (user ka bug) — POST actions bina required fields ke error dete hain. Osiro mein pakda nahi gaya tha.
