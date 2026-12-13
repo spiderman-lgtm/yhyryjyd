@@ -340,6 +340,11 @@ Multi-app summary: `| App | Used ver | Latest ver | Lowest score | Status | Top 
 | Osiro | Tag naam text field jabki List Tags hai | G dropdown |
 | Osiro | Webhooks UI mein (ek URL, kai events) par trigger 0 | A8, I (manual trigger + event filter) |
 | Osiro | Docs mein do APIs (key wali Hunter + org API bina auth docs) | V5: sirf wahi API jiska auth documented |
+| VeritaHire | Credit/row-billed API: search action har run 100 credits jalata hai, limit field nahi | Step L: billing docs padho; search/list par Limit field + help mein cost; credit wale List se dynamic dropdown mat banao |
+| VeritaHire | Async report API pehli call par `status: building` + `retry_after_seconds` deti hai | Step L: 202/building/pending response → description/help mein Delay + retry batao |
+| VeritaHire | Live API ka error message undocumented params batata hai (job-status: employer + title) | Step C: har free GET ko bina params `curl` karo, error message padho |
+| VeritaHire | Sample keys real output se alag (Hiring Signals) | H sample: dry run `facts.keys` vs sample keys compare karo |
+| VeritaHire | Code mein banaya "What or Where required" jabki API dono ke bina chalti hai | T-A3: har `throw` ko live/doc se confirm karo |
 
 ## 7. Known bugs (team)
 
@@ -456,6 +461,8 @@ nahi milta, publish timeout — ye plug ke bug nahi, par review ke dauraan aaye 
 - Network: allowed host ke baad bhi WebFetch/web-fetch agent purane rules par reh sakta hai → Bash `curl -sL` (proxy) se fetch karo. Make.com 403 (bot protection) deta hai → "manually check" likho. Zapier/n8n/Pipedream 404 = app wahan nahi.
 - Is cloud session ka network app docs aur Zapier/Make/n8n/Pipedream block kar sakta hai → V1-V3 aur M3 "Unverified" likho, plug ke `metadata.aiContext` ke docs notes use karo, aur user ko batao kaunse hosts allow karne hain.
 - `list_plugins` 200 par kat jaata hai: plug na mile to id se `get/plugins?filter=getPluginDetails` ya user se link maango.
+- Dry run mein `CAP_STOP` (400, ~20-200 ms, `filterCredentials`) = platform limit, plug bug nahi → key wale actions 1-2 per dry run call chalao.
+- Network ab Unrestricted (env yhyryjyd) → docs/competitors seedha `curl -sL`.
 - `list_auth_versions` `fields` ke saath 400 de sakta hai → bina `fields` ke call karo (client secret kabhi mat dikhao).
 
 ## 9. Is skill ko update karna (bug / improvement aane par)
@@ -469,6 +476,7 @@ User jab bhi bug, galti ya improvement bataye:
 6. Review ke dauraan nayi tarah ki galti mile (Step L) → user ke kahe bina bhi khud Section 6 mein add karo, same tareeke se, aur review ke end mein user ko batao.
 
 ## 10. Changelog
+- 2026-12-13: VeritaHire review se 5 learned checks (credit billing, async building response, undocumented params via live error, sample keys vs dry run, banaya hua required rule) + CAP_STOP limit + network unrestricted note.
 - 2026-12-13: User rule — Step L (apna dimag, `[Own]` bugs, naye patterns khud Section 6 mein), Step E mein docs-based resource matrix + priority (competitor par na ho tab bhi), Step J mein full dry run (connection wali app, write chain permission se) + root-cause tags (CODE/FIELDS/DOCS/VERSION/AUTH/BASE URL/COMPONENT/DATA/PLAN), report mein dry run fix list.
 - 2026-12-13: Skill ka naam `app-review` se `devesh-claude-skills-review` kiya (confusion na ho). Rule: saare bugs/suggestions sirf isi file mein; viaSocket guides sirf padhne ke liye.
 - 2026-12-13: Section 7b joda — Slack #viasocket-connector-improvement ke saare team-reported issues dedupe karke 61 checks (T-A fields vs docs, T-B field types, T-C help/placeholder, T-D code, T-E components, T-F connection, T-G triggers, T-H app/publish). Step K aur scoring mein mapping.
