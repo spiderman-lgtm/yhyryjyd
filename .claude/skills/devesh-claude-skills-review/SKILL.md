@@ -283,6 +283,15 @@ Report `viasocket-review/reports/<app-slug>-<YYYY-MM-DD>.md` mein save karo aur 
 
 **Chat output = SIRF BUG LIST, ENGLISH mein** [User rule 2026-12-13]: koi intro, dry run table, score, "jo sahi hai", explanation ya extra data chat mein nahi — sirf bugs (kahan, kya galat, fix) aur missing actions/triggers. Baaki sab report file mein.
 
+**Plain-language rule (user rule 2026-12-13) — every answer must be easy to understand:**
+- Write for a reader who is not a developer. Short sentences, simple words. No unexplained jargon (`_.omitBy`, `modifytriggerdata`, `visibilityCondition`, CAP_STOP, T-xx codes). If a technical term is needed, explain it in one plain phrase right away.
+- Every bug has 3 plain parts: **what is wrong** (what the user sees), **why it matters** (what breaks), **what to change** (one clear action). No code in the main table; put code only when the user asks.
+- Say where in plain words: "Search Patents → Query field", not internal keys.
+- Use "must fix / should fix / small text fixes" labels next to P0–P3 so priority is clear.
+- Prefer a short example over a rule ("an empty form returns an error" not "hidden requirement").
+- Keep it short: one table per group, no repeated text, no raw API output, no long lists of keys.
+- If the user asks "what does X mean", answer in plain words with a tiny example, then say how important it is.
+
 **Answer layout (user rule 2026-12-13) — always in this order, the "must fix" block FIRST:**
 1. `## <App> — NOT OK: X must-fix issues` (or `OK` if none). One line: what is wrong overall.
 2. **Must fix first** — numbered, worst first (P0, then the plan/subscription and conditional-field issues T-I1–T-I3 at the very top of P1, then other P1), each line: `# · Sev · Where · what is wrong → fix`. Only issues that break use, security, or automation. Max ~10 lines; the rest goes below.
@@ -528,6 +537,7 @@ User jab bhi bug, galti ya improvement bataye:
 6. Review ke dauraan nayi tarah ki galti mile (Step L) → user ke kahe bina bhi khud Section 6 mein add karo, same tareeke se, aur review ke end mein user ko batao.
 
 ## 10. Changelog
+- 2026-12-13: User rule — plain-language answers (no jargon, what is wrong / why it matters / what to change, short, examples).
 - 2026-12-13: User rule — T-I group (paid-plan actions/fields, plan limits, conditional/exclusive fields, region limits): checked every review, plan/subscription issues listed first among P1, plan table in answer; PLAN dry-run failures become a bug when plan not stated.
 - 2026-12-13: User rule — bug list order is P0 → P1 → P2 → P3, and help/placeholder/label/description text issues always last.
 - 2026-12-13: User rule — answer starts with a NOT OK / must-fix block (worst first), then also-fix, missing, checklist, dry-run matrix.
