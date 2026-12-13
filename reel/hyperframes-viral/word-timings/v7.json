@@ -1,0 +1,68 @@
+[
+  {
+    "text": "Your",
+    "start": 0,
+    "end": 0.21,
+    "id": "w0"
+  },
+  {
+    "text": "next",
+    "start": 0.28,
+    "end": 0.48,
+    "id": "w1"
+  },
+  {
+    "text": "agent",
+    "start": 0.48,
+    "end": 0.77,
+    "id": "w2"
+  },
+  {
+    "text": "shouldn't",
+    "start": 0.78,
+    "end": 1.32,
+    "id": "w3"
+  },
+  {
+    "text": "wait",
+    "start": 1.32,
+    "end": 1.56,
+    "id": "w4"
+  },
+  {
+    "text": "on",
+    "start": 1.56,
+    "end": 1.68,
+    "id": "w5"
+  },
+  {
+    "text": "integrations.",
+    "start": 1.68,
+    "end": 2.42,
+    "id": "w6"
+  },
+  {
+    "text": "Connect",
+    "start": 2.42,
+    "end": 2.8,
+    "id": "w7"
+  },
+  {
+    "text": "it",
+    "start": 2.8,
+    "end": 2.91,
+    "id": "w8"
+  },
+  {
+    "text": "free",
+    "start": 2.91,
+    "end": 3.12,
+    "id": "w9"
+  },
+  {
+    "text": "today.",
+    "start": 3.14,
+    "end": 3.57,
+    "id": "w10"
+  }
+]

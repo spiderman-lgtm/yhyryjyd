@@ -1,0 +1,74 @@
+[
+  {
+    "text": "your",
+    "start": 0,
+    "end": 0.28,
+    "id": "w0"
+  },
+  {
+    "text": "AI",
+    "start": 0.28,
+    "end": 0.42,
+    "id": "w1"
+  },
+  {
+    "text": "agent",
+    "start": 0.42,
+    "end": 0.77,
+    "id": "w2"
+  },
+  {
+    "text": "can",
+    "start": 0.77,
+    "end": 0.95,
+    "id": "w3"
+  },
+  {
+    "text": "build",
+    "start": 0.99,
+    "end": 1.33,
+    "id": "w4"
+  },
+  {
+    "text": "an",
+    "start": 1.33,
+    "end": 1.47,
+    "id": "w5"
+  },
+  {
+    "text": "app.",
+    "start": 1.47,
+    "end": 1.94,
+    "id": "w6"
+  },
+  {
+    "text": "It",
+    "start": 1.94,
+    "end": 2.04,
+    "id": "w7"
+  },
+  {
+    "text": "can't",
+    "start": 2.1,
+    "end": 2.4,
+    "id": "w8"
+  },
+  {
+    "text": "send",
+    "start": 2.4,
+    "end": 2.64,
+    "id": "w9"
+  },
+  {
+    "text": "one",
+    "start": 2.68,
+    "end": 2.83,
+    "id": "w10"
+  },
+  {
+    "text": "email.",
+    "start": 2.88,
+    "end": 3.42,
+    "id": "w11"
+  }
+]

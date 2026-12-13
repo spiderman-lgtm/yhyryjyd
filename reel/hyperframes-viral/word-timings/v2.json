@@ -1,0 +1,74 @@
+[
+  {
+    "text": "One",
+    "start": 0,
+    "end": 0.2,
+    "id": "w0"
+  },
+  {
+    "text": "in",
+    "start": 0.2,
+    "end": 0.33,
+    "id": "w1"
+  },
+  {
+    "text": "four",
+    "start": 0.33,
+    "end": 0.59,
+    "id": "w2"
+  },
+  {
+    "text": "developers",
+    "start": 0.59,
+    "end": 1.08,
+    "id": "w3"
+  },
+  {
+    "text": "spends",
+    "start": 1.31,
+    "end": 1.61,
+    "id": "w4"
+  },
+  {
+    "text": "20",
+    "start": 1.68,
+    "end": 2,
+    "id": "w5"
+  },
+  {
+    "text": "plus",
+    "start": 2,
+    "end": 2.22,
+    "id": "w6"
+  },
+  {
+    "text": "hours",
+    "start": 2.22,
+    "end": 2.52,
+    "id": "w7"
+  },
+  {
+    "text": "a",
+    "start": 2.52,
+    "end": 2.6,
+    "id": "w8"
+  },
+  {
+    "text": "week",
+    "start": 2.6,
+    "end": 2.96,
+    "id": "w9"
+  },
+  {
+    "text": "on",
+    "start": 2.96,
+    "end": 3.2,
+    "id": "w10"
+  },
+  {
+    "text": "APIs.",
+    "start": 3.26,
+    "end": 3.78,
+    "id": "w11"
+  }
+]

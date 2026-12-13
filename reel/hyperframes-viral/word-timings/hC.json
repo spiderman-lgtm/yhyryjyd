@@ -1,0 +1,44 @@
+[
+  {
+    "text": "One",
+    "start": 0,
+    "end": 0.19,
+    "id": "w0"
+  },
+  {
+    "text": "prompt,",
+    "start": 0.29,
+    "end": 0.61,
+    "id": "w1"
+  },
+  {
+    "text": "2300",
+    "start": 0.78,
+    "end": 1.55,
+    "id": "w2"
+  },
+  {
+    "text": "apps,",
+    "start": 1.55,
+    "end": 1.96,
+    "id": "w3"
+  },
+  {
+    "text": "00",
+    "start": 2.01,
+    "end": 2.37,
+    "id": "w4"
+  },
+  {
+    "text": "auth",
+    "start": 2.37,
+    "end": 2.64,
+    "id": "w5"
+  },
+  {
+    "text": "code.",
+    "start": 2.64,
+    "end": 3.19,
+    "id": "w6"
+  }
+]

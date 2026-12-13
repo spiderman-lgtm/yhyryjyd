@@ -1,0 +1,50 @@
+[
+  {
+    "text": "It's",
+    "start": 0.08,
+    "end": 0.24,
+    "id": "w0"
+  },
+  {
+    "text": "still",
+    "start": 0.32,
+    "end": 0.54,
+    "id": "w1"
+  },
+  {
+    "text": "handwriting",
+    "start": 0.54,
+    "end": 1.16,
+    "id": "w2"
+  },
+  {
+    "text": "OAuth",
+    "start": 1.22,
+    "end": 1.5,
+    "id": "w3"
+  },
+  {
+    "text": "for",
+    "start": 1.56,
+    "end": 1.68,
+    "id": "w4"
+  },
+  {
+    "text": "your",
+    "start": 1.68,
+    "end": 1.91,
+    "id": "w5"
+  },
+  {
+    "text": "AI",
+    "start": 1.94,
+    "end": 2.04,
+    "id": "w6"
+  },
+  {
+    "text": "agent.",
+    "start": 2.04,
+    "end": 2.36,
+    "id": "w7"
+  }
+]
