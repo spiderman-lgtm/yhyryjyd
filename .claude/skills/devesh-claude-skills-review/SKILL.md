@@ -46,7 +46,8 @@ Do the review in this fixed order. Tick each item (✅ ok / ⚠️ bug) in a run
 1. **App** (Step B): name, domain, slug, audience, logo, description, category, publish state.
 2. **Docs and version** (Step C): docs link, latest version, base URL, endpoint count vs actions.
 3. **Connection** (Step D): auth type, fields, test API, label, help, placeholder.
-4. **Action index**: for every action tick `Name` and `Description` (Verb + Object, matches method, description accurate and user-facing, states narrowing/limits/cost).
+4. **Dropdown audit** (Step G2) for every action and trigger field, ticked one by one.
+4b. **Action index**: for every action tick `Name` and `Description` (Verb + Object, matches method, description accurate and user-facing, states narrowing/limits/cost).
 5. **Per action, one at a time** (Steps F–H): fields vs docs (every param, required, enums, types), visibility and UX, code, components, sample.
 6. **Triggers** (Step I).
 7. **Missing actions/triggers** (Step E + gap matrix), then **Known bugs** (Step K, T-lines) and **own judgement** (Step L).
@@ -159,6 +160,21 @@ Code checklist (`code-runtime.md`), har block par:
 - Text: labels Title Case aur generic; help = kya dalna hai, format, example, khali chhodne par kya hoga — chhoti, bahut lambi nahi [Manual]; placeholder = bare example value; har dropdown/multiselect/boolean par `customInputLabel`, `customHelp`, `customPlaceholder`; help mein jis action ka naam ho wo plug mein usi naam se ho.
 - **Plan and conditional fields [T-I]** (top priority): har field poochho — kya ye sab users/plans/situations mein chalta hai? Nahi to help mein condition + plan likho aur visibilityCondition se enforce karo. Har action poochho — kya paid plan chahiye? Description mein likho.
 - Update mein record fields par default nahi; khaali field purani value na mitaye.
+
+### Step G2 — Dropdown audit (MANDATORY, every dropdown / multiselect / boolean, user rule 2026-12-13)
+Check each dropdown one by one and tick it. Never skip, never sample only a few.
+1. **Static options vs docs:** every option is a real value the API accepts, spelled exactly; no value missing (e.g. a status, a sort key); no value invented; labels readable; the sent value is the API value, not the label.
+2. **Right control:** one allowed value → dropdown, not multiselect; several allowed → multiselect (array); Yes/No → boolean with Yes/No options; a fixed small set shown directly (T-B5).
+3. **Dynamic dropdown (list loaded from API):** a component exists and is linked; right endpoint; returns `{label, value}` only; searches and pages when the API does; loads in a dry run (non-empty) and a clear message when the account is empty; dependent dropdown refreshes when its parent changes; the parent field is required.
+4. **ID fields:** dropdown when the API has a list endpoint, plain text for Delete / search-by-ID (T-B3); help names the exact action when it stays text (Bug-1).
+5. **When the option list is NOT available (user rule):** if the docs do not list the allowed values and no API endpoint returns them, do NOT invent a static dropdown.
+   - Option list comes from an API endpoint → make it a dynamic dropdown through a component.
+   - Values are documented only in prose/examples → static dropdown with exactly those values, and keep a free-text fallback (custom value) if the docs say "for example".
+   - Values depend on the user's account (custom fields, statuses, brands, plans) → dynamic dropdown from the account's own list endpoint; if there is none, a text field whose help says where to find the value and gives a real example.
+   - Values unknown anywhere → text field, help says "Enter the value exactly as shown in <where>", list it under "Unverified", and report it to the app owner/viaSocket as missing (`report_feedback`).
+   - A dropdown whose list would be huge or costs API quota per load (credit-billed APIs) stays a text field with the source named in help.
+6. **Test:** in the dry run, run every dropdown at least once (dynamic: first option passes forward; static: at least one value per documented group) and, for static lists, try one value per type where cheap. Tag results to the bug number.
+Report as a tick table: `Action | Field | Type | Options OK | Source OK | Loads OK | Note`.
 
 ### Step H — Har action: output, design, components, naam, publish
 - Sample: real run ka shape, **default inputs wale run** ka [Learned]; personal values neutral; write action ka sample docs ke response example se (docs mein example nahi → "andaze ka" note) [Learned]. Action sample mein `viasocket_help` nahi [Learned].
@@ -440,6 +456,9 @@ Ye sab team ne connector se bane plugs mein pakde hain. Har review mein **har li
 | T-B7 | P2 | AI field filters ya dates ke liye use nahi. |
 | T-B8 | P2 | Related object (address, line items, contact person) → input group. |
 | T-B9 | P3 | Long text/rich content jahan API markdown leti hai → markdown type. |
+| T-B11 | P1 | Static dropdown has a wrong, missing or invented option; sends the label instead of the API value (Step G2.1). |
+| T-B12 | P1 | Dynamic dropdown does not load, returns the wrong shape, ignores search/paging, or a dependent dropdown does not refresh (Step G2.3). |
+| T-B13 | P2 | Option list not available and the plug invented a static list instead of dynamic/text fallback (Step G2.5). |
 | T-B10 | P2 | "Response fields" / "fields to include in response" form ke **neeche**. Sirf tab jab response lamba ho (3–5 fields wale response mein nahi). Kai selections par sach mein filter kare aur options sahi keys hon. |
 
 **T-C. Placeholder aur help** (check #20)
@@ -544,6 +563,7 @@ User jab bhi bug, galti ya improvement bataye:
 6. Review ke dauraan nayi tarah ki galti mile (Step L) → user ke kahe bina bhi khud Section 6 mein add karo, same tareeke se, aur review ke end mein user ko batao.
 
 ## 10. Changelog
+- 2026-12-13: User rule — mandatory dropdown audit (Step G2): static options vs docs, right control, dynamic dropdown load/search/paging/dependency, ID fields, and what to do when the option list is not available (dynamic via API, documented-only static with custom fallback, account-specific list, or text + Unverified + feedback). T-B11–T-B13. Tick table in report.
 - 2026-12-13: Zendesk Support review (38 actions, 12 triggers): 7 learned checks (refresh code, old connection versions, no live pointer, draft clutter, cursor paging, created_at, delete by search).
 - 2026-12-13: User rule — plain-language answers (no jargon, what is wrong / why it matters / what to change, short, examples).
 - 2026-12-13: User rule — T-I group (paid-plan actions/fields, plan limits, conditional/exclusive fields, region limits): checked every review, plan/subscription issues listed first among P1, plan table in answer; PLAN dry-run failures become a bug when plan not stated.
