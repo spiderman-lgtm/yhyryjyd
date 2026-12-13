@@ -298,8 +298,9 @@ Report `viasocket-review/reports/<app-slug>-<YYYY-MM-DD>.md` mein save karo aur 
 3. **Also fix** — everything else, strictly by severity: P2 first (form/field/visibility/dropdown/UX, missing sources), then P3 LAST. Help text, placeholder, label wording, typos and description text are always the very last group (bottom of the list), never mixed above P2.
    Order of the whole list: P0 → P1 (plan/subscription T-I1–T-I3 first) → P2 (incl. conditional fields T-I4–T-I6) → P3 → help/placeholder/text.
    Add a small table right after must-fix: `Action/Field | Needs plan or condition | Stated in plug?`.
-4. **Missing actions/triggers**, then the tick checklist (app, connection, action index), then the dry-run matrix.
-5. Closing question: "Apply fixes to draft?" — nothing is changed without the user's yes.
+4. **UX suggestions** (user rule 2026-12-13) — a short, separate group of optional improvements: where the form could be easier or clearer even if nothing is "wrong". Plain words, max 3-5 lines per action, each as "today → better". Typical ideas: a dropdown instead of pasting an ID, a "Find by" choice that shows only the needed field, "Now / Later" for scheduling, hiding rare options under Additional Fields, a sensible default value, a short example in the field, splitting one action that does two jobs, naming that matches what the user wants to do. Mark them clearly as suggestions, not bugs, and never let them outrank P0–P3.
+5. **Missing actions/triggers**, then the tick checklist (app, connection, action index), then the dry-run matrix.
+6. Closing question: "Apply fixes to draft?" — nothing is changed without the user's yes.
 
 **Default output = BUG LIST.** User sirf app ka naam de to chat mein sabse pehle ye ek numbered bug list do (P0 → P3),
 har galti ek line, kuch chhoota na ho (code, form, sample, connection, app details, publish, version, Bug-N, missing
@@ -537,6 +538,7 @@ User jab bhi bug, galti ya improvement bataye:
 6. Review ke dauraan nayi tarah ki galti mile (Step L) → user ke kahe bina bhi khud Section 6 mein add karo, same tareeke se, aur review ke end mein user ko batao.
 
 ## 10. Changelog
+- 2026-12-13: User rule — every answer includes a UX suggestions group (optional, plain words, 'today → better'), separate from bugs.
 - 2026-12-13: User rule — plain-language answers (no jargon, what is wrong / why it matters / what to change, short, examples).
 - 2026-12-13: User rule — T-I group (paid-plan actions/fields, plan limits, conditional/exclusive fields, region limits): checked every review, plan/subscription issues listed first among P1, plan table in answer; PLAN dry-run failures become a bug when plan not stated.
 - 2026-12-13: User rule — bug list order is P0 → P1 → P2 → P3, and help/placeholder/label/description text issues always last.
