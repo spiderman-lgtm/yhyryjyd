@@ -159,7 +159,7 @@ Code checklist (`code-runtime.md`), har block par:
 - Records paste mat karo, sirf summary.
 
 ### Step K — Known bugs check
-Section 7 ki har bug line is app par check karo.
+Section 7 ki har bug line (Bug-N) **aur** Section 7b ki har team-reported line (T-A … T-H) is app par check karo. Jo mile wo Bug list mein ID ke saath.
 
 ## 3. Scoring
 
@@ -196,7 +196,9 @@ ya secret kabhi nahi.
 | M1 | App details [Manual] | — | B |
 | M2 | Version up to date [Manual] | P0 | V1–V3 |
 | M3 | Competitor coverage [Manual] | P1 | E (score = API-backed competitor items jo hamare paas hain) |
-| M4 | Publish state [Manual] | P1 | A4, A7, H |
+| M4 | Publish state [Manual] | P1 | A4, A7, H, T-H |
+
+Section 7b ki T-lines bhi in checks mein gini jaati hain: T-A → #5/#6/#7, T-B → #8/#11/#19, T-C → #20, T-D → #1/#2/#10/#16, T-E → #13, T-F → #4/#21, T-G → #14/#15/#16, T-H → M1/M4/#12/#22.
 
 **Approved**: har applicable check ≥ 90. **Rejected**: koi bhi < 90 → kaunsa check, kahan, kaise fix. Dry run skip
 kiya ho to #18 = "skipped by developer". Jo parts is run ne nahi chhue unki finding reject ka reason nahi — report
@@ -297,6 +299,107 @@ Multi-app summary: `| App | Used ver | Latest ver | Lowest score | Status | Top 
 | Bug-1 | Create (ya koi bhi) action mein ID field hai par help nahi batata ID kahan se aayegi; aur us ID ka Get/List action plug mein nahi hai | Field help, actions list | Step G "ID ka source", #20, #12 | Har ID field ka help padho → source action ka naam hai? wo action plug mein hai? nahi to help fix + Get/List action suggest. Example: OSuite → Register Identity → Agent ID |
 | Bug-2 | POST/write actions mein koi required field nahi, phir bhi run par error (API ko required fields chahiye; ya code optional field ke liye throw karta hai; ya payload khaali jaata hai) | Write action ka form + code | Step G "Write actions ke required fields", #7 | Har write action: required fields gino; 0 → API ke required fields confirm; code mein optional field par throw dhoondo. Example: Osiro Create Lead, Update Lead, Update Lead Visibility |
 
+### 7b. Team-reported bugs (Slack #viasocket-connector-improvement) — har review mein check karo
+
+Ye sab team ne connector se bane plugs mein pakde hain. Har review mein **har line** check karo; mile to Bug list mein
+`T-xx` ID ke saath daalo. Sev = default severity (case dekh kar badal sakte ho).
+
+**T-A. Fields vs API docs** (check #5, #6, #7)
+| ID | Sev | Check |
+|---|---|---|
+| T-A1 | P0 | Docs ke saare params ke fields hain — query params, optional body fields, pagination params (`page`, `limit`, `offset`, `cursor`, `next_page_token`) bhi. Ek bhi chhoota → bug. |
+| T-A2 | P1 | Docs mein nahi wala koi field nahi: idempotency key, "enable pagination" boolean, "fetch multiple pages", search field jab API search nahi deti, banaye filters, extra `project_id` waghera. |
+| T-A3 | P0 | Required flag docs jaisa: docs mein required → action mein required; docs mein optional → required nahi. Parent/dependency field (jiske bina child dropdown nahi chalta) required ho. |
+| T-A4 | P1 | `oneOf` / "ya ye ya wo" params ek saath nahi dikhte — ek selector + visibility conditions se choice. |
+| T-A5 | P1 | Visibility conditions sach mein kaam karti hain (mode "By ID" chuna to ID field dikhe; galat key/value nahi). |
+| T-A6 | P1 | Enum values docs se exact (jaise `CHEQUE` na ki "Check"); docs ki koi value missing nahi (jaise Cancelled); jo value API kabhi nahi deti (jaise Deleted) wo nahi. |
+| T-A7 | P1 | Field key/naam docs ke param naam se match. |
+| T-A8 | P0 | Perform code mein jo field use hua wo form JSON mein hai; form JSON khaali nahi; form ki har field code mein use hoti hai. |
+| T-A9 | P1 | Ek param ek hi jagah jaata hai (jaise `store_id` path aur body dono mein nahi, jab tak docs na kahe). |
+
+**T-B. Field types** (check #8, #11, #19)
+| ID | Sev | Check |
+|---|---|---|
+| T-B1 | P0 | Invalid types nahi: `text`, `textarea`, `hidefields`, `note` → `string` use karo (ya guide ka valid type). |
+| T-B2 | P2 | Boolean field ke options `[{value:true,label:"Yes"},{value:false,label:"No"}]`. |
+| T-B3 | P1 | ID field = dropdown jab us cheez ka List endpoint hai (component ke saath). **Exception:** Delete action ka ID aur "search by id" = plain `string`. |
+| T-B4 | P2 | API array leti hai → multiselect (CSV string field nahi, jab tak API khud CSV na maange). |
+| T-B5 | P2 | 3–8 update fields seedhe dikhao, "fields to update" multiselect ke peeche mat chhupao. |
+| T-B6 | P2 | Bahut saare filters → multiselect/fields, SQL/raw query text field nahi (jab tak API raw query na le). |
+| T-B7 | P2 | AI field filters ya dates ke liye use nahi. |
+| T-B8 | P2 | Related object (address, line items, contact person) → input group. |
+| T-B9 | P3 | Long text/rich content jahan API markdown leti hai → markdown type. |
+| T-B10 | P2 | "Response fields" / "fields to include in response" form ke **neeche**. Sirf tab jab response lamba ho (3–5 fields wale response mein nahi). Kai selections par sach mein filter kare aur options sahi keys hon. |
+
+**T-C. Placeholder aur help** (check #20)
+| ID | Sev | Check |
+|---|---|---|
+| T-C1 | P3 | Placeholder mein "E.g." / "Example:" prefix nahi — seedhi value. |
+| T-C2 | P2 | Har field aur dropdown par label, placeholder aur help hai (custom `inputLabel` bhi). |
+| T-C3 | P3 | Help chhota, purpose batata hai; sirf values ki list nahi; sample values dropdown options mein, help mein nahi. |
+| T-C4 | P2 | Help mein limits: max length, default, max value, format. |
+| T-C5 | P2 | ID field ka help batata hai ID kahan se aayegi (exact List/Get action naam) — Bug-1 dekho. |
+| T-C6 | P2 | API key field ka help key banane wale page ka link deta hai (docs home nahi); API key field par placeholder hai. |
+| T-C7 | P3 | Placeholder realistic format mein (cursor token jaisa, ISO time timezone ke saath). |
+| T-C8 | P3 | Sab text English mein. Label bahut lamba nahi. Delete action mein extra help/warning field nahi (warning description mein). |
+
+**T-D. Code** (check #1, #2, #10, #16)
+| ID | Sev | Check |
+|---|---|---|
+| T-D1 | P1 | Code kisi named async function mein wrap nahi (F2). `const` use, `let` sirf zarurat par; overcomplicated nahi. |
+| T-D2 | P0 | `errorComponent` ek hi baar import + sach mein use; duplicate throw ya nested try nahi. |
+| T-D3 | P0 | Sirf wahi components import jo plug mein hain aur use hote hain; naam exact (warna "X is not defined"). |
+| T-D4 | P1 | Hardcoded `success:true`, custom message ya fallback error text nahi — API response as-is; API `success:false` de to fail karo. |
+| T-D5 | P1 | Response reshape karke `meta`/pagination info drop nahi; filter/dedup bina wajah nahi. |
+| T-D6 | P1 | Action mein do-while/for loop se pagination nahi — platform pagination (`context.paginate`/pagination fields) use. Limit/page size hardcoded nahi. Khaali page/limit par throw nahi. |
+| T-D7 | P0 | Connection jo headers/token inject karta hai wo perform mein dobara nahi (na token call, na auth header). |
+| T-D8 | P1 | Custom upsert nahi jab API upsert nahi deti. Do actions ek mein merge nahi. |
+| T-D9 | P1 | Date input `YYYY-MM-DD` aur `YYYY-MM-DD HH:mm` dono le; relative + exact options; API ke format mein convert. |
+| T-D10 | P0 | HTTP method aur endpoint docs jaisa; base URL sahi; latest non-deprecated API version aur fields. |
+| T-D11 | P2 | Dropdown values ke liye perform mein extra API call nahi (component ka kaam). |
+| T-D12 | P2 | Khaali result par saaf message (List: `{data: [], message}`). |
+
+**T-E. Components** (check #13)
+| ID | Sev | Check |
+|---|---|---|
+| T-E1 | P1 | Component sahi endpoint + params; pagination, search, limit/offset support. |
+| T-E2 | P1 | Return sirf `{label, value}` list, extra fields nahi. |
+| T-E3 | P1 | Har dynamic dropdown ka component hai aur linked hai. |
+
+**T-F. Connection** (check #4, #21)
+| ID | Sev | Check |
+|---|---|---|
+| T-F1 | P0 | Auth type sahi: app OAuth deti hai to OAuth; authorization code vs client credentials sahi; session-token flow sahi bana. |
+| T-F2 | P1 | Banaye hue connection fields nahi (office name, account name jaisa jab API nahi maangti). |
+| T-F3 | P0 | Test endpoint sahi (`/me` jaisa user-info), headers ke saath, try/catch. |
+| T-F4 | P1 | Connection label resolve hota hai (raw expression `{{...}}` nahi dikhe; account id/email jaisa) — secret nahi (C10). |
+| T-F5 | P0 | Access/refresh token code sahi (Zoho jaisa region → `accounts-server` use). Whitelist/redirect URL sahi. |
+
+**T-G. Triggers** (check #14, #15, #16)
+| ID | Sev | Check |
+|---|---|---|
+| T-G1 | P1 | Webhook API hai → instant trigger; scheduled sirf jab created/updated timestamp se filter ho sake. |
+| T-G2 | P0 | Instant: subscribe, unsubscribe, transfer-data code hai aur sahi. |
+| T-G3 | P1 | Instant ka sample = fixed sample + help, recent records fetch nahi karta. |
+| T-G4 | P1 | Sample mein real keys (khaali `{}`/blank keys nahi). |
+| T-G5 | P2 | Trigger mein bina zarurat fields nahi; scheduled mein pagination handle. |
+| T-G6 | P1 | Manual webhook trigger ke saath NoAuth connection attached. |
+
+**T-H. App / publish** (check M1, M4, #12, #22)
+| ID | Sev | Check |
+|---|---|---|
+| T-H1 | P2 | Logo sahi aur official (kisi aur app ka nahi, blank nahi). |
+| T-H2 | P3 | Keywords aur description bhare. |
+| T-H3 | P2 | Category sahi: Get/List → GET; POST/write GET mein nahi; "Other" nahi jab sahi category ho. |
+| T-H4 | P1 | Duplicate plug/action/trigger nahi (same kaam, same naam). |
+| T-H5 | P1 | Published/public state wahi jo maanga; sach mein live; bina permission publish nahi hua. |
+| T-H6 | P3 | Version owner / updated-by sahi dikhe. |
+| T-H7 | P2 | Change usi draft version mein — "V2" naam ka naya action nahi. Refactor ke baad input builder (form) khaali nahi hua. |
+| T-H8 | P3 | Naam ka verb method se match: POST = Create/Add/Send, GET single = Get, GET many = List/Find/Search (sahi farak). |
+
+**Process notes (plug bug nahi, report ke "Unverified/notes" mein):** connector par permission prompt, app search mein
+nahi milta, publish timeout — ye plug ke bug nahi, par review ke dauraan aaye to note karo.
+
 ## 8. Limits
 - viaSocket ke apne plugs: sirf padhna + feedback; edit nahi.
 - Competitor pages block ho sakte hain → report mein likho.
@@ -317,6 +420,7 @@ User jab bhi bug, galti ya improvement bataye:
 6. Review ke dauraan nayi tarah ki galti mile → Section 6 mein add karo, same tareeke se.
 
 ## 10. Changelog
+- 2026-12-13: Section 7b joda — Slack #viasocket-connector-improvement ke saare team-reported issues dedupe karke 61 checks (T-A fields vs docs, T-B field types, T-C help/placeholder, T-D code, T-E components, T-F connection, T-G triggers, T-H app/publish). Step K aur scoring mein mapping.
 - 2026-12-12: Bug-2 joda (user ka bug) — POST actions bina required fields ke error dete hain. Osiro mein pakda nahi gaya tha.
 - 2026-12-12: Osiro review se 8 learned checks (broken OpenAPI, nested try, help vs code, list shape, null samples, tag dropdown, UI webhooks, do APIs).
 - 2026-12-12: Network fetch tip (curl via proxy), Make 403, Bug-1 mein "endpoint hi nahi to action suggest mat karo".
