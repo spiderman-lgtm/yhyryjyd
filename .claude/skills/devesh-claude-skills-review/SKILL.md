@@ -167,6 +167,9 @@ Code checklist (`code-runtime.md`), har block par:
 - Har fail par batao: code ki galti hai ya test account mein data nahi (`empty_result` with sahi code = data nahi) [Learned].
 - Records paste mat karo, sirf summary.
 
+**Order (user rule 2026-12-13): bugs first, then dry run.** Finish Steps B–I (static review: docs vs fields vs code) and write the suspected bug list FIRST. Then plan the dry run around that list: for each suspected bug pick the input that proves or disproves it (e.g. empty field → does API accept it? enum value → does filter work? sample keys → compare `facts.keys`). Every dry-run result is tagged back to its bug # (confirmed / disproved / new). This makes the cause of each failure obvious and avoids wasted calls on rate-limited plans.
+- Before running: read the plan's limits (`/me`, quota, rate per minute) and size batches to stay under them; wait out the window between batches.
+
 **Full dry run (jab user aisi app de jiska connection bana hai)** [User rule]:
 1. Test connection dhoondho (Step A) → pehle connection ka test API chalao. Pass ho to aage, fail ho to wahi P0 bug (auth/test endpoint) aur ruk jao.
 2. **Saare read actions + dropdown components + trigger samples** chalao (ek-ek karke, batch 3-5). IDs dropdown/List action ke output se lo, invent nahi.
@@ -478,6 +481,7 @@ User jab bhi bug, galti ya improvement bataye:
 6. Review ke dauraan nayi tarah ki galti mile (Step L) → user ke kahe bina bhi khud Section 6 mein add karo, same tareeke se, aur review ke end mein user ko batao.
 
 ## 10. Changelog
+- 2026-12-13: User rule — find bugs first (static review), then a targeted dry run that confirms/disproves each bug; respect plan rate limits (VehDB: 10 calls/min, 100 calls/month on Free).
 - 2026-12-13: Output language switched to English (user rule). Report must include a full per-action change list (what to change, exact new value/code).
 - 2026-12-13: User rule — chat output sirf bug list, English mein, faltu data nahi.
 - 2026-12-13: VeritaHire review se 5 learned checks (credit billing, async building response, undocumented params via live error, sample keys vs dry run, banaya hua required rule) + CAP_STOP limit + network unrestricted note.
