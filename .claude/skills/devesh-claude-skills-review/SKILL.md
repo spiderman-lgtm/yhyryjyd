@@ -282,6 +282,13 @@ Report `viasocket-review/reports/<app-slug>-<YYYY-MM-DD>.md` mein save karo aur 
 
 **Chat output = SIRF BUG LIST, ENGLISH mein** [User rule 2026-12-13]: koi intro, dry run table, score, "jo sahi hai", explanation ya extra data chat mein nahi — sirf bugs (kahan, kya galat, fix) aur missing actions/triggers. Baaki sab report file mein.
 
+**Answer layout (user rule 2026-12-13) — always in this order, the "must fix" block FIRST:**
+1. `## <App> — NOT OK: X must-fix issues` (or `OK` if none). One line: what is wrong overall.
+2. **Must fix first** — numbered, worst first (P0 → P1), each line: `# · Sev · Where · what is wrong → fix`. Only issues that break use, security, or automation. Max ~10 lines; the rest goes below.
+3. **Also fix** — P2/P3 in one compact table.
+4. **Missing actions/triggers**, then the tick checklist (app, connection, action index), then the dry-run matrix.
+5. Closing question: "Apply fixes to draft?" — nothing is changed without the user's yes.
+
 **Default output = BUG LIST.** User sirf app ka naam de to chat mein sabse pehle ye ek numbered bug list do (P0 → P3),
 har galti ek line, kuch chhoota na ho (code, form, sample, connection, app details, publish, version, Bug-N, missing
 actions/triggers sab):
@@ -507,6 +514,7 @@ User jab bhi bug, galti ya improvement bataye:
 6. Review ke dauraan nayi tarah ki galti mile (Step L) → user ke kahe bina bhi khud Section 6 mein add karo, same tareeke se, aur review ke end mein user ko batao.
 
 ## 10. Changelog
+- 2026-12-13: User rule — answer starts with a NOT OK / must-fix block (worst first), then also-fix, missing, checklist, dry-run matrix.
 - 2026-12-13: User rule — fixed one-by-one review order with tick checklist (app → docs → connection → action name/description index → per-action → triggers → missing → bug list), dry run strictly last; report file only on request.
 - 2026-12-13: User rule — tiered dry run (required only → some optional → all fields) per action + UX/visibility audit; matrix in report.
 - 2026-12-13: User rule — find bugs first (static review), then a targeted dry run that confirms/disproves each bug; respect plan rate limits (VehDB: 10 calls/min, 100 calls/month on Free).
