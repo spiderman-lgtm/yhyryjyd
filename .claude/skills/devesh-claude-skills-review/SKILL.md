@@ -157,6 +157,7 @@ Code checklist (`code-runtime.md`), har block par:
 - Stable keys: published version ki koi field/action/connection key rename/remove nahi; field ko input group mein move nahi.
 - Layout: parent → required → optional; 10-15+ fields par "Additional Fields"; objects = input groups; standalone help field sirf warning/prerequisite/trigger setup ke liye.
 - Text: labels Title Case aur generic; help = kya dalna hai, format, example, khali chhodne par kya hoga — chhoti, bahut lambi nahi [Manual]; placeholder = bare example value; har dropdown/multiselect/boolean par `customInputLabel`, `customHelp`, `customPlaceholder`; help mein jis action ka naam ho wo plug mein usi naam se ho.
+- **Plan and conditional fields [T-I]** (top priority): har field poochho — kya ye sab users/plans/situations mein chalta hai? Nahi to help mein condition + plan likho aur visibilityCondition se enforce karo. Har action poochho — kya paid plan chahiye? Description mein likho.
 - Update mein record fields par default nahi; khaali field purani value na mitaye.
 
 ### Step H — Har action: output, design, components, naam, publish
@@ -209,7 +210,7 @@ Code checklist (`code-runtime.md`), har block par:
 | BASE URL | Region/subdomain/host galat, DNS/404 on host | Connection field / code host |
 | COMPONENT | Dropdown khaali ya error, label/value galat, component missing/not linked | Component |
 | DATA | Sahi code par khaali result (test account mein data nahi) | Bug nahi — note |
-| PLAN/LIMIT | 402/429, plan feature nahi, rate limit | Bug nahi — note (help mein likho) |
+| PLAN/LIMIT | 402/403/429, plan feature nahi, rate limit | Dry run ka failure plug-code bug nahi, **par agar help/description mein plan/limit likha nahi hai to wo P1 bug hai (T-I1/T-I3)** |
 
 6. Output: **Fix list** (Section 5) — har failing action/trigger: kya chalaya, kya error aaya (status + message, secrets ke bina), cause tag, exact fix (code line / field / connection), sev.
 
@@ -284,9 +285,10 @@ Report `viasocket-review/reports/<app-slug>-<YYYY-MM-DD>.md` mein save karo aur 
 
 **Answer layout (user rule 2026-12-13) — always in this order, the "must fix" block FIRST:**
 1. `## <App> — NOT OK: X must-fix issues` (or `OK` if none). One line: what is wrong overall.
-2. **Must fix first** — numbered, worst first (P0 → P1), each line: `# · Sev · Where · what is wrong → fix`. Only issues that break use, security, or automation. Max ~10 lines; the rest goes below.
+2. **Must fix first** — numbered, worst first (P0, then the plan/subscription and conditional-field issues T-I1–T-I3 at the very top of P1, then other P1), each line: `# · Sev · Where · what is wrong → fix`. Only issues that break use, security, or automation. Max ~10 lines; the rest goes below.
 3. **Also fix** — everything else, strictly by severity: P2 first (form/field/visibility/dropdown/UX, missing sources), then P3 LAST. Help text, placeholder, label wording, typos and description text are always the very last group (bottom of the list), never mixed above P2.
-   Order of the whole list: P0 → P1 → P2 → P3 → help/placeholder/text.
+   Order of the whole list: P0 → P1 (plan/subscription T-I1–T-I3 first) → P2 (incl. conditional fields T-I4–T-I6) → P3 → help/placeholder/text.
+   Add a small table right after must-fix: `Action/Field | Needs plan or condition | Stated in plug?`.
 4. **Missing actions/triggers**, then the tick checklist (app, connection, action index), then the dry-run matrix.
 5. Closing question: "Apply fixes to draft?" — nothing is changed without the user's yes.
 
@@ -490,6 +492,17 @@ Ye sab team ne connector se bane plugs mein pakde hain. Har review mein **har li
 | T-H7 | P2 | Change usi draft version mein — "V2" naam ka naya action nahi. Refactor ke baad input builder (form) khaali nahi hua. |
 | T-H8 | P3 | Naam ka verb method se match: POST = Create/Add/Send, GET single = Get, GET many = List/Find/Search (sahi farak). |
 
+**T-I. Plan-gated and conditional features** (HIGHEST priority group — listed first among P1, user rule 2026-12-13)
+| ID | Sev | Check |
+|---|---|---|
+| T-I1 | P1 | **Paid-plan actions:** find every action/endpoint that needs a paid plan or add-on (docs pricing/plans page, spec descriptions mentioning Pro/Developer/Enterprise/Premium, `/me` plan, 402/403 "plan has no access"/"upgrade"). The action description AND the connection help must say which plan it needs ("Requires the Pro plan"). Report a table: `Action | Needs plan | Stated in plug?` |
+| T-I2 | P1 | **Paid-plan fields/options:** a field or dropdown value that only works on some plans (e.g. batch size, history depth, advanced filters) says so in its help, with the numbers per plan. |
+| T-I3 | P1 | **Plan limits** (rate per minute/day, monthly calls/records, per-request caps, credits cost per record) are written in the connection help and in the description of every action they affect. |
+| T-I4 | P2 | **Conditional fields:** any field that works only in some situations ("only with Employer ID", "ignored unless Search Text is set", "only when Type = X", "needs another field") — help states the condition, AND the form enforces it with a visibilityCondition or selector so the user can't fill a dead field. Test in dry run: fill the field in the wrong situation and see if it is ignored/rejected. |
+| T-I5 | P2 | **Mutually exclusive / required-together fields** (one of A or B; A needs B) explained in help and enforced by the form. |
+| T-I6 | P2 | **Region / account-type limits** (US only, sandbox vs live, admin-only, beta) stated in help/description. |
+| T-I7 | P2 | **Plan-gated failure messages**: when the API returns 402/403/429 for plan reasons, the action surfaces the API's message as-is (so the user sees "upgrade"), not a generic error. |
+
 **Process notes (plug bug nahi, report ke "Unverified/notes" mein):** connector par permission prompt, app search mein
 nahi milta, publish timeout — ye plug ke bug nahi, par review ke dauraan aaye to note karo.
 
@@ -515,6 +528,7 @@ User jab bhi bug, galti ya improvement bataye:
 6. Review ke dauraan nayi tarah ki galti mile (Step L) → user ke kahe bina bhi khud Section 6 mein add karo, same tareeke se, aur review ke end mein user ko batao.
 
 ## 10. Changelog
+- 2026-12-13: User rule — T-I group (paid-plan actions/fields, plan limits, conditional/exclusive fields, region limits): checked every review, plan/subscription issues listed first among P1, plan table in answer; PLAN dry-run failures become a bug when plan not stated.
 - 2026-12-13: User rule — bug list order is P0 → P1 → P2 → P3, and help/placeholder/label/description text issues always last.
 - 2026-12-13: User rule — answer starts with a NOT OK / must-fix block (worst first), then also-fix, missing, checklist, dry-run matrix.
 - 2026-12-13: User rule — fixed one-by-one review order with tick checklist (app → docs → connection → action name/description index → per-action → triggers → missing → bug list), dry run strictly last; report file only on request.
