@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0b0b0c;--fg:#f5f5f2;--mute:#8b8b90;--accent:#ff6b35;--ok:#34d399;--bad:#f87171}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg);color:var(--fg);font-family:Inter,sans-serif}
+.s{position:absolute;inset:0;opacity:0}
+.c{position:absolute;left:90px;right:90px;text-align:center}
+.big{font-weight:800;font-size:112px;line-height:1.02;letter-spacing:-3px}
+.mid{font-weight:700;font-size:64px;line-height:1.1;letter-spacing:-1.5px}
+.sm{font-weight:500;font-size:40px;color:var(--mute)}
+.acc{color:var(--accent)}
+.glow{position:absolute;width:1400px;height:1400px;left:-160px;top:260px;border-radius:50%;
+ background:radial-gradient(circle,rgba(255,107,53,.22),rgba(255,107,53,0) 60%);opacity:0}
+.err{position:absolute;padding:30px 38px;border-radius:24px;background:#1a1314;border:2px solid #4a2326;
+ font:600 40px 'DejaVu Sans Mono',monospace;color:var(--bad);white-space:nowrap;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.win{position:absolute;left:70px;right:70px;top:560px;height:900px;border-radius:32px;background:#141416;border:2px solid #26262a;overflow:hidden}
+.bar{height:80px;background:#1b1b1e;display:flex;align-items:center;padding:0 32px;gap:16px;font:500 30px Inter;color:var(--mute)}
+.dot{width:22px;height:22px;border-radius:50%}
+.prompt{margin:36px;padding:30px;border-radius:20px;border:2px solid var(--accent);font:500 36px 'DejaVu Sans Mono',monospace;min-height:150px;line-height:1.4}
+.log{margin:0 40px;font:500 33px 'DejaVu Sans Mono',monospace;line-height:2.05;color:#cfcfd4}
+.log div{opacity:0}
+.log b{color:var(--ok)}
+.chips{position:absolute;left:70px;right:70px;top:1500px;display:flex;flex-wrap:wrap;gap:22px;justify-content:center}
+.chip{opacity:0;padding:22px 30px;border-radius:999px;background:#17171a;border:2px solid #2a2a2e;font:700 36px Inter;display:flex;gap:16px;align-items:center}
+.live{background:var(--ok);color:#06281c;font-size:24px;font-weight:800;padding:6px 14px;border-radius:999px;letter-spacing:1px}
+.stat{position:absolute;left:0;right:0;text-align:center;opacity:0}
+.stat .n{font-weight:800;font-size:200px;letter-spacing:-6px;line-height:1}
+.stat .l{font-weight:600;font-size:48px;color:var(--mute);margin-top:6px}
+.word{font-weight:800;font-size:170px;letter-spacing:-6px}
+.btn{display:inline-block;padding:40px 80px;border-radius:999px;background:var(--accent);color:#140802;font-weight:800;font-size:72px}
+#prog{position:absolute;left:0;top:0;height:10px;background:var(--accent)}
+.cursor{display:inline-block;width:18px;height:40px;background:var(--accent);vertical-align:-6px;margin-left:4px}
+</style></head><body>
+<div class="glow" id="glow"></div>
+
+<div class="s" id="s1">
+  <div class="c big" id="h1a" style="top:620px">Your AI agent<br>is smart.</div>
+  <div class="c big acc" id="h1b" style="top:930px">But can it send<br>one email?</div>
+</div>
+
+<div class="s" id="s2">
+  <div class="c mid" id="h2" style="top:300px">Building every integration<br>yourself looks like this:</div>
+  <div id="errs"></div>
+  <div class="c mid" id="h2b" style="top:1420px"><span class="acc">37 apps.</span> 37 auth flows.<br>37 sets of API docs.</div>
+</div>
+
+<div class="s" id="s3">
+  <div class="c big" id="h3" style="top:780px">What if it took<br><span class="acc">one prompt?</span></div>
+  <div class="c word" id="logo" style="top:720px;opacity:0">via<span class="acc">Socket</span></div>
+  <div class="c mid" id="tag" style="top:960px;opacity:0">Integration Layer<br>for your AI agent.</div>
+</div>
+
+<div class="s" id="s4">
+  <div class="c mid" id="h4" style="top:300px">Paste one prompt into<br><span class="acc">Cursor · Claude Code · Codex</span></div>
+  <div class="win">
+    <div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span>&nbsp; my-agent</div>
+    <div class="prompt"><span id="typed"></span><span class="cursor" id="cur"></span></div>
+    <div class="log" id="log">
+      <div>› Installing viaSocket skill… <b>✓</b></div>
+      <div>› Plan approved <b>✓</b></div>
+      <div>› Signed in · keys saved to .env <b>✓</b></div>
+      <div>› Building connect flow + actions <b>✓</b></div>
+      <div>› Test call: 200 OK <b>✓</b></div>
+    </div>
+  </div>
+  <div class="chips" id="chips">
+    <div class="chip">Gmail <span class="live">LIVE</span></div>
+    <div class="chip">Slack <span class="live">LIVE</span></div>
+    <div class="chip">HubSpot <span class="live">LIVE</span></div>
+    <div class="chip">Shopify <span class="live">LIVE</span></div>
+  </div>
+</div>
+
+<div class="s" id="s5">
+  <div class="stat" id="st1" style="top:420px"><div class="n acc" id="n1">0</div><div class="l">apps</div></div>
+  <div class="stat" id="st2" style="top:820px"><div class="n" id="n2">0</div><div class="l">AI models</div></div>
+  <div class="stat" id="st3" style="top:1220px"><div class="n" style="font-size:96px;letter-spacing:-2px;line-height:1.1">Connections<br>handled for you</div></div>
+</div>
+
+<div class="s" id="s6">
+  <div class="c mid" id="h6a" style="top:440px">You build the agent.</div>
+  <div class="c mid acc" id="h6b" style="top:540px">viaSocket handles<br>the connections.</div>
+  <div class="c" id="cta" style="top:880px"><span class="btn">Start free →</span></div>
+  <div class="c mid" id="url" style="top:1110px">viasocket.com</div>
+  <div class="c sm" id="sub" style="top:1220px">Copy the setup prompt. Ship today.</div>
+</div>
+<div id="prog"></div>
+
+<script>
+const DUR=20, $=id=>document.getElementById(id);
+const cl=x=>Math.max(0,Math.min(1,x));
+const seg=(t,a,b)=>cl((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3);
+const back=x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+// scene window with fade in/out
+function scene(el,t,a,b,f=.18){const o=Math.min(seg(t,a,a+f),1-seg(t,b-f,b));el.style.opacity=o;return o}
+function pop(el,t,a,d=.35,dy=60){const p=seg(t,a,a+d);el.style.opacity=cl(p*1.6);el.style.transform=`translateY(${(1-eo(p))*dy}px) scale(${.92+.08*back(p)})`}
+const ERR=[["401 Unauthorized",120,560,-6],["OAuth token expired",300,700,4],["429 Rate limit exceeded",80,840,-3],
+ ["Webhook timeout",420,980,6],["Read 40 pages of docs",110,1110,-5],["invalid_grant",520,1240,3],["Missing scope: write",160,1330,-2]];
+const errs=$('errs');ERR.forEach(e=>{const d=document.createElement('div');d.className='err';d.textContent='✕ '+e[0];d.style.left=e[1]+'px';d.style.top=e[2]+'px';errs.appendChild(d)});
+const PROMPT="Set up viaSocket in this project and connect Gmail, Slack, HubSpot and Shopify.";
+window.render=function(t){
+  $('prog').style.width=(t/DUR*1080)+'px';
+  // S1 0-2.3
+  scene($('s1'),t,0,2.3,.15); pop($('h1a'),t,0.05,.35); pop($('h1b'),t,0.85,.35);
+  // S2 2.3-5.4
+  const o2=scene($('s2'),t,2.3,5.4); pop($('h2'),t,2.35,.3);
+  [...errs.children].forEach((d,i)=>{const a=2.6+i*.28,p=seg(t,a,a+.22);const sh=t>a+.22?Math.sin(t*60+i)*4*seg(t,3.8,4.6):0;
+    d.style.opacity=cl(p*2);d.style.transform=`translateX(${sh}px) rotate(${ERR[i][3]}deg) scale(${.6+.4*back(p)})`});
+  pop($('h2b'),t,4.4,.3);
+  // S3 5.4-8.4
+  scene($('s3'),t,5.4,8.4); pop($('h3'),t,5.45,.35);
+  const hide=seg(t,6.4,6.6); if(t>6.3)$('h3').style.opacity=1-hide;
+  const lp=seg(t,6.55,6.95);$('logo').style.opacity=lp;$('logo').style.transform=`scale(${.7+.3*back(lp)})`;
+  pop($('tag'),t,7.0,.35); $('glow').style.opacity=seg(t,6.5,7)*(1-seg(t,8.2,8.5))+seg(t,17.4,18)*.9;
+  // S4 8.4-14.6
+  scene($('s4'),t,8.4,14.6); pop($('h4'),t,8.45,.3);
+  const n=Math.floor(PROMPT.length*seg(t,8.8,10.2)); $('typed').textContent=PROMPT.slice(0,n);
+  $('cur').style.opacity=(Math.floor(t*3)%2||t<10.2)?1:0;
+  [...$('log').children].forEach((d,i)=>pop(d,t,10.4+i*.45,.25,20));
+  [...$('chips').children].forEach((d,i)=>pop(d,t,12.9+i*.22,.3,40));
+  // S5 14.6-17.4
+  scene($('s5'),t,14.6,17.4); pop($('st1'),t,14.65,.3); pop($('st2'),t,15.15,.3); pop($('st3'),t,15.7,.3);
+  $('n1').textContent=Math.round(2300*eo(seg(t,14.65,15.5))).toLocaleString('en-US')+'+';
+  $('n2').textContent=Math.round(50*eo(seg(t,15.15,15.9)))+'+';
+  // S6 17.4-20
+  scene($('s6'),t,17.4,20.5); pop($('h6a'),t,17.45,.3); pop($('h6b'),t,17.8,.3); pop($('cta'),t,18.3,.4,80); pop($('url'),t,18.6,.3); pop($('sub'),t,18.9,.3);
+  const pulse=t>18.8?1+.03*Math.sin((t-18.8)*7):1; if(t>18.8)$('cta').style.transform=`scale(${pulse})`;
+};
+render(0);
+</script></body></html>
