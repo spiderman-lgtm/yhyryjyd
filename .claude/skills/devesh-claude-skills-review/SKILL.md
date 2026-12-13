@@ -41,6 +41,19 @@ file mein likho (guide ko kabhi update nahi karna). (`dh-review-agent.md` abhi 4
 
 ## 2. Review flow (order mein)
 
+### Review order — one by one, dry run LAST (user rule 2026-12-13)
+Do the review in this fixed order. Tick each item (✅ ok / ⚠️ bug) in a running checklist; the dry run only confirms what the static review already found.
+1. **App** (Step B): name, domain, slug, audience, logo, description, category, publish state.
+2. **Docs and version** (Step C): docs link, latest version, base URL, endpoint count vs actions.
+3. **Connection** (Step D): auth type, fields, test API, label, help, placeholder.
+4. **Action index**: for every action tick `Name` and `Description` (Verb + Object, matches method, description accurate and user-facing, states narrowing/limits/cost).
+5. **Per action, one at a time** (Steps F–H): fields vs docs (every param, required, enums, types), visibility and UX, code, components, sample.
+6. **Triggers** (Step I).
+7. **Missing actions/triggers** (Step E + gap matrix), then **Known bugs** (Step K, T-lines) and **own judgement** (Step L).
+8. **Bug list** written now, before any call.
+9. **Dry run LAST** (Step J): tiered per action (required only → some optional → all fields), each result tagged to a bug # (confirmed / disproved / new). Check plan quota first; reuse earlier runs when quota is low.
+10. Final answer: checklist + bug list + dry-run matrix. Save the report file only when the user asks.
+
 ### Step A — Plug dhoondo
 - `list_plugins` / search by name ya domain host (`www.` hata kar compare). Mila nahi → batao, kuch mat banao.
 - `getAllActions` (rowid, name, key, type, category, sub_category, status): saare actions + triggers.
@@ -494,6 +507,7 @@ User jab bhi bug, galti ya improvement bataye:
 6. Review ke dauraan nayi tarah ki galti mile (Step L) → user ke kahe bina bhi khud Section 6 mein add karo, same tareeke se, aur review ke end mein user ko batao.
 
 ## 10. Changelog
+- 2026-12-13: User rule — fixed one-by-one review order with tick checklist (app → docs → connection → action name/description index → per-action → triggers → missing → bug list), dry run strictly last; report file only on request.
 - 2026-12-13: User rule — tiered dry run (required only → some optional → all fields) per action + UX/visibility audit; matrix in report.
 - 2026-12-13: User rule — find bugs first (static review), then a targeted dry run that confirms/disproves each bug; respect plan rate limits (VehDB: 10 calls/min, 100 calls/month on Free).
 - 2026-12-13: Output language switched to English (user rule). Report must include a full per-action change list (what to change, exact new value/code).
