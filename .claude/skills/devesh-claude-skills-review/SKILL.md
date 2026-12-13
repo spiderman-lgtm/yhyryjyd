@@ -167,6 +167,15 @@ Code checklist (`code-runtime.md`), har block par:
 - Har fail par batao: code ki galti hai ya test account mein data nahi (`empty_result` with sahi code = data nahi) [Learned].
 - Records paste mat karo, sirf summary.
 
+**Tiered dry run per action (user rule 2026-12-13)** — har action 3 tarah se chalao, taaki manual test mein ek bhi bug na mile:
+1. **Tier 1 — sirf required fields** (baaki khaali). Pass hona chahiye. Fail = hidden required (Bug-2) ya code galat.
+2. **Tier 2 — required + kuch optional** (common combo, jaise make + year). Filter sach mein lagta hai? output badla?
+3. **Tier 3 — saare fields bhare** (har optional, pagination page 2, booleans true, dropdown ki har tarah ki value jahan sasta ho). Koi field API reject kare ya ignore ho jaaye = bug.
+- Jin actions mein koi optional field nahi (sirf id) unke liye Tier 1 = full run.
+- Har tier ka result report ke "Dry run matrix" mein: `Action | Tier 1 | Tier 2 | Tier 3 | Note`.
+- Plan ka quota/rate limit pehle padho; quota kam ho to purane runs reuse karo aur sirf bache tiers chalao, user ko batao kya skip hua.
+- **UX / visibility check** har action par: field order (required pehle, pagination/response fields last), visibilityCondition real keys par aur sahi dikhe/chhupe, required field kabhi hidden na ho, oneOf selector, sibling actions mein same param ka same label/help, non-technical user ke liye clear.
+
 **Order (user rule 2026-12-13): bugs first, then dry run.** Finish Steps B–I (static review: docs vs fields vs code) and write the suspected bug list FIRST. Then plan the dry run around that list: for each suspected bug pick the input that proves or disproves it (e.g. empty field → does API accept it? enum value → does filter work? sample keys → compare `facts.keys`). Every dry-run result is tagged back to its bug # (confirmed / disproved / new). This makes the cause of each failure obvious and avoids wasted calls on rate-limited plans.
 - Before running: read the plan's limits (`/me`, quota, rate per minute) and size batches to stay under them; wait out the window between batches.
 
@@ -485,6 +494,7 @@ User jab bhi bug, galti ya improvement bataye:
 6. Review ke dauraan nayi tarah ki galti mile (Step L) → user ke kahe bina bhi khud Section 6 mein add karo, same tareeke se, aur review ke end mein user ko batao.
 
 ## 10. Changelog
+- 2026-12-13: User rule — tiered dry run (required only → some optional → all fields) per action + UX/visibility audit; matrix in report.
 - 2026-12-13: User rule — find bugs first (static review), then a targeted dry run that confirms/disproves each bug; respect plan rate limits (VehDB: 10 calls/min, 100 calls/month on Free).
 - 2026-12-13: Output language switched to English (user rule). Report must include a full per-action change list (what to change, exact new value/code).
 - 2026-12-13: User rule — chat output sirf bug list, English mein, faltu data nahi.
