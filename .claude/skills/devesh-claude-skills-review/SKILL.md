@@ -350,6 +350,10 @@ Multi-app summary: `| App | Used ver | Latest ver | Lowest score | Status | Top 
 | VeritaHire | Live API ka error message undocumented params batata hai (job-status: employer + title) | Step C: har free GET ko bina params `curl` karo, error message padho |
 | VeritaHire | Sample keys real output se alag (Hiring Signals) | H sample: dry run `facts.keys` vs sample keys compare karo |
 | VeritaHire | Code mein banaya "What or Where required" jabki API dono ke bina chalti hai | T-A3: har `throw` ko live/doc se confirm karo |
+| VehDB | Plan rate limit (10/min, 100/month Free) not mentioned anywhere; flows hit 429 | Step L: read `/me`/plan limits; description + help must state them; dry run batches under the limit |
+| VehDB | Help says batch max 100, real limit depends on plan (10 Free) | T-C4: limits that vary by plan must say so |
+| VehDB | `/me` test response has `team`/`plan` but label used the API key | C10: always check the test response for a label value before accepting "shape not documented" |
+| VehDB | Taxonomy "models" endpoints require `make` (422) but field optional | T-A3 confirmed by targeted dry run with empty value |
 
 ## 7. Known bugs (team)
 
