@@ -11,7 +11,7 @@ description: Review a viaSocket plug (app) end to end — app details, API docs 
 
 Ye EK file sab kuch rakhti hai: team ka manual process, viaSocket ki `plug-review.md` ke 22 checks, `code-runtime.md`
 ki code checklist, `dh-workflow.md` ke review/dry-run rules, pichle reviews se seekhe checks, known bugs, report
-format aur is skill ko update karne ka tareeka. Report Hinglish mein, short aur plain.
+format aur is skill ko update karne ka tareeka. **Output language: English** (chat bug list + report file), short and plain — user rule 2026-12-13.
 
 Source guides (viaSocket, live — har review se pehle zaroori section dobara padho, kyunki ye badalte rehte hain):
 `quickstart-viasocket-developer-hub` → `https://viasocket.com/docs/plugs/knowledge-base/<file>.md`
@@ -478,6 +478,7 @@ User jab bhi bug, galti ya improvement bataye:
 6. Review ke dauraan nayi tarah ki galti mile (Step L) → user ke kahe bina bhi khud Section 6 mein add karo, same tareeke se, aur review ke end mein user ko batao.
 
 ## 10. Changelog
+- 2026-12-13: Output language switched to English (user rule). Report must include a full per-action change list (what to change, exact new value/code).
 - 2026-12-13: User rule — chat output sirf bug list, English mein, faltu data nahi.
 - 2026-12-13: VeritaHire review se 5 learned checks (credit billing, async building response, undocumented params via live error, sample keys vs dry run, banaya hua required rule) + CAP_STOP limit + network unrestricted note.
 - 2026-12-13: User rule — Step L (apna dimag, `[Own]` bugs, naye patterns khud Section 6 mein), Step E mein docs-based resource matrix + priority (competitor par na ho tab bhi), Step J mein full dry run (connection wali app, write chain permission se) + root-cause tags (CODE/FIELDS/DOCS/VERSION/AUTH/BASE URL/COMPONENT/DATA/PLAN), report mein dry run fix list.
