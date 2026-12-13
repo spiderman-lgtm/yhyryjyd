@@ -391,6 +391,13 @@ Multi-app summary: `| App | Used ver | Latest ver | Lowest score | Status | Top 
 | VeritaHire | Live API ka error message undocumented params batata hai (job-status: employer + title) | Step C: har free GET ko bina params `curl` karo, error message padho |
 | VeritaHire | Sample keys real output se alag (Hiring Signals) | H sample: dry run `facts.keys` vs sample keys compare karo |
 | VeritaHire | Code mein banaya "What or Where required" jabki API dono ke bina chalti hai | T-A3: har `throw` ko live/doc se confirm karo |
+| Zendesk Support | OAuth connection has no refresh code (tokens expire in 30 min) and old versions' refresh code is wrong | C2/C7: read the provider's token-expiry docs; refresh code must use grant_type refresh_token; ask for expires_in |
+| Zendesk Support | Most actions/triggers pinned to an old connection version (v4) while preferred is V11 | Step A: count versions per connection version; mixed versions = P0 |
+| Zendesk Support | Several actions "published" with no live-version pointer; several published versions per action | Step A: confirm which version is live; list old versions to unpublish |
+| Zendesk Support | Many unpublished "BULK CREATED BY AI"/temp/duplicate drafts; separate "List Active X" actions | T-H4: list drafts to delete or merge; "active" should be a Yes/No filter |
+| Zendesk Support | Offset paging only (stops at 10,000) and response unwrapped, so cursor is lost | T-D5/T-A1: use the provider's cursor paging; return the full body |
+| Zendesk Support | "Created" trigger filters on updated_at; polling walks whole history each run | Step I: filter on created_at; window + cursor, early stop |
+| Zendesk Support | Delete by search loop (fuzzy match) can delete wrong records | Step H: Delete = one required ID only |
 | VehDB | Plan rate limit (10/min, 100/month Free) not mentioned anywhere; flows hit 429 | Step L: read `/me`/plan limits; description + help must state them; dry run batches under the limit |
 | VehDB | Help says batch max 100, real limit depends on plan (10 Free) | T-C4: limits that vary by plan must say so |
 | VehDB | `/me` test response has `team`/`plan` but label used the API key | C10: always check the test response for a label value before accepting "shape not documented" |
@@ -537,6 +544,7 @@ User jab bhi bug, galti ya improvement bataye:
 6. Review ke dauraan nayi tarah ki galti mile (Step L) → user ke kahe bina bhi khud Section 6 mein add karo, same tareeke se, aur review ke end mein user ko batao.
 
 ## 10. Changelog
+- 2026-12-13: Zendesk Support review (38 actions, 12 triggers): 7 learned checks (refresh code, old connection versions, no live pointer, draft clutter, cursor paging, created_at, delete by search).
 - 2026-12-13: User rule — plain-language answers (no jargon, what is wrong / why it matters / what to change, short, examples).
 - 2026-12-13: User rule — T-I group (paid-plan actions/fields, plan limits, conditional/exclusive fields, region limits): checked every review, plan/subscription issues listed first among P1, plan table in answer; PLAN dry-run failures become a bug when plan not stated.
 - 2026-12-13: User rule — bug list order is P0 → P1 → P2 → P3, and help/placeholder/label/description text issues always last.
