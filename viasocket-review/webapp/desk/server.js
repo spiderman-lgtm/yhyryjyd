@@ -136,13 +136,12 @@ async function authRoutes(req, res, p) {
     if (!checkPass(u, pw) && !(pw.trim() !== pw && checkPass(u, pw.trim()))) return fail(res, 401, 'bad_login', 'Email or password is wrong.'); // spaces copied along with the password are forgiven
     if (!mailReady()) {
       if (u.role !== 'admin') return fail(res, 503, 'mail_not_ready', 'Sign-in codes cannot be emailed yet. Ask an admin to connect the email sender.');
-      const [id] = newTicket(email, 'login', 'setup_code', true);
-      return send(res, 200, { next: 'code', ticket: id, method: 'setup_code', message: 'The email sender is not connected yet, so enter the setup code instead.' });
+      return startSession(req, res, email, { ok: true, next: 'done' }); // user request: admins sign in with email + password while no email sender is connected
     }
     const [id, t] = newTicket(email, 'login', 'email', true);
     try { await sendCode(id, t); } catch (e) {
       console.error('mail send failed:', e.message);
-      if (u.role === 'admin') { t.method = 'setup_code'; return send(res, 200, { next: 'code', ticket: id, method: 'setup_code', message: 'The code email could not be sent, so enter the setup code instead, then check the email sender on the Team page.' }); }
+      if (u.role === 'admin') { tickets.delete(id); return startSession(req, res, email, { ok: true, next: 'done' }); } // admin: the code email failed, password alone (user request)
       tickets.delete(id); return fail(res, 502, 'mail_failed', 'The code email could not be sent. Ask an admin to check the email sender.');
     }
     return send(res, 200, { next: 'code', ticket: id, method: 'email', sentTo: mask(email) });
@@ -151,7 +150,7 @@ async function authRoutes(req, res, p) {
   if (p === '/auth/start') { // first time, or forgot password: a code to the invited email
     const email = normEmail(b.email);
     if (!validEmail(email)) return fail(res, 400, 'bad_email', 'Enter a valid email.');
-    if (!mailReady()) return fail(res, 503, 'mail_not_ready', 'Codes cannot be emailed yet. Ask an admin to connect the email sender.');
+    if (!mailReady()) return fail(res, 503, 'mail_not_ready', 'Codes cannot be emailed yet. If you already have a password, sign in with it here. New reviewers: ask an admin to connect the email sender first.');
     if (limited('start:' + email, 5, 3600_000) || limited('startip:' + ip(req), 20, 3600_000)) return fail(res, 429, 'slow_down', 'Too many codes asked. Wait an hour.');
     const [id, t] = newTicket(email, 'set', 'email', !!db.users[email]);
     try { await sendCode(id, t); } catch (e) { console.error('mail send failed:', e.message); return fail(res, 502, 'mail_failed', 'The code email could not be sent. Try again later.'); }
