@@ -53,8 +53,57 @@ p{margin:0}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .wrap{max-width:1120px;margin:0 auto;padding:20px 20px 64px;display:flex;flex-direction:column;gap:20px}
-header.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:14px}
-.brand{display:flex;flex-direction:column;gap:2px}
+header.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:16px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand>span:last-child{display:flex;flex-direction:column}
+.brand .logo{width:38px;height:38px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font:700 19px var(--display);flex:none}
+.brand-name{font:700 21px/1.2 var(--display)}
+.who .avatar{width:30px;height:30px;border-radius:50%;background:var(--sunk);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;font-weight:600}
+.hero{display:flex;flex-wrap:wrap;gap:24px;align-items:stretch}
+.hero-main{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:18px}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.hero h1{font:700 40px/1.1 var(--display);margin:6px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font:700 32px/1.15 var(--display);font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--muted)}
+.askbox{flex:1 1 340px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.askbox form{display:flex;flex-direction:column;gap:10px}
+.askbox label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.askbox input{font:inherit;font-weight:400;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.askbox .btn{padding:11px;border-radius:10px}
+.askbox details summary{cursor:pointer;color:var(--accent);font-size:13.5px}
+.askbox details[open] summary{margin-bottom:8px}
+.askbox details label{margin-top:8px}
+.askbox .qhead{border-top:1px solid var(--line);padding-top:12px;display:flex;justify-content:space-between;align-items:center}
+.apps-table{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.apps-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
+.apps-head input{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:10px;width:260px;max-width:100%;background:var(--surface);color:var(--ink)}
+.sortbtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.sortbtn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.apps-scroll{overflow-x:auto}
+.arow{display:grid;grid-template-columns:2.2fr 2fr .55fr .55fr .55fr 1.2fr 1.1fr 20px;gap:12px;align-items:center;padding:12px 20px;min-width:900px;box-sizing:border-box}
+.arow.th{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:var(--sunk)}
+button.arow{width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;cursor:pointer}
+button.arow:hover{background:var(--sunk)}
+.arow .nm{font-weight:600}
+.arow .sub{font-size:13px;color:var(--muted)}
+.sbar{display:flex;align-items:center;gap:10px}
+.sbar .trk{flex:1;height:8px;border-radius:999px;background:var(--sunk);position:relative}
+.sbar .trk i{position:absolute;left:0;top:0;bottom:0;border-radius:999px}
+.sbar .trk em{position:absolute;left:90%;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.sbar span{font-size:13px;font-weight:600;width:74px}
+.c0{font-weight:700;color:var(--p0)} .c1{font-weight:600;color:var(--p1)} .c2{color:var(--p2)}
+.rep{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.rep-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.rep-top b{font:700 18px/1.2 var(--display)}
+.rep-score{font:700 26px/1 var(--display);white-space:nowrap}
+.rep-score small{font:500 13px var(--body);color:var(--muted)}
+.rep-sev{display:flex;flex-wrap:wrap;gap:6px}
+.rep ol{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.rep .lo{font-size:13px;color:var(--muted)}
+.rep .acts{display:flex;flex-wrap:wrap;gap:8px}
+.amatch{padding:0 20px 10px;font-size:13px;color:var(--muted);min-width:900px}
 .brand small{color:var(--muted);font-size:13px}
 nav{display:flex;gap:4px;flex-wrap:wrap}
 nav a{padding:7px 13px;border-radius:999px;color:var(--muted);text-decoration:none;font-weight:500;border:1px solid transparent}
@@ -309,8 +358,8 @@ dialog textarea{width:100%;height:300px;font:13px/1.45 var(--mono);background:va
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <h1>Plug review desk</h1>
-      <small>viaSocket app reviews: what was checked, what broke, what to fix</small>
+      <span class="logo" aria-hidden="true">P</span>
+      <span><span class="brand-name">Plug review desk</span><small>viaSocket app reviews: what was checked, what broke, what to fix</small></span>
     </div>
     <nav aria-label="Sections">
       <a href="#apps" data-nav="apps">Apps</a>
@@ -350,7 +399,7 @@ const STEPS=[
  ["Competitors and missing","Zapier, n8n, Pipedream and Make, ranked by how many have each action.",null],
  ["Dry run, last","Run with required fields only, then some optional, then all fields. Each result confirms or clears a finding.",null]
 ];
-let DATA=[], ME=null, REQ=[], state={sev:new Set(),area:"",q:"",conf:false,appq:"",vq:"",speed:"2"};
+let DATA=[], ME=null, REQ=[], state={sev:new Set(),area:"",q:"",conf:false,appq:"",sort:"critical",vq:"",speed:"2"};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const count=(a,s)=>a.bugs.filter(b=>b.s===s).length;
@@ -362,39 +411,91 @@ function scoreBlock(a){
   return `<div class="scoreline"><b class="num">${a.score}<small> / 100</small></b><small>pass line 90</small></div>
   <div class="scorebar" role="img" aria-label="Score ${a.score} out of 100, pass line at 90"><i class="${barClass(a.score)}" style="width:${a.score}%"></i><u></u></div>`;
 }
+function findApps(q){
+  q=q.trim().toLowerCase().replace(/^https?:\/\//,"").replace(/^www\./,"").replace(/\/.*$/,"");
+  if(q.length<2) return [];
+  const key=s=>String(s||"").toLowerCase();
+  const exact=DATA.filter(a=>key(a.name)===q||key(a.domain)===q||key(a.id)===q||key(a.domain).split(".")[0]===q);
+  if(exact.length) return exact;
+  return DATA.filter(a=>key(a.name).includes(q)||key(a.domain).includes(q));
+}
+function reportHtml(a){
+  const d=dryLabel(a.dry), top=a.bugs.filter(b=>b.s==="P0"||b.s==="P1").slice(0,3);
+  const weak=a.score!=null&&a.areas?WEIGHTS.map(([k,n])=>[n,a.areas[k]]).sort((x,y)=>x[1]-y[1]).slice(0,2):[];
+  const when=a.reviewed?new Date(a.reviewed+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"";
+  return `<div class="rep">
+    <div class="rep-top"><span><b>${esc(a.name)}</b><br><span class="lo">${esc(a.domain)} · reviewed ${esc(when)}</span></span>
+      <span class="rep-score">${a.score==null?`<small>Not scored</small>`:`${a.score}<small> / 100</small>`}</span></div>
+    <p style="margin:0;font-size:14px"><span class="pill p0">Not OK</span> ${esc(a.line)}</p>
+    <div class="rep-sev"><span class="pill p0">P0 · ${count(a,"P0")}</span><span class="pill p1">P1 · ${count(a,"P1")}</span><span class="pill p2">P2 · ${count(a,"P2")}</span><span class="pill ${d[0]}">${d[1]}</span></div>
+    ${top.length?`<div><p class="lo" style="margin:0 0 4px">Fix first</p><ol>${top.map(b=>`<li><b>${esc(b.i)}</b>: ${esc(b.x)} <span class="muted">Fix: ${esc(b.f)}</span></li>`).join("")}</ol></div>`:""}
+    ${weak.length?`<p class="lo" style="margin:0">Weakest areas: ${weak.map(w=>`${esc(w[0])} ${w[1]}`).join(", ")}. Pass line is 90.</p>`:""}
+    ${a.missing&&a.missing.length?`<p class="lo" style="margin:0">${a.missing.length} action${a.missing.length>1?"s or triggers":" or trigger"} that competitors have are missing.</p>`:""}
+    <div class="acts"><button class="btn sm" type="button" data-app="${a.id}">Open the full report</button><button class="btn sm ghost" type="button" data-watch="${a.id}">Watch the agents review it</button></div>
+    <p class="lo" style="margin:0">Want a fresh review? Press “Add to the review queue” above.</p>
+  </div>`;
+}
+function paintReport(){
+  const el=$("#ask-report"), inp=$("#ask-app"); if(!el||!inp) return;
+  const q=inp.value, hits=findApps(q);
+  if(q.trim().length<2){el.innerHTML="";return}
+  if(hits.length===1){el.innerHTML=reportHtml(hits[0]);return}
+  if(hits.length>1){el.innerHTML=`<div class="rep"><p class="lo" style="margin:0">${hits.length} reviewed apps match. Pick one:</p><div class="acts">${hits.slice(0,8).map(a=>`<button class="chip" type="button" data-pick="${a.id}">${esc(a.name)}</button>`).join("")}</div></div>`;return}
+  el.innerHTML=`<div class="rep"><p style="margin:0;font-size:14px"><b>${esc(q.trim())}</b> has not been reviewed yet.</p><p class="lo" style="margin:0">Press “Add to the review queue”. The agent reviews it read-only, then the full report appears here.</p></div>`;
+}
 function viewApps(){
   const total=s=>DATA.reduce((n,a)=>n+count(a,s),0);
-  const scored=DATA.filter(a=>a.score!=null);
-  return `<div style="display:flex;flex-direction:column;gap:16px">
-  <section class="card ask" aria-label="Request a review">
-    <div style="display:flex;flex-direction:column;gap:10px">
-      <div><h2>Review an app</h2><p class="muted" style="margin-top:4px;max-width:62ch">Enter the app's name as it appears in the viaSocket Developer Hub. The review agent checks this queue every hour, reviews read-only (nothing in the plug is changed), and posts the result on this page. Steps that need a person's approval, such as a live dry run, are marked not done.</p></div>
-      <form id="ask-form" novalidate>
-        <label class="full" for="ask-app">App name<input id="ask-app" name="app" required maxlength="80" placeholder="Airtable, todoist.com, Tender Radar" autocomplete="off"></label>
-        <label for="ask-link">Developer Hub link or domain (optional)<input id="ask-link" name="link" maxlength="200" placeholder="https://flow.viasocket.com/developer/…"></label>
-        <label for="ask-note">What to look at (optional)<input id="ask-note" name="note" maxlength="500" placeholder="New triggers, connection login"></label>
-        <div class="full toolbar"><button class="btn" type="submit" id="ask-send">Add to the review queue</button><span id="ask-msg" class="muted" role="status"></span></div>
-      </form>
-      <p class="muted" style="font-size:12.5px">${ME?`Signed in as <b>${esc(ME.name||ME.email)}</b>. Your name is saved with the request.`:`Sign-in details are not available here, so requests cannot be sent.`}</p>
+  const passed=DATA.filter(a=>a.score!=null&&a.score>=90).length;
+  const days=[...new Set(DATA.map(a=>a.reviewed))].sort();
+  const fmt=d=>{try{return new Date(d+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}catch{return d}};
+  const range=days.length?(days.length>1?`${fmt(days[0]).replace(/ \w+ \d{4}$/,"")} to ${fmt(days[days.length-1])}`:fmt(days[0])):"";
+  return `<div style="display:flex;flex-direction:column;gap:24px">
+  <section class="hero">
+    <div class="hero-main">
+      <div><p class="eyebrow">Reviewed ${esc(range)}</p>
+        <h1>${DATA.length} app${DATA.length===1?"":"s"} reviewed. ${passed?`${passed} pass${passed===1?"es":""}.`:"None pass yet."}</h1>
+        <p class="muted" style="margin-top:8px;max-width:60ch">An app passes when every one of its 8 areas reaches 90. Fix the critical findings first.</p></div>
+      <div class="kpis" aria-label="Summary">
+        <div class="kpi"><b style="color:var(--p0)">${total("P0")}</b><span>critical (P0)</span></div>
+        <div class="kpi"><b style="color:var(--p1)">${total("P1")}</b><span>must fix (P1)</span></div>
+        <div class="kpi"><b>${DATA.filter(a=>a.dry.status==="done").length} / ${DATA.length}</b><span>dry runs done</span></div>
+        <div class="kpi"><b>${passed} / ${DATA.length}</b><span>passed</span></div>
+      </div>
     </div>
-    <div><div class="toolbar" style="justify-content:space-between;margin-bottom:8px"><h3>Review queue</h3><button class="chip" type="button" id="q-refresh">Refresh</button></div><div class="qlist" id="qlist">${queueHtml()}</div></div>
+    <section class="askbox" aria-label="Review an app">
+      <h2 style="margin:0">Find or review an app</h2>
+      <form id="ask-form" novalidate>
+        <label for="ask-app">App name<span class="muted" style="font-weight:400;font-size:13px">Type a name. If it was reviewed, its report shows here.</span><input id="ask-app" name="app" required maxlength="80" placeholder="e.g. Airtable or todoist.com" autocomplete="off"></label>
+        <details><summary>Add a link or note (optional)</summary>
+          <label for="ask-link">Developer Hub link or domain<input id="ask-link" name="link" maxlength="200" placeholder="https://flow.viasocket.com/developer/…"></label>
+          <label for="ask-note">What to look at<input id="ask-note" name="note" maxlength="500" placeholder="New triggers, connection login"></label>
+        </details>
+        <button class="btn" type="submit" id="ask-send">Add to the review queue</button>
+        <span id="ask-msg" class="muted" role="status" style="font-size:13.5px"></span>
+      </form>
+      <div id="ask-report" aria-live="polite"></div>
+      <p class="muted" style="font-size:13px;margin:0">Reviewed within about an hour, read-only: nothing in the plug is changed.</p>
+      <div class="qhead"><h3 style="font-size:13.5px;color:var(--muted)">In the queue (<span id="q-n">${qCount()}</span>)</h3><button class="chip" type="button" id="q-refresh">Refresh</button></div>
+      <div class="qlist" id="qlist">${queueHtml()}</div>
+    </section>
   </section>
-  <section class="grid tiles" aria-label="Summary">
-    <div class="card tile"><b>${DATA.length}</b><span>apps reviewed</span></div>
-    <div class="card tile"><b>${DATA.length}</b><span>not OK (none reached the pass line)</span></div>
-    <div class="card tile"><b>${total("P0")}</b><span>critical findings (P0)</span></div>
-    <div class="card tile"><b>${total("P1")}</b><span>must-fix findings (P1)</span></div>
-    <div class="card tile"><b>${DATA.filter(a=>a.dry.status==="done").length} of ${DATA.length}</b><span>dry runs fully done</span></div>
-  </section>
-  <p class="note">Scores are estimates from the review, on 8 weighted areas. An app passes only when every area reaches 90. ${scored.length} of ${DATA.length} apps are scored so far. Data as reviewed on 12 to 14 December 2026.</p>
-  <div class="toolbar"><input type="search" id="a-q" placeholder="Search apps or findings, e.g. Airtable, connection label, dry run" value="${esc(state.appq)}" aria-label="Search apps and findings"><span id="a-shown" class="muted num" role="status"></span></div>
-  <section class="rows" id="app-rows" aria-label="Reviewed apps">${appRows()}</section></div>`;
+  <section class="apps-table" aria-label="All apps">
+    <div class="apps-head"><h2 style="margin:0">All apps</h2>
+      <div class="toolbar"><input type="search" id="a-q" placeholder="Search apps or findings" value="${esc(state.appq)}" aria-label="Search apps and findings">
+        <button class="sortbtn" type="button" data-sort="critical" aria-pressed="${state.sort!=="newest"}">Most critical first</button>
+        <button class="sortbtn" type="button" data-sort="newest" aria-pressed="${state.sort==="newest"}">Newest</button></div></div>
+    <div class="apps-scroll">
+      <div class="arow th" aria-hidden="true"><span>App</span><span>Score (pass 90)</span><span>P0</span><span>P1</span><span>P2</span><span>Size</span><span>Dry run</span><span></span></div>
+      <div id="app-rows">${appRows()}</div>
+    </div>
+  </section></div>`;
 }
 const QST={waiting:["plain","Waiting"],in_review:["p2","In review"],done:["ok","Done"],failed:["p0","Failed"],cancelled:["plain","Cancelled"]};
 function when(t){try{return new Date(t).toLocaleString([], {day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}catch{return t}}
+const qCount=()=>REQ.filter(r=>r.status==="waiting"||r.status==="in_review").length;
 function queueHtml(){
   const list=REQ.filter(r=>r.status!=="cancelled").slice(0,40);
-  if(!list.length) return `<p class="muted" style="font-size:13.5px">The queue is empty. Add an app on the left.</p>`;
+  if(!list.length) return `<p class="muted" style="font-size:13.5px">The queue is empty. Add an app above.</p>`;
   return list.map(r=>{const st=QST[r.status]||["plain",r.status];const mine=ME&&r.by&&r.by.email&&ME.email&&r.by.email.toLowerCase()===ME.email.toLowerCase();
     const review=r.reviewId&&DATA.find(a=>a.id===r.reviewId);
     return `<div class="q"><span><b>${esc(r.app)}</b>${r.note?` <span class="muted">· ${esc(r.note)}</span>`:""}</span><span class="pill ${st[0]}">${r.status==="in_review"?'<span class="pulse"></span> ':""}${st[1]}</span>
@@ -405,7 +506,7 @@ function queueHtml(){
 async function loadQueue(){
   try{const r=await fetch("/api/requests");if(!r.ok)throw 0;REQ=await r.json();}catch{return}
   if(REQ.some(q=>q.status==="done"&&q.reviewId&&!DATA.find(a=>a.id===q.reviewId))){try{const r=await fetch("/api/reviews");if(r.ok){DATA=await r.json();if(!location.hash||location.hash==="#apps")return render()}}catch{}}
-  const el=$("#qlist"); if(el) el.innerHTML=queueHtml();
+  const el=$("#qlist"); if(el) el.innerHTML=queueHtml(); const n=$("#q-n"); if(n) n.textContent=qCount();
 }
 function appMatches(a,q){
   if(!q) return {hit:true,n:0};
@@ -415,17 +516,20 @@ function appMatches(a,q){
 }
 function appRows(){
   const q=state.appq.trim().toLowerCase();
-  const list=DATA.map(a=>[a,appMatches(a,q)]).filter(x=>x[1].hit);
-  if(!list.length) return `<p class="card muted">No app or finding matches “${esc(state.appq)}”.</p>`;
-  return list.map(([a,m])=>{const d=dryLabel(a.dry);return `
-    <button class="row ${count(a,"P0")?"has-p0":""}" data-app="${a.id}" type="button">
-      <span><span class="name">${esc(a.name)}</span><br><span class="sub mono">${esc(a.domain)}</span><br><span class="sub">${esc(a.state)}</span></span>
-      <span>${scoreBlock(a)}</span>
-      <span><span class="counts">${["P0","P1","P2","P3"].map(s=>`<span class="pill ${s.toLowerCase()}">${s} ${count(a,s)}</span>`).join("")}</span>
-        <span class="sub" style="display:block;margin-top:5px">${a.counts.actions??"?"} actions, ${a.counts.triggers} triggers</span></span>
-      <span><span class="pill ${d[0]}">${d[1]}</span><br><span class="sub">Reviewed ${esc(a.reviewed)}</span></span>
-      <span class="chev" aria-hidden="true">›</span>
-    </button>${m.n?`<p class="muted" style="margin:-4px 0 4px 14px;font-size:13px">${m.n} finding${m.n>1?"s":""} in ${esc(a.name)} match “${esc(state.appq)}”. Open the app to see them.</p>`:""}`}).join("");
+  let list=DATA.map(a=>[a,appMatches(a,q)]).filter(x=>x[1].hit);
+  if(state.sort==="newest") list.sort((x,y)=>String(y[0].reviewed).localeCompare(String(x[0].reviewed)));
+  else list.sort((x,y)=>count(y[0],"P0")-count(x[0],"P0")||count(y[0],"P1")-count(x[0],"P1"));
+  if(!list.length) return `<p class="muted" style="padding:16px 20px">No app or finding matches “${esc(state.appq)}”.</p>`;
+  return list.map(([a,m])=>{const d=dryLabel(a.dry), sc=a.score;
+    const col=sc==null?"var(--line)":sc<50?"var(--p0)":"var(--p1)";
+    return `<button class="arow" type="button" data-app="${a.id}">
+      <span style="min-width:0"><span class="nm">${esc(a.name)}</span><br><span class="sub">${esc(a.domain)} · ${esc(a.state)}</span></span>
+      <span class="sbar"><span class="trk"><i style="width:${sc==null?0:sc}%;background:${col}"></i><em></em></span><span>${sc==null?"Not scored":sc+" / 100"}</span></span>
+      <span class="c0">${count(a,"P0")}</span><span class="c1">${count(a,"P1")}</span><span class="c2">${count(a,"P2")}</span>
+      <span class="sub">${a.counts.actions??"?"} action${a.counts.actions===1?"":"s"} · ${a.counts.triggers} trigger${a.counts.triggers===1?"":"s"}</span>
+      <span class="sub" style="color:var(--ink)">${d[1].replace("Dry run ","").replace(/^./,c=>c.toUpperCase())}</span>
+      <span aria-hidden="true" class="sub">›</span>
+    </button>${m.n?`<div class="amatch">${m.n} finding${m.n>1?"s":""} in ${esc(a.name)} match “${esc(state.appq)}”. Open the app to see them.</div>`:""}`}).join("");
 }
 function filteredBugs(a){
   const q=state.q.trim().toLowerCase();
@@ -766,7 +870,7 @@ function slackText(a){
 }
 function paintWho(){
   if(!ME) return;
-  $("#who").innerHTML=`<span>Signed in as <b>${esc(ME.name||ME.email)}</b>${ME.role==="admin"?' <span class="pill plain">admin</span>':""}</span><button class="btn ghost sm" type="button" id="sign-out">Sign out</button>`;
+  $("#who").innerHTML=`<span class="avatar" aria-hidden="true">${esc((ME.name||ME.email||"?").trim()[0].toUpperCase())}</span><span><b>${esc(ME.name||ME.email)}</b>${ME.role==="admin"?' <span class="pill plain">admin</span>':""}</span><button class="btn ghost sm" type="button" id="sign-out">Sign out</button>`;
   $("#nav-team").hidden=ME.role!=="admin";
 }
 const TEAM={tok:null,script:false};
@@ -835,6 +939,8 @@ document.addEventListener("click",e=>{
   const t=e.target.closest("button"); if(!t) return;
   const a=DATA.find(x=>x.id===state.app);
   if(t.id==="sign-out"){t.disabled=true;fetch("/auth/logout",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}).finally(()=>location.href="/");return}
+  if(t.dataset.pick){const a=DATA.find(x=>x.id===t.dataset.pick);if(a){$("#ask-app").value=a.name;paintReport()}return}
+  if(t.dataset.sort){state.sort=t.dataset.sort;document.querySelectorAll("[data-sort]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.sort===state.sort));$("#app-rows").innerHTML=appRows();return}
   if(t.id==="mail-connect"){connectGmail();return}
   if(t.id==="mail-test"){teamPost("/api/admin/mail-test",{},"Test email sent to you. Check your inbox.");return}
   if(t.id==="mail-remove"){if(confirm("Stop emailing sign-in codes? Only admins with the setup code can sign in until Gmail is connected again."))teamPost("/api/admin/mail-remove",{},"Email sender removed.");return}
@@ -880,10 +986,15 @@ document.addEventListener("click",async e=>{
   if(e.target.id==="q-refresh") loadQueue();
 });
 setInterval(()=>{if(!location.hash||location.hash==="#apps")loadQueue()},30000);
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Enter"||e.target.id!=="a-q") return;
+  const rows=document.querySelectorAll("#app-rows button.arow"); if(rows.length===1) rows[0].click();
+});
 document.addEventListener("input",e=>{
   const a=DATA.find(x=>x.id===state.app);
   if(e.target.id==="f-q"){state.q=e.target.value;paintBugs(a)}
   if(e.target.id==="f-area"){state.area=e.target.value;paintBugs(a)}
+  if(e.target.id==="ask-app"){paintReport()}
   if(e.target.id==="a-q"){state.appq=e.target.value;$("#app-rows").innerHTML=appRows()}
   if(e.target.id==="vil-speed"){state.speed=e.target.value}
 });
