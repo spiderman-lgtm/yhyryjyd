@@ -33,6 +33,37 @@ B("P3","publish","Plug","White brand colour and a 64 px logo.","Set the brand co
 "missing":[["New Contract Award trigger","API only","Low"]],
 "comp":"Not listed on Zapier, n8n or Pipedream. Make not checked for this app."})
 
+apps.append({"id":"1dox","name":"1DOX","domain":"1dox.eu","reviewed":"2026-12-14","state":"Live, public","counts":{"actions":8,"triggers":2,"connections":1},"score":52,
+"areas":{"connection":30,"fields":80,"code":40,"dropdowns":70,"triggers":60,"samples":60,"limits":0,"publish":50},
+"dry":{"status":"none","note":"Not run yet: waiting for your OK. Read-only runs planned: connection test, List Documents, List Signers, Download Document, the Document dropdown and the New Document sample. Upload, Ask Someone to Sign, Remind, Withdraw and Cancel write or cost money (EUR 0.36 per signature), so only their code was read."},
+"line":"The connection shows the API key, all 8 actions return a made-up success flag, and the EUR 0.36 per signature cost and the limits are written nowhere.",
+"bugs":[
+B("P0","connection","Connection","The connection label shows the API key (masked).","Use a fixed label such as 1DOX, or the workspace name if the API gives one."),
+B("P1","connection","Connection","The test call sets the Bearer header itself, although the connection already sends it.","Remove the header from the test call."),
+B("P1","code","Upload Document, List Documents, Ask Someone to Sign, List Signers, Remind Signer, Withdraw Signature Request, Cancel Signing Round, Download Document","Each action adds a made-up success: true (and sometimes document_id) to the API answer.","Return the API answer as it is; List actions return { data, message }."),
+B("P1","code","Upload Document, List Documents, Ask Someone to Sign, List Signers, Remind Signer, Withdraw Signature Request, Cancel Signing Round, Download Document","Hard-coded errors such as Document is required, for fields the form already requires.","Remove them and let the API's own error through."),
+B("P1","code","List Documents","A second try/catch inside the code turns a 404 into a success answer.","Use one try/catch; send a 404 to the error step or return a clear Not found message."),
+B("P1","code","Download Document","The file comes back as file_base64 with extra keys, not the file shape viaSocket expects.","Return { content_type, file_name, content_base64 }."),
+B("P1","dropdowns","List Documents (By ID), Download Document, Cancel Signing Round","The document to read, download or cancel is a dropdown.","Make it a plain text Document ID. Help: get it from List Documents or Upload Document."),
+B("P1","limits","Connection, Upload Document, Ask Someone to Sign, Remind Signer","EUR 0.36 per signature, the 402 when credit runs out, the 429 rate limit and the invite/remind anti-abuse budget are written nowhere.","Add them to the connection help and to these descriptions."),
+B("P1","triggers","New Signing Event","This manual webhook trigger has no NoAuth connection attached.","Attach the NoAuth connection."),
+B("P1","triggers","New Document","The code is not in a named function and reads only the newest 200 documents, with no paging.","Wrap it in a named async function and use the platform paging."),
+B("P2","triggers","New Document","New documents come out oldest first.","Sort newest first."),
+B("P2","triggers","New Signing Event","One trigger takes all 5 events (complete, added, refused, locked, deleted).","Add one trigger per event, or an Event filter, so a flow runs only on the event it wants."),
+B("P2","fields","List Documents","Folder ID is plain text although 1DOX has GET /folders.","Make it a dropdown from folders and add a List Folders action."),
+B("P2","dropdowns","List Documents, Ask Someone to Sign, Download Document","Static options (Mode, Identify Signer By, Language, Send Invitation, Version) have no sample value.","Add a sample to every option."),
+B("P2","code","Withdraw Signature Request","When 1DOX returns nothing, the code invents status REVOKED.","Return what 1DOX sends."),
+B("P2","samples","Upload Document, List Documents, Ask Someone to Sign, List Signers, Remind Signer, Withdraw Signature Request, Cancel Signing Round, Download Document","Samples carry the invented success: true.","Update the samples after the return is fixed."),
+B("P2","publish","Plug","The plug says 1 action and 0 triggers (real: 8 and 2), and the brand colour is white (#fff).","Refresh the counts and set 1DOX's real brand colour."),
+B("P3","connection","Connection","The help links to the API reference, not to Settings, API where the key is made.","Link the key page."),
+B("P3","fields","List Documents","The Mode option is called Search by ID, but it gets one document.","Rename it to By ID."),
+B("P3","triggers","New Document","When the workspace is empty the sample has blank values.","Use a docs-shaped sample with real-looking values."),
+B("P3","triggers","New Signing Event","The help does not say the x-1dox-signature header cannot be checked here.","Add one line about it.")],
+"dropdowns":[["Mode (List Documents)","ok","2 of 2"],["Identify Signer By","ok","3 of 3 (email, identity, both)"],["Language","ok","2 of 2 (et, en)"],["Send Invitation","ok","Yes/No"],["Version (Download)","ok","2 of 2 (signed, source)"],["Document (Get, Download, Cancel)","bad","Should be plain text for these three"],["Folder ID","bad","Text, but GET /folders exists"]],
+"versions":{"current":"API v1 (OpenAPI 1.0.0), the only version","rows":[["Connection, all 8 actions, both triggers","/api/v1","Current"]]},
+"missing":[["List Folders","API only, needed for Folder ID","High"],["Create Folder","API only","Medium"],["List Folder Addresses","API only","Low"],["Create Folder Address","API only","Low"]],
+"comp":"Not listed on Zapier, Pipedream, n8n or Make (all 404)."})
+
 apps.append({"id":"dreamdata","name":"Dreamdata","domain":"dreamdata.io","reviewed":"2026-12-14","state":"Live, public","counts":{"actions":5,"triggers":0,"connections":1},"score":54,
 "areas":{"connection":10,"fields":85,"code":40,"dropdowns":None,"triggers":None,"samples":60,"limits":None,"publish":60},
 "dry":{"status":"none","note":"Not run. All 5 actions write events into a real Dreamdata account, so they need your OK first. The plug was also published without a dry run. Direct API calls showed Dreamdata answers 201 to any key and any message, so a dry run can only show the request was sent."},
@@ -285,6 +316,7 @@ INC={
  "veritahire":["Get Hiring Benchmark came back 422: the test job's role is not covered.","viaSocket stopped keyed actions run in one batch (CAP_STOP)."],
  "osiro":["Create Lead with an empty body still waits for permission to run."],
  "osuite":[],
+ "1dox":["The dry run waits for your OK.","Signing costs EUR 0.36 per signature, so write actions were only read, not run."],
  "dreamdata":["Dreamdata answered 201 to a made-up key and to a message with no user, so the API never rejects bad input.","The dry run was not run: every action writes real events."]}
 NL={"zapier":[0,0],"n8n":[0,0],"pipedream":[0,0],"make":None}
 COMP={
@@ -293,6 +325,7 @@ COMP={
  "zendesk-support":{"zapier":[20,13],"n8n":None,"pipedream":[33,10],"make":None},
  "osiro":{"zapier":None,"n8n":None,"pipedream":None,"make":None},
  "osuite":{"zapier":None,"n8n":None,"pipedream":None,"make":None},
+ "1dox":{"zapier":[0,0],"n8n":[0,0],"pipedream":[0,0],"make":[0,0]},
  "dreamdata":{"zapier":[6,0],"n8n":[0,0],"pipedream":[6,0],"make":None}}
 for a in apps:
     a["incidents"]=INC.get(a["id"],[])
