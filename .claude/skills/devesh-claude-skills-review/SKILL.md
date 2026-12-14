@@ -123,6 +123,12 @@ error format, rate limits, scopes, auth, saare hosts, webhook APIs.
   | n8n | docs page `https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.<name>/` (operations per resource) and raw node source `https://raw.githubusercontent.com/n8n-io/n8n/master/packages/nodes-base/nodes/<Name>/<Name>.node.ts` | `n8n.io/integrations/<slug>` often times out (000); GitHub API returns 403 |
   | Make | `https://apps.make.com/<slug>` (Make's app docs, lists modules) | `www.make.com/en/integrations/<slug>` returns 403 → do not use; if apps.make.com is 404, write "check manually" |
   Always write which source each number came from; a competitor 404 means "app not listed there".
+- **Four-way coverage table + ranked missing list (user rule 2026-12-14) — in every review of an app that competitors list:**
+  1. Fetch the app from the four sources above (a subagent per app name is fine) and build `Capability | viaSocket | Zapier | n8n | Pipedream | Make` with ✅/❌ (published items only; drafts count as ❌ and are named separately).
+  2. Missing list = every capability viaSocket lacks, **ranked by how many of the 4 competitors have it**: 4 of 4 first, then 3, then 2 (**High** = 2 or more), then 1 (**Medium**), then API-only ideas (**Low**). Show the count: `Find Task (4 of 4)`.
+  3. Mark capabilities the plug itself needs (e.g. List Projects / List Sections for dropdown sources, R-15) as High whatever the count.
+  4. Also list viaSocket-only strengths, and say what could not be read (e.g. Make's trigger events).
+  5. Never count helper entries ("… Options") as actions; say which source each count came from.
 - Sirf 3 use cases tak mat ruko. Missing ke **naam** (Verb + Object / New + Object) + priority (High/Medium/Low) + reason; sirf wahi suggest karo jiska API endpoint hai.
 - **Khud ka gap analysis (competitor par na ho tab bhi)** [User rule]: API docs ke har resource (contact, lead, deal, invoice, ticket, webhook…) ke liye CRUD + List/Search + trigger ki matrix banao:
   `Resource | Create | Get | Update | Delete | List/Search | New/Updated trigger | Plug mein hai? | Competitor mein? | Priority`
@@ -337,7 +343,7 @@ Then the review sheet (`Action | Type | Your check | Draft link | Note`), then t
 
 **Always name the exact action / trigger (user rule 2026-12-14):** never write "3 actions", "all 8 items", "both triggers", "4 list actions" or "all actions" in a bug line. Write the real names (e.g. `List Matches, List Renewals, Search Contracts`). "All actions" is allowed only when the issue truly applies to every one (say "all 6: " and then list them once). After the issue list, add a **by-item view**: one block per action/trigger/connection with its own issues, so a reader can see "which action faced which issue".
 
-**Chat answer style (user rule 2026-12-14) — default in this chat, same look as the Slack format:** title line with score and verdict, one-line summary, `🔥 Fix first (top 5)`, then groups `🔴🟠 Must fix`, `🟡 Should fix`, `⚪ Small text`, each bug on ONE line as `emoji *Where* → what is wrong → fix` (no big tables for bugs; a small table is fine only for the score and dropdown ticks), then `📋 Dropdowns`, `🧪 Dry run`, `➕ Missing`, `🌐 Competitors`, `➡️ Next step`. Legend line once at the top.
+**Chat answer style (user rule 2026-12-14) — default in this chat, same look as the Slack format:** title line with score and verdict, one-line summary, `🔥 Fix first (top 5)`, then groups `🔴🟠 Must fix`, `🟡 Should fix`, `⚪ Small text`, each bug on ONE line as `emoji *Where* → what is wrong → fix` (no big tables for bugs; a small table is fine only for the score and dropdown ticks), then `📋 Dropdowns`, `🧪 Dry run`, `➕ Missing` (ranked by number of competitors that have it, e.g. `Find Task (4 of 4)`), `🌐 Competitors` (the four-way table), `➡️ Next step`. Legend line once at the top.
 
 **Slack message format (user rule 2026-12-14) — when the user asks for a Slack/team post:**
 - Slack does not render tables → use Slack mrkdwn only: `*bold*`, `_italic_`, `` `code` ``, bullets `•`, numbered lines, emojis. Never markdown tables, never `##` headings.
@@ -696,6 +702,7 @@ User jab bhi bug, galti ya improvement bataye:
 6. Review ke dauraan nayi tarah ki galti mile (Step L) → user ke kahe bina bhi khud Section 6 mein add karo, same tareeke se, aur review ke end mein user ko batao.
 
 ## 10. Changelog
+- 2026-12-14: Four-way competitor table and a missing list ranked by how many competitors have each capability (4 of 4 first) added to Step E and the answer layout.
 - 2026-12-14: Tested and recorded the working ways to fetch Zapier / Pipedream / n8n / Make action and trigger lists (Step E).
 - 2026-12-14: Always name exact actions/triggers in every bug line; add a by-item view (issues per action/trigger).
 - 2026-12-14: Chat answers use the same emoji one-line-per-bug style as the Slack format (default).
