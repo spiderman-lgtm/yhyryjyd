@@ -1,0 +1,68 @@
+[
+  {
+    "text": "Step",
+    "start": 0.08,
+    "end": 0.35,
+    "id": "w0"
+  },
+  {
+    "text": "one,",
+    "start": 0.35,
+    "end": 0.78,
+    "id": "w1"
+  },
+  {
+    "text": "I",
+    "start": 0.78,
+    "end": 0.91,
+    "id": "w2"
+  },
+  {
+    "text": "go",
+    "start": 0.91,
+    "end": 1.02,
+    "id": "w3"
+  },
+  {
+    "text": "to",
+    "start": 1.03,
+    "end": 1.2,
+    "id": "w4"
+  },
+  {
+    "text": "Viasocket",
+    "start": 1.2,
+    "end": 2.04,
+    "id": "w5"
+  },
+  {
+    "text": "and",
+    "start": 2.04,
+    "end": 2.22,
+    "id": "w6"
+  },
+  {
+    "text": "copy",
+    "start": 2.22,
+    "end": 2.46,
+    "id": "w7"
+  },
+  {
+    "text": "the",
+    "start": 2.46,
+    "end": 2.64,
+    "id": "w8"
+  },
+  {
+    "text": "setup",
+    "start": 2.64,
+    "end": 2.91,
+    "id": "w9"
+  },
+  {
+    "text": "prompt.",
+    "start": 2.93,
+    "end": 3.26,
+    "id": "w10"
+  }
+]

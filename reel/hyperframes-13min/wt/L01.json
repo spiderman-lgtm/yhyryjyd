@@ -1,0 +1,56 @@
+[
+  {
+    "text": "Integration",
+    "start": 0,
+    "end": 0.74,
+    "id": "w0"
+  },
+  {
+    "text": "live",
+    "start": 0.8,
+    "end": 0.94,
+    "id": "w1"
+  },
+  {
+    "text": "in",
+    "start": 1.04,
+    "end": 1.14,
+    "id": "w2"
+  },
+  {
+    "text": "13",
+    "start": 1.18,
+    "end": 1.53,
+    "id": "w3"
+  },
+  {
+    "text": "minutes.",
+    "start": 1.65,
+    "end": 2.08,
+    "id": "w4"
+  },
+  {
+    "text": "No",
+    "start": 2.08,
+    "end": 2.29,
+    "id": "w5"
+  },
+  {
+    "text": "OAuth",
+    "start": 2.29,
+    "end": 2.82,
+    "id": "w6"
+  },
+  {
+    "text": "code",
+    "start": 2.82,
+    "end": 3.22,
+    "id": "w7"
+  },
+  {
+    "text": "written.",
+    "start": 3.26,
+    "end": 4.36,
+    "id": "w8"
+  }
+]

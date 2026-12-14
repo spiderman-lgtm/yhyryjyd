@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"accent","type":"color","label":"Brand accent","default":"#ff6b35"}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #0b0b0c; --ink: #f5f5f2; --mute: #9a9aa0; --line: #2a2a2e;
+        --accent: #ff6b35; --ok: #34d399; --bad: #f87171;
+        --font-display: Inter, sans-serif; --font-mono: "JetBrains Mono", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 1080px; height: 1920px; font-family: var(--font-display); color: var(--ink); }
+      #bg { position: absolute; inset: 0; background: var(--ground); }
+      #grid { position: absolute; inset: -240px; opacity: 0.5;
+        background-image: linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px);
+        background-size: 80px 80px; }
+      #glow { position: absolute; left: -300px; top: 250px; width: 1500px; height: 1500px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(255,107,53,0.22), rgba(255,107,53,0) 60%); opacity: 0; }
+      #flash { position: absolute; inset: 0; background: #fff; opacity: 0; z-index: 50; }
+      #prog { position: absolute; left: 0; top: 0; width: 1080px; height: 10px; background: var(--accent); transform-origin: 0 50%; z-index: 40; }
+      .scene { position: absolute; inset: 0; }
+      .cam { position: absolute; inset: 0; transform-origin: 40% 40%; }
+      .t { position: absolute; left: 120px; width: 760px; font-weight: 900; letter-spacing: -0.035em; line-height: 1.02; }
+      .acc { color: var(--accent); }
+      .ok { color: var(--ok); }
+      .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; }
+      .w > span { display: inline-block; }
+      .lbl { position: absolute; left: 120px; width: 760px; font-weight: 700; font-size: 40px; color: var(--mute); line-height: 1.2; }
+      .src { position: absolute; left: 120px; width: 660px; font: 400 28px var(--font-display); color: #74747b; line-height: 1.3; }
+      .kick { position: absolute; left: 120px; font: 900 34px var(--font-display); letter-spacing: 0.12em; color: var(--accent); }
+      .h { position: absolute; left: 120px; width: 760px; font: 900 64px var(--font-display); letter-spacing: -0.03em; line-height: 1.05; }
+      #rail { position: absolute; left: 120px; top: 296px; width: 660px; display: flex; gap: 10px; }
+      .seg { flex: 1; height: 8px; border-radius: 4px; background: #2a2a2e; overflow: hidden; }
+      .segf { height: 100%; background: var(--accent); transform-origin: 0 50%; }
+      .card { position: absolute; left: 120px; width: 660px; border-radius: 30px; background: #141416; border: 2px solid var(--line); overflow: hidden; }
+      .bar { height: 70px; background: #1c1c20; display: flex; align-items: center; padding: 0 28px; gap: 14px; }
+      .dot { width: 20px; height: 20px; border-radius: 50%; }
+      .url { margin-left: 16px; padding: 4px 20px; background: #0f0f11; border-radius: 999px; font: 400 28px var(--font-mono); color: var(--mute); }
+      .pbtn { position: absolute; padding: 20px 40px; border-radius: 16px; background: var(--accent); color: #160902; font: 900 36px var(--font-display); }
+      .cur { position: absolute; z-index: 8; }
+      .toast { position: absolute; left: 120px; padding: 22px 32px; border-radius: 999px; background: #1d1d21; border: 2px solid #34343a; font: 700 32px var(--font-display); }
+      .blk { position: absolute; left: 32px; right: 32px; padding: 22px 26px; border-radius: 16px; background: #1b1b1f; border: 2px dashed #3a3a40; font: 400 30px var(--font-mono); }
+      .bubble { position: absolute; left: 32px; right: 32px; padding: 26px 28px; border-radius: 22px 22px 6px 22px; background: #232327; font: 700 38px var(--font-display); line-height: 1.3; min-height: 170px; }
+      .mono { position: absolute; left: 120px; font: 400 30px var(--font-mono); color: #cfcfd4; }
+      .li { font: 700 32px var(--font-display); margin-top: 18px; }
+      .sel { margin-top: 10px; padding: 12px 20px; border: 2px solid #3a3a40; border-radius: 14px; font: 700 32px var(--font-display); width: 340px; }
+      .tile { position: absolute; left: 120px; width: 660px; height: 170px; border-radius: 28px; background: #151517; border: 2px solid var(--line); padding: 24px 32px; display: flex; flex-direction: column; gap: 14px; }
+      .tl { font: 700 28px var(--font-display); color: var(--mute); }
+      .obtn { align-self: flex-start; padding: 12px 28px; border: 2px solid var(--accent); border-radius: 14px; font: 900 32px var(--font-display); color: var(--accent); }
+      .row { display: flex; justify-content: space-between; align-items: baseline; font: 700 30px var(--font-display); margin-top: 22px; }
+      .row span { font: 400 28px var(--font-mono); color: var(--mute); }
+      .live { display: inline-block; background: var(--ok); color: #06281c; font: 900 28px var(--font-display); padding: 0 14px; border-radius: 999px; margin-left: 12px; vertical-align: 4px; }
+      .no { position: absolute; left: 120px; font: 900 76px var(--font-display); letter-spacing: -0.035em; line-height: 1.05; }
+      .x { position: absolute; left: -8px; right: -8px; top: 52%; height: 12px; background: var(--accent); transform-origin: 0 50%; }
+      .btn { position: absolute; left: 120px; padding: 28px 40px; border-radius: 999px; background: var(--accent); color: #160902; font: 900 40px var(--font-display); letter-spacing: -0.02em; }
+      #caps { position: absolute; inset: 0; z-index: 30; }
+      .cap { position: absolute; left: 120px; top: 1160px; max-width: 660px; padding: 10px 22px; border-radius: 16px; background: rgba(0,0,0,0.74); font: 900 44px var(--font-display); line-height: 1.15; letter-spacing: -0.01em; }
+      .cap .k { color: #8d8d93; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="55.33" data-width="1080" data-height="1920">
+      <div id="bg"></div>
+      <div id="grid"></div>
+      <div id="glow"></div>
+      <div id="s1" class="scene clip" data-start="0.0" data-duration="3.51" data-track-index="0" data-track-kind="graphics">
+        <div id="s1-cam" class="cam">
+          <div class="t" style="top: 400px; font-size: 92px">Integration<br />live in</div>
+          <div class="t acc" style="top: 600px; font-size: 128px; white-space: nowrap">13 minutes.</div>
+          <div class="t" style="top: 790px; font-size: 60px; white-space: nowrap" data-layout-allow-overflow>
+            <span class="w"><span id="s1-w1">No</span></span> <span class="w"><span id="s1-w2">OAuth</span></span>
+            <span class="w"><span id="s1-w3">code</span></span> <span class="w"><span id="s1-w4">written.</span></span>
+          </div>
+        </div>
+      </div>
+      <div id="s2" class="scene clip" data-start="3.51" data-duration="1.41" data-track-index="0" data-track-kind="graphics">
+        <div id="s2-a" class="t" style="top: 480px; font-size: 112px">Here's<br />exactly how.</div>
+        <div id="s2-b" class="t acc" style="top: 740px; font-size: 64px">6 steps ↓</div>
+      </div>
+      <div id="s3" class="scene clip" data-start="4.92" data-duration="3.86" data-track-index="0" data-track-kind="graphics">
+        <div class="kick" style="top: 330px">STEP 1 / 6</div>
+        <div class="h" style="top: 380px">Copy the setup prompt</div>
+        <div id="s3-card" class="card" style="top: 560px; height: 430px">
+          <div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="url">viasocket.com</span></div>
+          <div style="position: absolute; left: 36px; right: 36px; top: 110px; font: 900 54px var(--font-display); line-height: 1.05; letter-spacing: -0.03em">Integration layer<br />for your <span class="acc">AI agent.</span></div>
+          <div id="s3-btn" class="pbtn" style="left: 36px; top: 290px">Copy setup prompt</div>
+        </div>
+        <svg class="cur" id="s3-cur" style="left: 430px; top: 880px" viewBox="0 0 24 24" width="56" height="56"><path d="M4 2l7 19 2.6-7.4L21 11z" fill="#fff" stroke="#000" stroke-width="1.2"/></svg>
+        <div id="s3-toast" class="toast" style="top: 1030px"><b class="ok">✓</b> Setup prompt copied</div>
+      </div>
+      <div id="s4" class="scene clip" data-start="8.78" data-duration="6.68" data-track-index="0" data-track-kind="graphics">
+        <div class="kick" style="top: 330px">STEP 2 / 6</div>
+        <div class="h" style="top: 380px">Paste it into your coding agent</div>
+        <div id="s4-card" class="card" style="top: 560px; height: 560px">
+          <div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="url">coding agent</span></div>
+          <div id="s4-paste" class="blk" style="top: 100px">Pasted · <b class="acc">viaSocket setup prompt</b></div>
+          <div class="bubble" style="top: 230px"><span id="s4-typed">Let my users connect HubSpot and sync their contacts.</span></div>
+        </div>
+      </div>
+      <div id="s5" class="scene clip" data-start="15.46" data-duration="5.42" data-track-index="0" data-track-kind="graphics">
+        <div class="kick" style="top: 330px">STEP 3 / 6</div>
+        <div class="h" style="top: 380px">It installs the skill and shows a plan</div>
+        <div id="s5-log" class="mono" style="top: 560px">› Installing viaSocket skill… <b id="s5-ok" class="ok">✓</b></div>
+        <div id="s5-plan" class="card" style="top: 630px; height: 500px; padding: 30px 36px">
+          <div style="font: 900 40px var(--font-display)">Plan</div>
+          <div id="s5-p1" class="li">1 · Connect button for your users</div>
+          <div id="s5-p2" class="li">2 · HubSpot action: sync contacts</div>
+          <div id="s5-p3" class="li">3 · Field mapping</div>
+          <div id="s5-p4" class="li">4 · Real test call</div>
+          <div id="s5-btn" class="pbtn" style="left: 36px; top: 380px">Approve</div>
+        </div>
+        <svg class="cur" id="s5-cur" style="left: 250px; top: 1060px" viewBox="0 0 24 24" width="56" height="56"><path d="M4 2l7 19 2.6-7.4L21 11z" fill="#fff" stroke="#000" stroke-width="1.2"/></svg>
+      </div>
+      <div id="s6" class="scene clip" data-start="20.88" data-duration="6.94" data-track-index="0" data-track-kind="graphics">
+        <div class="kick" style="top: 330px">STEP 4 / 6</div>
+        <div class="h" style="top: 380px">Sign in, click Allow</div>
+        <div id="s6-card" class="card" style="top: 560px; height: 340px; padding: 30px 36px">
+          <div style="font: 900 40px var(--font-display)">Connect <span class="acc">viaSocket</span></div>
+          <div style="font: 700 28px var(--font-display); color: var(--mute); margin-top: 18px">Workspace</div>
+          <div id="s6-ws" class="sel">Acme Inc ▾</div>
+          <div id="s6-btn" class="pbtn" style="left: 36px; top: 236px">Allow</div>
+        </div>
+        <svg class="cur" id="s6-cur" style="left: 230px; top: 850px" viewBox="0 0 24 24" width="56" height="56"><path d="M4 2l7 19 2.6-7.4L21 11z" fill="#fff" stroke="#000" stroke-width="1.2"/></svg>
+        <div id="s6-env" class="card mono" style="top: 930px; height: 190px; padding: 26px 32px; font-size: 28px; line-height: 1.6; color: #cfcfd4">
+          <div style="color: var(--mute)"># .env</div>
+          <div>VIASOCKET_KEY=vs_••••••••••</div>
+          <div id="s6-saved"><b class="ok">✓</b> saved to your project</div>
+        </div>
+      </div>
+      <div id="s7" class="scene clip" data-start="27.82" data-duration="5.83" data-track-index="0" data-track-kind="graphics">
+        <div class="kick" style="top: 330px">STEP 5 / 6</div>
+        <div class="h" style="top: 380px">The agent builds it</div>
+        <div id="s7-t1" class="tile" style="top: 560px"><div class="tl">Connect button</div><div class="obtn">Connect HubSpot</div></div>
+        <div id="s7-t2" class="tile" style="top: 760px"><div class="tl">HubSpot action</div><div class="mono" style="position: static; font-size: 32px; color: var(--ink)">sync_contacts()</div></div>
+        <div id="s7-t3" class="tile" style="top: 960px"><div class="tl">Data mapping</div><div class="mono" style="position: static; font-size: 30px; color: var(--ink)">email → email · name → full_name</div></div>
+      </div>
+      <div id="s8" class="scene clip" data-start="33.65" data-duration="8.73" data-track-index="0" data-track-kind="graphics">
+        <div class="kick" style="top: 330px">STEP 6 / 6</div>
+        <div class="h" style="top: 380px">A real test call</div>
+        <div id="s8-app" class="card" style="top: 560px; height: 220px; padding: 30px 36px" data-layout-allow-occlusion>
+          <div style="font: 700 28px var(--font-display); color: var(--mute)">Your app · signed in as a user</div>
+          <div id="s8-btn" data-layout-allow-occlusion class="pbtn" style="left: 36px; top: 96px">Connect HubSpot</div>
+        </div>
+        <svg class="cur" id="s8-cur" style="left: 330px; top: 730px" viewBox="0 0 24 24" width="56" height="56"><path d="M4 2l7 19 2.6-7.4L21 11z" fill="#fff" stroke="#000" stroke-width="1.2"/></svg>
+        <div id="s8-consent" class="card" style="top: 640px; left: 170px; width: 560px; height: 300px; padding: 30px 34px; z-index: 6; box-shadow: 0 30px 90px rgba(0,0,0,0.7)" data-layout-allow-overlap>
+          <div style="font: 900 34px var(--font-display)">HubSpot</div>
+          <div style="font: 700 30px var(--font-display); margin-top: 14px; line-height: 1.25">Allow access to your contacts?</div>
+          <div id="s8-allow" class="pbtn" style="left: 34px; top: 200px; padding: 14px 40px; font-size: 32px">Approve</div>
+        </div>
+        <svg class="cur" id="s8-cur2" style="left: 300px; top: 890px" viewBox="0 0 24 24" width="56" height="56"><path d="M4 2l7 19 2.6-7.4L21 11z" fill="#fff" stroke="#000" stroke-width="1.2"/></svg>
+        <div id="s8-list" class="card" style="top: 820px; height: 310px; padding: 24px 32px">
+          <div style="font: 900 32px var(--font-display)">Contacts <span id="s8-sync" class="live">SYNCING</span></div>
+          <div id="s8-r1" class="row">Priya Sharma <span>priya@example.com <b class="ok">✓</b></span></div>
+          <div id="s8-r2" class="row">Daniel Ortiz <span>daniel@example.com <b class="ok">✓</b></span></div>
+          <div id="s8-r3" class="row">Mei Lin <span>mei@example.com <b class="ok">✓</b></span></div>
+        </div>
+      </div>
+      <div id="s9" class="scene clip" data-start="42.38" data-duration="2.48" data-track-index="0" data-track-kind="graphics">
+        <div id="s9-h" class="t" style="top: 330px; font-size: 76px">Every run<br /><span class="acc">is logged.</span></div>
+        <div id="s9-log" class="card mono" style="top: 560px; height: 380px; padding: 28px 32px; font-size: 28px; line-height: 2.1; color: #cfcfd4">
+          <div style="color: var(--mute)">RUN LOG · sync contacts</div>
+          <div id="s9-r1">#1 · 3 contacts · <b class="ok">200 OK</b></div>
+          <div id="s9-r2">#2 · 1 contact · <b class="ok">200 OK</b></div>
+          <div id="s9-r3">#3 · 2 contacts · <b class="ok">200 OK</b></div>
+        </div>
+      </div>
+      <div id="s10" class="scene clip" data-start="44.86" data-duration="4.39" data-track-index="0" data-track-kind="graphics">
+        <div id="s10-i1" class="no" style="top: 420px">OAuth flow<div id="s10-x1" class="x"></div></div>
+        <div id="s10-i2" class="no" style="top: 600px">Tokens in<br />my database<div id="s10-x2" class="x" style="top: 72%"></div></div>
+        <div id="s10-i3" class="no" style="top: 870px">Webhook endpoint<div id="s10-x3" class="x"></div></div>
+      </div>
+      <div id="s11" class="scene clip" data-start="49.25" data-duration="2.0" data-track-index="0" data-track-kind="graphics">
+        <div id="s11-logo" class="t" style="top: 520px; font-size: 156px; letter-spacing: -0.05em">via<span class="acc">Socket</span></div>
+        <div id="s11-l" class="t" style="top: 720px; font-size: 76px">handles<br />all of it.</div>
+      </div>
+      <div id="s12" class="scene clip" data-start="51.25" data-duration="4.08" data-track-index="0" data-track-kind="graphics">
+        <div id="s12-a" class="t" style="top: 360px; font-size: 96px">Done in</div>
+        <div id="s12-b" class="t acc" style="top: 470px; font-size: 128px; white-space: nowrap">13 minutes.</div>
+        <div id="s12-btn" class="btn" style="top: 720px">Copy the setup prompt →</div>
+        <div id="s12-url" class="lbl" style="top: 860px; font-size: 52px; color: var(--ink)">viasocket.com</div>
+        <div id="s12-sub" class="src" style="top: 935px">Free plan · 100K tool calls a month</div>
+      </div>
+      <div id="rail" class="clip" data-start="4.92" data-duration="37.46" data-track-index="1" data-track-kind="graphics"><div class="seg"><div id="rail1" class="segf"></div></div><div class="seg"><div id="rail2" class="segf"></div></div><div class="seg"><div id="rail3" class="segf"></div></div><div class="seg"><div id="rail4" class="segf"></div></div><div class="seg"><div id="rail5" class="segf"></div></div><div class="seg"><div id="rail6" class="segf"></div></div></div>
+      <div id="caps" class="clip" data-start="0" data-duration="55.33" data-track-index="2" data-track-kind="captions">
+        <div id="cap1" class="cap clip" data-start="5.05" data-duration="0.70"><span id="cw1" class="k">Step</span> <span id="cw2" class="k">one.</span></div>
+        <div id="cap2" class="cap clip" data-start="5.75" data-duration="0.42"><span id="cw3" class="k">I</span> <span id="cw4" class="k">go</span> <span id="cw5" class="k">to</span></div>
+        <div id="cap3" class="cap clip" data-start="6.17" data-duration="0.84"><span id="cw6" class="k">viaSocket</span></div>
+        <div id="cap4" class="cap clip" data-start="7.01" data-duration="0.42"><span id="cw7" class="k">and</span> <span id="cw8" class="k">copy</span></div>
+        <div id="cap5" class="cap clip" data-start="7.43" data-duration="1.20"><span id="cw9" class="k">the</span> <span id="cw10" class="k">setup</span> <span id="cw11" class="k">prompt.</span></div>
+        <div id="cap6" class="cap clip" data-start="8.89" data-duration="0.51"><span id="cw12" class="k">Step</span> <span id="cw13" class="k">two.</span></div>
+        <div id="cap7" class="cap clip" data-start="9.40" data-duration="0.67"><span id="cw14" class="k">I</span> <span id="cw15" class="k">paste</span> <span id="cw16" class="k">it</span></div>
+        <div id="cap8" class="cap clip" data-start="10.07" data-duration="0.47"><span id="cw17" class="k">into</span> <span id="cw18" class="k">my</span></div>
+        <div id="cap9" class="cap clip" data-start="10.54" data-duration="0.81"><span id="cw19" class="k">coding</span> <span id="cw20" class="k">agent</span></div>
+        <div id="cap10" class="cap clip" data-start="11.35" data-duration="0.99"><span id="cw21" class="k">and</span> <span id="cw22" class="k">say:</span></div>
+        <div id="cap11" class="cap clip" data-start="12.34" data-duration="0.63"><span id="cw23" class="k">let</span> <span id="cw24" class="k">my</span> <span id="cw25" class="k">users</span></div>
+        <div id="cap12" class="cap clip" data-start="12.97" data-duration="1.04"><span id="cw26" class="k">connect</span> <span id="cw27" class="k">HubSpot</span></div>
+        <div id="cap13" class="cap clip" data-start="14.01" data-duration="0.34"><span id="cw28" class="k">and</span> <span id="cw29" class="k">sync</span></div>
+        <div id="cap14" class="cap clip" data-start="14.35" data-duration="1.18"><span id="cw30" class="k">their</span> <span id="cw31" class="k">contacts.</span></div>
+        <div id="cap15" class="cap clip" data-start="15.57" data-duration="1.00"><span id="cw32" class="k">Step</span> <span id="cw33" class="k">three.</span></div>
+        <div id="cap16" class="cap clip" data-start="16.57" data-duration="0.42"><span id="cw34" class="k">The</span> <span id="cw35" class="k">agent</span></div>
+        <div id="cap17" class="cap clip" data-start="16.99" data-duration="0.67"><span id="cw36" class="k">installs</span> <span id="cw37" class="k">the</span></div>
+        <div id="cap18" class="cap clip" data-start="17.66" data-duration="0.85"><span id="cw38" class="k">viaSocket</span> <span id="cw39" class="k">skill</span></div>
+        <div id="cap19" class="cap clip" data-start="18.51" data-duration="0.60"><span id="cw40" class="k">and</span> <span id="cw41" class="k">shows</span> <span id="cw42" class="k">me</span></div>
+        <div id="cap20" class="cap clip" data-start="19.11" data-duration="0.56"><span id="cw43" class="k">a</span> <span id="cw44" class="k">plan.</span></div>
+        <div id="cap21" class="cap clip" data-start="19.67" data-duration="0.92"><span id="cw45" class="k">I</span> <span id="cw46" class="k">approve.</span></div>
+        <div id="cap22" class="cap clip" data-start="20.99" data-duration="0.66"><span id="cw47" class="k">Step</span> <span id="cw48" class="k">four.</span></div>
+        <div id="cap23" class="cap clip" data-start="21.65" data-duration="0.62"><span id="cw49" class="k">It</span> <span id="cw50" class="k">sends</span> <span id="cw51" class="k">me</span></div>
+        <div id="cap24" class="cap clip" data-start="22.27" data-duration="1.08"><span id="cw52" class="k">a</span> <span id="cw53" class="k">sign-in</span> <span id="cw54" class="k">link.</span></div>
+        <div id="cap25" class="cap clip" data-start="23.35" data-duration="0.32"><span id="cw55" class="k">I</span> <span id="cw56" class="k">pick</span></div>
+        <div id="cap26" class="cap clip" data-start="23.67" data-duration="0.85"><span id="cw57" class="k">my</span> <span id="cw58" class="k">workspace,</span></div>
+        <div id="cap27" class="cap clip" data-start="24.52" data-duration="0.76"><span id="cw59" class="k">click</span> <span id="cw60" class="k">Allow,</span></div>
+        <div id="cap28" class="cap clip" data-start="25.28" data-duration="0.60"><span id="cw61" class="k">and</span> <span id="cw62" class="k">my</span> <span id="cw63" class="k">keys</span></div>
+        <div id="cap29" class="cap clip" data-start="25.88" data-duration="0.49"><span id="cw64" class="k">are</span> <span id="cw65" class="k">saved</span></div>
+        <div id="cap30" class="cap clip" data-start="26.37" data-duration="1.30"><span id="cw66" class="k">to</span> <span id="cw67" class="k">my</span> <span id="cw68" class="k">project.</span></div>
+        <div id="cap31" class="cap clip" data-start="27.93" data-duration="0.65"><span id="cw69" class="k">Step</span> <span id="cw70" class="k">five.</span></div>
+        <div id="cap32" class="cap clip" data-start="28.58" data-duration="0.55"><span id="cw71" class="k">The</span> <span id="cw72" class="k">agent</span></div>
+        <div id="cap33" class="cap clip" data-start="29.13" data-duration="0.84"><span id="cw73" class="k">builds</span> <span id="cw74" class="k">it.</span></div>
+        <div id="cap34" class="cap clip" data-start="29.97" data-duration="0.90"><span id="cw75" class="k">The</span> <span id="cw76" class="k">Connect</span> <span id="cw77" class="k">button,</span></div>
+        <div id="cap35" class="cap clip" data-start="30.87" data-duration="1.16"><span id="cw78" class="k">the</span> <span id="cw79" class="k">HubSpot</span> <span id="cw80" class="k">action,</span></div>
+        <div id="cap36" class="cap clip" data-start="32.03" data-duration="1.40"><span id="cw81" class="k">the</span> <span id="cw82" class="k">data</span> <span id="cw83" class="k">mapping.</span></div>
+        <div id="cap37" class="cap clip" data-start="33.76" data-duration="0.94"><span id="cw84" class="k">Step</span> <span id="cw85" class="k">six.</span></div>
+        <div id="cap38" class="cap clip" data-start="34.70" data-duration="0.38"><span id="cw86" class="k">A</span> <span id="cw87" class="k">real</span></div>
+        <div id="cap39" class="cap clip" data-start="35.08" data-duration="0.86"><span id="cw88" class="k">test</span> <span id="cw89" class="k">call.</span></div>
+        <div id="cap40" class="cap clip" data-start="35.94" data-duration="0.92"><span id="cw90" class="k">I</span> <span id="cw91" class="k">click</span> <span id="cw92" class="k">Connect</span></div>
+        <div id="cap41" class="cap clip" data-start="36.86" data-duration="0.68"><span id="cw93" class="k">as</span> <span id="cw94" class="k">my</span> <span id="cw95" class="k">user,</span></div>
+        <div id="cap42" class="cap clip" data-start="37.54" data-duration="0.81"><span id="cw96" class="k">HubSpot's</span> <span id="cw97" class="k">own</span></div>
+        <div id="cap43" class="cap clip" data-start="38.35" data-duration="1.32"><span id="cw98" class="k">consent</span> <span id="cw99" class="k">screen</span> <span id="cw100" class="k">opens,</span></div>
+        <div id="cap44" class="cap clip" data-start="39.67" data-duration="0.61"><span id="cw101" class="k">approve…</span></div>
+        <div id="cap45" class="cap clip" data-start="40.28" data-duration="0.97"><span id="cw102" class="k">and</span> <span id="cw103" class="k">contacts</span></div>
+        <div id="cap46" class="cap clip" data-start="41.25" data-duration="0.77"><span id="cw104" class="k">are</span> <span id="cw105" class="k">syncing.</span></div>
+        <div id="cap47" class="cap clip" data-start="42.43" data-duration="0.48"><span id="cw106" class="k">Every</span> <span id="cw107" class="k">run</span></div>
+        <div id="cap48" class="cap clip" data-start="42.91" data-duration="0.48"><span id="cw108" class="k">is</span> <span id="cw109" class="k">logged,</span></div>
+        <div id="cap49" class="cap clip" data-start="43.39" data-duration="1.02"><span id="cw110" class="k">right</span> <span id="cw111" class="k">there.</span></div>
+      </div>
+      <div id="flash"></div>
+      <div id="prog"></div>
+      <audio id="vo1" src="assets/voice/L01.wav" data-start="0.05" data-duration="3.31" data-track-index="3" data-volume="1"></audio>
+      <audio id="vo2" src="assets/voice/L02.wav" data-start="3.61" data-duration="1.06" data-track-index="3" data-volume="1"></audio>
+      <audio id="vo3" src="assets/voice/L03.wav" data-start="5.02" data-duration="3.26" data-track-index="3" data-volume="1"></audio>
+      <audio id="vo4" src="assets/voice/L04.wav" data-start="8.88" data-duration="6.33" data-track-index="3" data-volume="1"></audio>
+      <audio id="vo5" src="assets/voice/L05.wav" data-start="15.56" data-duration="4.82" data-track-index="3" data-volume="1"></audio>
+      <audio id="vo6" src="assets/voice/L06.wav" data-start="20.98" data-duration="6.34" data-track-index="3" data-volume="1"></audio>
+      <audio id="vo7" src="assets/voice/L07.wav" data-start="27.92" data-duration="4.93" data-track-index="3" data-volume="1"></audio>
+      <audio id="vo8" src="assets/voice/L08.wav" data-start="33.75" data-duration="7.98" data-track-index="3" data-volume="1"></audio>
+      <audio id="vo9" src="assets/voice/L09.wav" data-start="42.48" data-duration="1.58" data-track-index="3" data-volume="1"></audio>
+      <audio id="vo10" src="assets/voice/L10.wav" data-start="44.96" data-duration="4.09" data-track-index="3" data-volume="1"></audio>
+      <audio id="vo11" src="assets/voice/L11.wav" data-start="49.35" data-duration="1.5" data-track-index="3" data-volume="1"></audio>
+      <audio id="vo12" src="assets/voice/L12.wav" data-start="51.35" data-duration="1.18" data-track-index="3" data-volume="1"></audio>
+      <audio id="fx1" src="assets/sfx/pop.wav" data-start="2.16" data-duration="0.27" data-track-index="4" data-volume="0.35"></audio>
+      <audio id="fx2" src="assets/sfx/whoosh.wav" data-start="3.51" data-duration="0.31" data-track-index="4" data-volume="0.3"></audio>
+      <audio id="fx3" src="assets/sfx/pop.wav" data-start="4.31" data-duration="0.25" data-track-index="4" data-volume="0.35" data-playback-rate="1.08"></audio>
+      <audio id="fx4" src="assets/sfx/whoosh.wav" data-start="4.92" data-duration="0.28" data-track-index="4" data-volume="0.3" data-playback-rate="1.08"></audio>
+      <audio id="fx5" src="assets/sfx/click.wav" data-start="7.27" data-duration="0.19" data-track-index="4" data-volume="0.7"></audio>
+      <audio id="fx6" src="assets/sfx/notif.wav" data-start="7.52" data-duration="0.27" data-track-index="4" data-volume="0.35"></audio>
+      <audio id="fx7" src="assets/sfx/whoosh.wav" data-start="8.78" data-duration="0.33" data-track-index="4" data-volume="0.3" data-playback-rate="0.92"></audio>
+      <audio id="fx8" src="assets/sfx/pop.wav" data-start="9.76" data-duration="0.27" data-track-index="4" data-volume="0.35"></audio>
+      <audio id="fx9" src="assets/sfx/typing.wav" data-start="12.39" data-duration="2.65" data-track-index="4" data-volume="0.28"></audio>
+      <audio id="fx10" src="assets/sfx/whoosh.wav" data-start="15.46" data-duration="0.29" data-track-index="4" data-volume="0.3" data-playback-rate="1.04"></audio>
+      <audio id="fx11" src="assets/sfx/tick.wav" data-start="18.29" data-duration="0.07" data-track-index="4" data-volume="0.5"></audio>
+      <audio id="fx12" src="assets/sfx/pop.wav" data-start="18.76" data-duration="0.27" data-track-index="4" data-volume="0.3"></audio>
+      <audio id="fx13" src="assets/sfx/click.wav" data-start="19.81" data-duration="0.19" data-track-index="4" data-volume="0.7"></audio>
+      <audio id="fx14" src="assets/sfx/whoosh.wav" data-start="20.88" data-duration="0.32" data-track-index="4" data-volume="0.3" data-playback-rate="0.96"></audio>
+      <audio id="fx15" src="assets/sfx/pop.wav" data-start="22.37" data-duration="0.27" data-track-index="4" data-volume="0.3"></audio>
+      <audio id="fx16" src="assets/sfx/tick.wav" data-start="23.88" data-duration="0.07" data-track-index="4" data-volume="0.45"></audio>
+      <audio id="fx17" src="assets/sfx/click.wav" data-start="24.93" data-duration="0.19" data-track-index="4" data-volume="0.7"></audio>
+      <audio id="fx18" src="assets/sfx/tick.wav" data-start="26.2" data-duration="0.07" data-track-index="4" data-volume="0.5" data-playback-rate="1.08"></audio>
+      <audio id="fx19" src="assets/sfx/whoosh.wav" data-start="27.82" data-duration="0.31" data-track-index="4" data-volume="0.3"></audio>
+      <audio id="fx20" src="assets/sfx/pop.wav" data-start="30.3" data-duration="0.27" data-track-index="4" data-volume="0.35"></audio>
+      <audio id="fx21" src="assets/sfx/pop.wav" data-start="31.18" data-duration="0.25" data-track-index="4" data-volume="0.35" data-playback-rate="1.08"></audio>
+      <audio id="fx22" src="assets/sfx/pop.wav" data-start="32.28" data-duration="0.29" data-track-index="4" data-volume="0.35" data-playback-rate="0.94"></audio>
+      <audio id="fx23" src="assets/sfx/whoosh.wav" data-start="33.65" data-duration="0.28" data-track-index="4" data-volume="0.3" data-playback-rate="1.08"></audio>
+      <audio id="fx24" src="assets/sfx/click.wav" data-start="36.43" data-duration="0.19" data-track-index="4" data-volume="0.7"></audio>
+      <audio id="fx25" src="assets/sfx/pop.wav" data-start="38.43" data-duration="0.27" data-track-index="4" data-volume="0.3"></audio>
+      <audio id="fx26" src="assets/sfx/click.wav" data-start="39.75" data-duration="0.19" data-track-index="4" data-volume="0.7"></audio>
+      <audio id="fx27" src="assets/sfx/pop.wav" data-start="40.76" data-duration="0.27" data-track-index="4" data-volume="0.3"></audio>
+      <audio id="fx28" src="assets/sfx/pop.wav" data-start="40.88" data-duration="0.25" data-track-index="5" data-volume="0.3" data-playback-rate="1.08"></audio>
+      <audio id="fx29" src="assets/sfx/pop.wav" data-start="41.0" data-duration="0.29" data-track-index="6" data-volume="0.3" data-playback-rate="0.94"></audio>
+      <audio id="fx30" src="assets/sfx/whoosh.wav" data-start="42.38" data-duration="0.33" data-track-index="4" data-volume="0.3" data-playback-rate="0.92"></audio>
+      <audio id="fx31" src="assets/sfx/tick.wav" data-start="42.66" data-duration="0.07" data-track-index="5" data-volume="0.45"></audio>
+      <audio id="fx32" src="assets/sfx/tick.wav" data-start="42.86" data-duration="0.07" data-track-index="4" data-volume="0.45" data-playback-rate="1.08"></audio>
+      <audio id="fx33" src="assets/sfx/whoosh.wav" data-start="44.86" data-duration="0.29" data-track-index="4" data-volume="0.3" data-playback-rate="1.04"></audio>
+      <audio id="fx34" src="assets/sfx/thud.wav" data-start="46.25" data-duration="0.33" data-track-index="4" data-volume="0.35"></audio>
+      <audio id="fx35" src="assets/sfx/thud.wav" data-start="47.83" data-duration="0.31" data-track-index="4" data-volume="0.35" data-playback-rate="1.06"></audio>
+      <audio id="fx36" src="assets/sfx/thud.wav" data-start="48.45" data-duration="0.35" data-track-index="4" data-volume="0.35" data-playback-rate="0.94"></audio>
+      <audio id="fx37" src="assets/sfx/hit.wav" data-start="49.3" data-duration="0.33" data-track-index="4" data-volume="0.5"></audio>
+      <audio id="fx38" src="assets/sfx/whoosh.wav" data-start="51.25" data-duration="0.31" data-track-index="4" data-volume="0.3"></audio>
+      <audio id="fx39" src="assets/sfx/pop.wav" data-start="51.68" data-duration="0.27" data-track-index="4" data-volume="0.4"></audio>
+      <audio id="fx40" src="assets/sfx/pop.wav" data-start="52.6" data-duration="0.25" data-track-index="4" data-volume="0.35" data-playback-rate="1.08"></audio>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const $ = (id) => document.getElementById(id);
+      const pop = (s, t, dy = 50) => tl.fromTo(s, { opacity: 0, y: dy, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: "back.out(1.6)" }, t);
+      const slide = (s, t) => tl.fromTo(s, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.22, ease: "power2.out" }, t);
+      const cursorTo = (s, t, fx, fy) => tl.fromTo(s, { opacity: 0, x: fx, y: fy }, { opacity: 1, x: 0, y: 0, duration: 0.45, ease: "power3.out" }, t);
+      const press = (s, t) => tl.fromTo(s, { scale: 1 }, { scale: 0.92, duration: 0.07, repeat: 1, yoyo: true, ease: "power1.inOut" }, t);
+      const strike = (s, t) => tl.fromTo(s, { scaleX: 0 }, { scaleX: 1, duration: 0.2, ease: "power3.out" }, t);
+      const punch = (s, t) => tl.fromTo(s, { scale: 1.06 }, { scale: 1, duration: 0.5, ease: "power3.out" }, t);
+      const flash = (t) => { tl.to("#flash", { opacity: 0.85, duration: 0.05, ease: "none" }, t); tl.to("#flash", { opacity: 0, duration: 0.25, ease: "power2.out" }, t + 0.05); };
+      const typeText = (id, txt, t, d) => { const o = { n: 0 }; tl.fromTo(o, { n: 0 }, { n: txt.length, duration: d, ease: "none", onUpdate: () => { $(id).textContent = txt.slice(0, Math.round(o.n)); } }, t); };
+
+      tl.fromTo("#prog", { scaleX: 0 }, { scaleX: 1, duration: 55.33, ease: "none" }, 0);
+      tl.fromTo("#grid", { x: 0, y: 0 }, { x: -80, y: -240, duration: 55.33, ease: "none" }, 0);
+      tl.set("#glow", { opacity: 0.25 }, 0);
+      tl.set("#flash", { opacity: 0 }, 0);
+
+      punch("#s1-cam", 0);
+      tl.fromTo("#s1-w1", { yPercent: 110 }, { yPercent: 0, duration: 0.22, ease: "power4.out" }, 2.13);
+      tl.fromTo("#s1-w2", { yPercent: 110 }, { yPercent: 0, duration: 0.22, ease: "power4.out" }, 2.34);
+      tl.fromTo("#s1-w3", { yPercent: 110 }, { yPercent: 0, duration: 0.22, ease: "power4.out" }, 2.87);
+      tl.fromTo("#s1-w4", { yPercent: 110 }, { yPercent: 0, duration: 0.22, ease: "power4.out" }, 3.31);
+      pop("#s2-a", 3.51, 40);
+      pop("#s2-b", 4.28);
+      tl.fromTo("#rail1", { scaleX: 0 }, { scaleX: 1, duration: 3.66, ease: "none" }, 4.92);
+      tl.fromTo("#rail2", { scaleX: 0 }, { scaleX: 1, duration: 6.48, ease: "none" }, 8.78);
+      tl.fromTo("#rail3", { scaleX: 0 }, { scaleX: 1, duration: 5.22, ease: "none" }, 15.46);
+      tl.fromTo("#rail4", { scaleX: 0 }, { scaleX: 1, duration: 6.74, ease: "none" }, 20.88);
+      tl.fromTo("#rail5", { scaleX: 0 }, { scaleX: 1, duration: 5.63, ease: "none" }, 27.82);
+      tl.fromTo("#rail6", { scaleX: 0 }, { scaleX: 1, duration: 8.53, ease: "none" }, 33.65);
+      pop("#s3-card", 5.93, 60);
+      cursorTo("#s3-cur", 6.22, 180, 160);
+      press("#s3-btn", 7.24);
+      pop("#s3-toast", 7.49, 30);
+      pop("#s4-card", 8.83, 60);
+      pop("#s4-paste", 9.73, 30);
+      typeText("s4-typed", "Let my users connect HubSpot and sync their contacts.", 12.39, 2.79);
+      slide("#s5-log", 17.04);
+      pop("#s5-ok", 18.26, 0);
+      pop("#s5-plan", 18.56, 60);
+      slide("#s5-p1", 18.71);
+      slide("#s5-p2", 18.81);
+      slide("#s5-p3", 18.91);
+      slide("#s5-p4", 19.01);
+      cursorTo("#s5-cur", 19.28, 200, 120);
+      press("#s5-btn", 19.78);
+      tl.fromTo("#s5-btn", { backgroundColor: "#ff6b35" }, { backgroundColor: "#34d399", duration: 0.15, ease: "none" }, 19.900000000000002);
+      pop("#s6-card", 22.34, 60);
+      tl.fromTo("#s6-ws", { borderColor: "#3a3a40" }, { borderColor: "#ff6b35", duration: 0.15, ease: "none" }, 23.85);
+      cursorTo("#s6-cur", 24.45, 200, 140);
+      press("#s6-btn", 24.9);
+      pop("#s6-env", 25.87, 40);
+      slide("#s6-saved", 26.17);
+      tl.fromTo("#s7-t1", { opacity: 0, x: -80 }, { opacity: 1, x: 0, duration: 0.32, ease: "power3.out" }, 30.27);
+      tl.fromTo("#s7-t2", { opacity: 0, x: -80 }, { opacity: 1, x: 0, duration: 0.32, ease: "power3.out" }, 31.15);
+      tl.fromTo("#s7-t3", { opacity: 0, x: -80 }, { opacity: 1, x: 0, duration: 0.32, ease: "power3.out" }, 32.25);
+      pop("#s8-app", 34.75, 60);
+      cursorTo("#s8-cur", 35.95, 200, 140);
+      press("#s8-btn", 36.4);
+      tl.to("#s8-cur", { opacity: 0, duration: 0.15, ease: "none" }, 36.699999999999996);
+      pop("#s8-consent", 38.4, 40);
+      cursorTo("#s8-cur2", 39.27, 180, 120);
+      press("#s8-allow", 39.72);
+      tl.to(["#s8-consent", "#s8-cur2"], { opacity: 0, duration: 0.18, ease: "power2.in" }, 39.97);
+      pop("#s8-list", 40.53, 40);
+      slide("#s8-r1", 40.73);
+      slide("#s8-r2", 40.85);
+      slide("#s8-r3", 40.97);
+      pop("#s9-h", 42.38, 30);
+      pop("#s9-log", 42.480000000000004, 40);
+      slide("#s9-r1", 42.63);
+      slide("#s9-r2", 42.73);
+      slide("#s9-r3", 42.83);
+      pop("#s10-i1", 44.96, 40);
+      strike("#s10-x1", 46.22);
+      tl.to("#s10-i1", { color: "#6f6f76", duration: 0.2, ease: "none" }, 46.32);
+      pop("#s10-i2", 46.32, 40);
+      strike("#s10-x2", 47.8);
+      tl.to("#s10-i2", { color: "#6f6f76", duration: 0.2, ease: "none" }, 47.9);
+      pop("#s10-i3", 47.9, 40);
+      strike("#s10-x3", 48.42);
+      tl.to("#s10-i3", { color: "#6f6f76", duration: 0.2, ease: "none" }, 48.52);
+      flash(49.25);
+      tl.fromTo("#s11-logo", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.7)" }, 49.27);
+      pop("#s11-l", 49.36, 30);
+      tl.to("#glow", { opacity: 1, duration: 0.5, ease: "power2.out" }, 49.25);
+      pop("#s12-a", 51.25, 30);
+      tl.fromTo("#s12-b", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.8)" }, 51.65);
+      pop("#s12-btn", 52.57, 50);
+      tl.to("#s12-btn", { scale: 1.04, duration: 0.35, repeat: 4, yoyo: true, ease: "sine.inOut" }, 52.97);
+      pop("#s12-url", 52.72, 20);
+      pop("#s12-sub", 52.87, 10);
+
+      // karaoke captions
+      tl.fromTo("#cw1", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 5.10);
+      tl.to("#cw1", { color: "#ffffff", duration: 0.08, ease: "none" }, 5.37);
+      tl.fromTo("#cw2", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 5.37);
+      tl.to("#cw2", { color: "#ffffff", duration: 0.08, ease: "none" }, 5.63);
+      tl.fromTo("#cw3", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 5.80);
+      tl.to("#cw3", { color: "#ffffff", duration: 0.08, ease: "none" }, 5.93);
+      tl.fromTo("#cw4", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 5.93);
+      tl.to("#cw4", { color: "#ffffff", duration: 0.08, ease: "none" }, 6.05);
+      tl.fromTo("#cw5", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 6.05);
+      tl.to("#cw5", { color: "#ffffff", duration: 0.08, ease: "none" }, 6.11);
+      tl.fromTo("#cw6", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 6.22);
+      tl.to("#cw6", { color: "#ffffff", duration: 0.08, ease: "none" }, 6.89);
+      tl.fromTo("#cw7", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 7.06);
+      tl.to("#cw7", { color: "#ffffff", duration: 0.08, ease: "none" }, 7.24);
+      tl.fromTo("#cw8", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 7.24);
+      tl.to("#cw8", { color: "#ffffff", duration: 0.08, ease: "none" }, 7.31);
+      tl.fromTo("#cw9", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 7.48);
+      tl.to("#cw9", { color: "#ffffff", duration: 0.08, ease: "none" }, 7.66);
+      tl.fromTo("#cw10", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 7.66);
+      tl.to("#cw10", { color: "#ffffff", duration: 0.08, ease: "none" }, 7.93);
+      tl.fromTo("#cw11", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 7.95);
+      tl.to("#cw11", { color: "#ffffff", duration: 0.08, ease: "none" }, 8.28);
+      tl.fromTo("#cw12", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 8.94);
+      tl.to("#cw12", { color: "#ffffff", duration: 0.08, ease: "none" }, 9.17);
+      tl.fromTo("#cw13", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 9.17);
+      tl.to("#cw13", { color: "#ffffff", duration: 0.08, ease: "none" }, 9.28);
+      tl.fromTo("#cw14", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 9.45);
+      tl.to("#cw14", { color: "#ffffff", duration: 0.08, ease: "none" }, 9.73);
+      tl.fromTo("#cw15", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 9.73);
+      tl.to("#cw15", { color: "#ffffff", duration: 0.08, ease: "none" }, 9.95);
+      tl.fromTo("#cw16", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 9.97);
+      tl.to("#cw16", { color: "#ffffff", duration: 0.08, ease: "none" }, 10.03);
+      tl.fromTo("#cw17", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 10.12);
+      tl.to("#cw17", { color: "#ffffff", duration: 0.08, ease: "none" }, 10.40);
+      tl.fromTo("#cw18", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 10.40);
+      tl.to("#cw18", { color: "#ffffff", duration: 0.08, ease: "none" }, 10.46);
+      tl.fromTo("#cw19", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 10.59);
+      tl.to("#cw19", { color: "#ffffff", duration: 0.08, ease: "none" }, 10.98);
+      tl.fromTo("#cw20", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 10.98);
+      tl.to("#cw20", { color: "#ffffff", duration: 0.08, ease: "none" }, 11.23);
+      tl.fromTo("#cw21", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 11.40);
+      tl.to("#cw21", { color: "#ffffff", duration: 0.08, ease: "none" }, 11.81);
+      tl.fromTo("#cw22", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 12.30);
+      tl.to("#cw22", { color: "#ffffff", duration: 0.08, ease: "none" }, 12.36);
+      tl.fromTo("#cw23", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 12.39);
+      tl.to("#cw23", { color: "#ffffff", duration: 0.08, ease: "none" }, 12.51);
+      tl.fromTo("#cw24", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 12.50);
+      tl.to("#cw24", { color: "#ffffff", duration: 0.08, ease: "none" }, 12.62);
+      tl.fromTo("#cw25", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 12.58);
+      tl.to("#cw25", { color: "#ffffff", duration: 0.08, ease: "none" }, 12.85);
+      tl.fromTo("#cw26", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 13.02);
+      tl.to("#cw26", { color: "#ffffff", duration: 0.08, ease: "none" }, 13.50);
+      tl.fromTo("#cw27", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 13.50);
+      tl.to("#cw27", { color: "#ffffff", duration: 0.08, ease: "none" }, 13.89);
+      tl.fromTo("#cw28", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 14.06);
+      tl.to("#cw28", { color: "#ffffff", duration: 0.08, ease: "none" }, 14.18);
+      tl.fromTo("#cw29", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 14.14);
+      tl.to("#cw29", { color: "#ffffff", duration: 0.08, ease: "none" }, 14.23);
+      tl.fromTo("#cw30", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 14.40);
+      tl.to("#cw30", { color: "#ffffff", duration: 0.08, ease: "none" }, 14.52);
+      tl.fromTo("#cw31", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 14.60);
+      tl.to("#cw31", { color: "#ffffff", duration: 0.08, ease: "none" }, 15.18);
+      tl.fromTo("#cw32", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 15.62);
+      tl.to("#cw32", { color: "#ffffff", duration: 0.08, ease: "none" }, 15.96);
+      tl.fromTo("#cw33", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 15.96);
+      tl.to("#cw33", { color: "#ffffff", duration: 0.08, ease: "none" }, 16.45);
+      tl.fromTo("#cw34", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 16.62);
+      tl.to("#cw34", { color: "#ffffff", duration: 0.08, ease: "none" }, 16.74);
+      tl.fromTo("#cw35", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 16.86);
+      tl.to("#cw35", { color: "#ffffff", duration: 0.08, ease: "none" }, 16.92);
+      tl.fromTo("#cw36", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 17.04);
+      tl.to("#cw36", { color: "#ffffff", duration: 0.08, ease: "none" }, 17.53);
+      tl.fromTo("#cw37", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 17.53);
+      tl.to("#cw37", { color: "#ffffff", duration: 0.08, ease: "none" }, 17.59);
+      tl.fromTo("#cw38", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 17.71);
+      tl.to("#cw38", { color: "#ffffff", duration: 0.08, ease: "none" }, 18.26);
+      tl.fromTo("#cw39", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 18.26);
+      tl.to("#cw39", { color: "#ffffff", duration: 0.08, ease: "none" }, 18.39);
+      tl.fromTo("#cw40", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 18.56);
+      tl.to("#cw40", { color: "#ffffff", duration: 0.08, ease: "none" }, 18.72);
+      tl.fromTo("#cw41", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 18.73);
+      tl.to("#cw41", { color: "#ffffff", duration: 0.08, ease: "none" }, 18.99);
+      tl.fromTo("#cw42", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 19.04);
+      tl.to("#cw42", { color: "#ffffff", duration: 0.08, ease: "none" }, 19.10);
+      tl.fromTo("#cw43", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 19.16);
+      tl.to("#cw43", { color: "#ffffff", duration: 0.08, ease: "none" }, 19.28);
+      tl.fromTo("#cw44", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 19.23);
+      tl.to("#cw44", { color: "#ffffff", duration: 0.08, ease: "none" }, 19.55);
+      tl.fromTo("#cw45", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 19.72);
+      tl.to("#cw45", { color: "#ffffff", duration: 0.08, ease: "none" }, 19.84);
+      tl.fromTo("#cw46", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 19.78);
+      tl.to("#cw46", { color: "#ffffff", duration: 0.08, ease: "none" }, 20.24);
+      tl.fromTo("#cw47", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 21.04);
+      tl.to("#cw47", { color: "#ffffff", duration: 0.08, ease: "none" }, 21.16);
+      tl.fromTo("#cw48", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 21.28);
+      tl.to("#cw48", { color: "#ffffff", duration: 0.08, ease: "none" }, 21.53);
+      tl.fromTo("#cw49", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 21.70);
+      tl.to("#cw49", { color: "#ffffff", duration: 0.08, ease: "none" }, 21.82);
+      tl.fromTo("#cw50", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 21.86);
+      tl.to("#cw50", { color: "#ffffff", duration: 0.08, ease: "none" }, 22.13);
+      tl.fromTo("#cw51", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 22.13);
+      tl.to("#cw51", { color: "#ffffff", duration: 0.08, ease: "none" }, 22.19);
+      tl.fromTo("#cw52", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 22.32);
+      tl.to("#cw52", { color: "#ffffff", duration: 0.08, ease: "none" }, 22.44);
+      tl.fromTo("#cw53", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 22.34);
+      tl.to("#cw53", { color: "#ffffff", duration: 0.08, ease: "none" }, 22.83);
+      tl.fromTo("#cw54", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 22.85);
+      tl.to("#cw54", { color: "#ffffff", duration: 0.08, ease: "none" }, 23.23);
+      tl.fromTo("#cw55", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 23.40);
+      tl.to("#cw55", { color: "#ffffff", duration: 0.08, ease: "none" }, 23.52);
+      tl.fromTo("#cw56", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 23.46);
+      tl.to("#cw56", { color: "#ffffff", duration: 0.08, ease: "none" }, 23.55);
+      tl.fromTo("#cw57", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 23.72);
+      tl.to("#cw57", { color: "#ffffff", duration: 0.08, ease: "none" }, 23.85);
+      tl.fromTo("#cw58", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 23.85);
+      tl.to("#cw58", { color: "#ffffff", duration: 0.08, ease: "none" }, 24.40);
+      tl.fromTo("#cw59", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 24.57);
+      tl.to("#cw59", { color: "#ffffff", duration: 0.08, ease: "none" }, 24.90);
+      tl.fromTo("#cw60", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 24.90);
+      tl.to("#cw60", { color: "#ffffff", duration: 0.08, ease: "none" }, 25.16);
+      tl.fromTo("#cw61", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 25.33);
+      tl.to("#cw61", { color: "#ffffff", duration: 0.08, ease: "none" }, 25.45);
+      tl.fromTo("#cw62", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 25.38);
+      tl.to("#cw62", { color: "#ffffff", duration: 0.08, ease: "none" }, 25.68);
+      tl.fromTo("#cw63", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 25.87);
+      tl.to("#cw63", { color: "#ffffff", duration: 0.08, ease: "none" }, 25.93);
+      tl.fromTo("#cw64", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 25.93);
+      tl.to("#cw64", { color: "#ffffff", duration: 0.08, ease: "none" }, 26.07);
+      tl.fromTo("#cw65", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 26.17);
+      tl.to("#cw65", { color: "#ffffff", duration: 0.08, ease: "none" }, 26.25);
+      tl.fromTo("#cw66", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 26.42);
+      tl.to("#cw66", { color: "#ffffff", duration: 0.08, ease: "none" }, 26.54);
+      tl.fromTo("#cw67", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 26.54);
+      tl.to("#cw67", { color: "#ffffff", duration: 0.08, ease: "none" }, 26.66);
+      tl.fromTo("#cw68", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 26.68);
+      tl.to("#cw68", { color: "#ffffff", duration: 0.08, ease: "none" }, 27.32);
+      tl.fromTo("#cw69", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 27.98);
+      tl.to("#cw69", { color: "#ffffff", duration: 0.08, ease: "none" }, 28.10);
+      tl.fromTo("#cw70", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 28.23);
+      tl.to("#cw70", { color: "#ffffff", duration: 0.08, ease: "none" }, 28.46);
+      tl.fromTo("#cw71", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 28.63);
+      tl.to("#cw71", { color: "#ffffff", duration: 0.08, ease: "none" }, 28.83);
+      tl.fromTo("#cw72", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 28.83);
+      tl.to("#cw72", { color: "#ffffff", duration: 0.08, ease: "none" }, 29.01);
+      tl.fromTo("#cw73", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 29.18);
+      tl.to("#cw73", { color: "#ffffff", duration: 0.08, ease: "none" }, 29.43);
+      tl.fromTo("#cw74", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 29.58);
+      tl.to("#cw74", { color: "#ffffff", duration: 0.08, ease: "none" }, 29.85);
+      tl.fromTo("#cw75", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 30.02);
+      tl.to("#cw75", { color: "#ffffff", duration: 0.08, ease: "none" }, 30.14);
+      tl.fromTo("#cw76", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 30.27);
+      tl.to("#cw76", { color: "#ffffff", duration: 0.08, ease: "none" }, 30.49);
+      tl.fromTo("#cw77", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 30.49);
+      tl.to("#cw77", { color: "#ffffff", duration: 0.08, ease: "none" }, 30.75);
+      tl.fromTo("#cw78", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 30.92);
+      tl.to("#cw78", { color: "#ffffff", duration: 0.08, ease: "none" }, 31.09);
+      tl.fromTo("#cw79", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 31.15);
+      tl.to("#cw79", { color: "#ffffff", duration: 0.08, ease: "none" }, 31.47);
+      tl.fromTo("#cw80", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 31.93);
+      tl.to("#cw80", { color: "#ffffff", duration: 0.08, ease: "none" }, 31.99);
+      tl.fromTo("#cw81", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 32.08);
+      tl.to("#cw81", { color: "#ffffff", duration: 0.08, ease: "none" }, 32.25);
+      tl.fromTo("#cw82", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 32.25);
+      tl.to("#cw82", { color: "#ffffff", duration: 0.08, ease: "none" }, 32.42);
+      tl.fromTo("#cw83", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 32.50);
+      tl.to("#cw83", { color: "#ffffff", duration: 0.08, ease: "none" }, 33.08);
+      tl.fromTo("#cw84", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 33.81);
+      tl.to("#cw84", { color: "#ffffff", duration: 0.08, ease: "none" }, 34.15);
+      tl.fromTo("#cw85", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 34.15);
+      tl.to("#cw85", { color: "#ffffff", duration: 0.08, ease: "none" }, 34.58);
+      tl.fromTo("#cw86", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 34.75);
+      tl.to("#cw86", { color: "#ffffff", duration: 0.08, ease: "none" }, 34.87);
+      tl.fromTo("#cw87", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 34.82);
+      tl.to("#cw87", { color: "#ffffff", duration: 0.08, ease: "none" }, 34.96);
+      tl.fromTo("#cw88", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 35.13);
+      tl.to("#cw88", { color: "#ffffff", duration: 0.08, ease: "none" }, 35.40);
+      tl.fromTo("#cw89", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 35.67);
+      tl.to("#cw89", { color: "#ffffff", duration: 0.08, ease: "none" }, 35.82);
+      tl.fromTo("#cw90", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 35.99);
+      tl.to("#cw90", { color: "#ffffff", duration: 0.08, ease: "none" }, 36.11);
+      tl.fromTo("#cw91", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 36.06);
+      tl.to("#cw91", { color: "#ffffff", duration: 0.08, ease: "none" }, 36.40);
+      tl.fromTo("#cw92", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 36.40);
+      tl.to("#cw92", { color: "#ffffff", duration: 0.08, ease: "none" }, 36.63);
+      tl.fromTo("#cw93", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 36.91);
+      tl.to("#cw93", { color: "#ffffff", duration: 0.08, ease: "none" }, 37.03);
+      tl.fromTo("#cw94", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 37.02);
+      tl.to("#cw94", { color: "#ffffff", duration: 0.08, ease: "none" }, 37.16);
+      tl.fromTo("#cw95", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 37.16);
+      tl.to("#cw95", { color: "#ffffff", duration: 0.08, ease: "none" }, 37.42);
+      tl.fromTo("#cw96", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 37.59);
+      tl.to("#cw96", { color: "#ffffff", duration: 0.08, ease: "none" }, 38.16);
+      tl.fromTo("#cw97", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 38.26);
+      tl.to("#cw97", { color: "#ffffff", duration: 0.08, ease: "none" }, 38.32);
+      tl.fromTo("#cw98", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 38.40);
+      tl.to("#cw98", { color: "#ffffff", duration: 0.08, ease: "none" }, 38.84);
+      tl.fromTo("#cw99", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 38.84);
+      tl.to("#cw99", { color: "#ffffff", duration: 0.08, ease: "none" }, 39.25);
+      tl.fromTo("#cw100", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 39.25);
+      tl.to("#cw100", { color: "#ffffff", duration: 0.08, ease: "none" }, 39.55);
+      tl.fromTo("#cw101", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 39.72);
+      tl.to("#cw101", { color: "#ffffff", duration: 0.08, ease: "none" }, 40.16);
+      tl.fromTo("#cw102", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 40.33);
+      tl.to("#cw102", { color: "#ffffff", duration: 0.08, ease: "none" }, 40.53);
+      tl.fromTo("#cw103", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 40.53);
+      tl.to("#cw103", { color: "#ffffff", duration: 0.08, ease: "none" }, 41.13);
+      tl.fromTo("#cw104", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 41.30);
+      tl.to("#cw104", { color: "#ffffff", duration: 0.08, ease: "none" }, 41.42);
+      tl.fromTo("#cw105", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 41.35);
+      tl.to("#cw105", { color: "#ffffff", duration: 0.08, ease: "none" }, 41.67);
+      tl.fromTo("#cw106", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 42.48);
+      tl.to("#cw106", { color: "#ffffff", duration: 0.08, ease: "none" }, 42.78);
+      tl.fromTo("#cw107", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 42.78);
+      tl.to("#cw107", { color: "#ffffff", duration: 0.08, ease: "none" }, 42.84);
+      tl.fromTo("#cw108", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 42.96);
+      tl.to("#cw108", { color: "#ffffff", duration: 0.08, ease: "none" }, 43.08);
+      tl.fromTo("#cw109", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 43.08);
+      tl.to("#cw109", { color: "#ffffff", duration: 0.08, ease: "none" }, 43.27);
+      tl.fromTo("#cw110", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 43.44);
+      tl.to("#cw110", { color: "#ffffff", duration: 0.08, ease: "none" }, 43.73);
+      tl.fromTo("#cw111", { color: "#8d8d93" }, { color: "#ff6b35", duration: 0.05, ease: "none" }, 43.82);
+      tl.to("#cw111", { color: "#ffffff", duration: 0.08, ease: "none" }, 44.06);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,134 @@
+[
+  {
+    "text": "Step",
+    "start": 0.06,
+    "end": 0.4,
+    "id": "w0"
+  },
+  {
+    "text": "6.",
+    "start": 0.4,
+    "end": 1,
+    "id": "w1"
+  },
+  {
+    "text": "A",
+    "start": 1,
+    "end": 1.07,
+    "id": "w2"
+  },
+  {
+    "text": "real",
+    "start": 1.07,
+    "end": 1.38,
+    "id": "w3"
+  },
+  {
+    "text": "test",
+    "start": 1.38,
+    "end": 1.65,
+    "id": "w4"
+  },
+  {
+    "text": "call.",
+    "start": 1.92,
+    "end": 2.24,
+    "id": "w5"
+  },
+  {
+    "text": "I",
+    "start": 2.24,
+    "end": 2.31,
+    "id": "w6"
+  },
+  {
+    "text": "click",
+    "start": 2.31,
+    "end": 2.65,
+    "id": "w7"
+  },
+  {
+    "text": "Connect",
+    "start": 2.65,
+    "end": 2.88,
+    "id": "w8"
+  },
+  {
+    "text": "as",
+    "start": 3.16,
+    "end": 3.27,
+    "id": "w9"
+  },
+  {
+    "text": "my",
+    "start": 3.27,
+    "end": 3.41,
+    "id": "w10"
+  },
+  {
+    "text": "user,",
+    "start": 3.41,
+    "end": 3.8,
+    "id": "w11"
+  },
+  {
+    "text": "HubSpot's",
+    "start": 3.84,
+    "end": 4.41,
+    "id": "w12"
+  },
+  {
+    "text": "own",
+    "start": 4.51,
+    "end": 4.59,
+    "id": "w13"
+  },
+  {
+    "text": "consent",
+    "start": 4.65,
+    "end": 5.09,
+    "id": "w14"
+  },
+  {
+    "text": "screen",
+    "start": 5.09,
+    "end": 5.5,
+    "id": "w15"
+  },
+  {
+    "text": "opens,",
+    "start": 5.5,
+    "end": 5.97,
+    "id": "w16"
+  },
+  {
+    "text": "approve,",
+    "start": 5.97,
+    "end": 6.58,
+    "id": "w17"
+  },
+  {
+    "text": "and",
+    "start": 6.58,
+    "end": 6.78,
+    "id": "w18"
+  },
+  {
+    "text": "contacts",
+    "start": 6.78,
+    "end": 7.45,
+    "id": "w19"
+  },
+  {
+    "text": "are",
+    "start": 7.55,
+    "end": 7.6,
+    "id": "w20"
+  },
+  {
+    "text": "syncing.",
+    "start": 7.6,
+    "end": 7.92,
+    "id": "w21"
+  }
+]

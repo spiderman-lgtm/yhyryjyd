@@ -1,0 +1,38 @@
+[
+  {
+    "text": "via",
+    "start": 0.01,
+    "end": 0.17,
+    "id": "w0"
+  },
+  {
+    "text": "socket",
+    "start": 0.17,
+    "end": 0.44,
+    "id": "w1"
+  },
+  {
+    "text": "handles,",
+    "start": 0.52,
+    "end": 1.03,
+    "id": "w2"
+  },
+  {
+    "text": "all",
+    "start": 1.1,
+    "end": 1.21,
+    "id": "w3"
+  },
+  {
+    "text": "of",
+    "start": 1.21,
+    "end": 1.29,
+    "id": "w4"
+  },
+  {
+    "text": "it.",
+    "start": 1.33,
+    "end": 1.49,
+    "id": "w5"
+  }
+]

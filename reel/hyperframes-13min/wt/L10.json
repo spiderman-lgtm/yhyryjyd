@@ -1,0 +1,74 @@
+[
+  {
+    "text": "No",
+    "start": 0,
+    "end": 0.22,
+    "id": "w0"
+  },
+  {
+    "text": "OAuth",
+    "start": 0.22,
+    "end": 0.77,
+    "id": "w1"
+  },
+  {
+    "text": "flow,",
+    "start": 0.77,
+    "end": 1.36,
+    "id": "w2"
+  },
+  {
+    "text": "no",
+    "start": 1.36,
+    "end": 1.48,
+    "id": "w3"
+  },
+  {
+    "text": "tokens",
+    "start": 1.52,
+    "end": 1.92,
+    "id": "w4"
+  },
+  {
+    "text": "in",
+    "start": 1.92,
+    "end": 2.06,
+    "id": "w5"
+  },
+  {
+    "text": "my",
+    "start": 2.06,
+    "end": 2.2,
+    "id": "w6"
+  },
+  {
+    "text": "database,",
+    "start": 2.2,
+    "end": 2.94,
+    "id": "w7"
+  },
+  {
+    "text": "no",
+    "start": 2.94,
+    "end": 3.05,
+    "id": "w8"
+  },
+  {
+    "text": "webhook",
+    "start": 3.05,
+    "end": 3.44,
+    "id": "w9"
+  },
+  {
+    "text": "in",
+    "start": 3.5,
+    "end": 3.56,
+    "id": "w10"
+  },
+  {
+    "text": "point.",
+    "start": 3.56,
+    "end": 3.97,
+    "id": "w11"
+  }
+]

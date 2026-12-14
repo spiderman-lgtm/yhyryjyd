@@ -1,0 +1,140 @@
+[
+  {
+    "text": "Step",
+    "start": 0.06,
+    "end": 0.15,
+    "id": "w0"
+  },
+  {
+    "text": "4,",
+    "start": 0.3,
+    "end": 0.55,
+    "id": "w1"
+  },
+  {
+    "text": "it",
+    "start": 0.72,
+    "end": 0.77,
+    "id": "w2"
+  },
+  {
+    "text": "sends",
+    "start": 0.88,
+    "end": 1.15,
+    "id": "w3"
+  },
+  {
+    "text": "me",
+    "start": 1.15,
+    "end": 1.23,
+    "id": "w4"
+  },
+  {
+    "text": "a",
+    "start": 1.34,
+    "end": 1.36,
+    "id": "w5"
+  },
+  {
+    "text": "sign",
+    "start": 1.36,
+    "end": 1.65,
+    "id": "w6"
+  },
+  {
+    "text": "and",
+    "start": 1.65,
+    "end": 1.85,
+    "id": "w7"
+  },
+  {
+    "text": "link.",
+    "start": 1.87,
+    "end": 2.42,
+    "id": "w8"
+  },
+  {
+    "text": "I",
+    "start": 2.42,
+    "end": 2.48,
+    "id": "w9"
+  },
+  {
+    "text": "pick",
+    "start": 2.48,
+    "end": 2.74,
+    "id": "w10"
+  },
+  {
+    "text": "my",
+    "start": 2.74,
+    "end": 2.87,
+    "id": "w11"
+  },
+  {
+    "text": "workspace,",
+    "start": 2.87,
+    "end": 3.59,
+    "id": "w12"
+  },
+  {
+    "text": "click",
+    "start": 3.59,
+    "end": 3.92,
+    "id": "w13"
+  },
+  {
+    "text": "Allow,",
+    "start": 3.92,
+    "end": 4.35,
+    "id": "w14"
+  },
+  {
+    "text": "and",
+    "start": 4.35,
+    "end": 4.4,
+    "id": "w15"
+  },
+  {
+    "text": "my",
+    "start": 4.4,
+    "end": 4.7,
+    "id": "w16"
+  },
+  {
+    "text": "keys",
+    "start": 4.89,
+    "end": 4.95,
+    "id": "w17"
+  },
+  {
+    "text": "are",
+    "start": 4.95,
+    "end": 5.09,
+    "id": "w18"
+  },
+  {
+    "text": "saved",
+    "start": 5.19,
+    "end": 5.44,
+    "id": "w19"
+  },
+  {
+    "text": "to",
+    "start": 5.44,
+    "end": 5.51,
+    "id": "w20"
+  },
+  {
+    "text": "my",
+    "start": 5.56,
+    "end": 5.64,
+    "id": "w21"
+  },
+  {
+    "text": "project.",
+    "start": 5.7,
+    "end": 6.34,
+    "id": "w22"
+  }
+]

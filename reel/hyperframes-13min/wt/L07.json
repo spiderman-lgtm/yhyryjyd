@@ -1,0 +1,92 @@
+[
+  {
+    "text": "Step",
+    "start": 0.06,
+    "end": 0.15,
+    "id": "w0"
+  },
+  {
+    "text": "five,",
+    "start": 0.31,
+    "end": 0.58,
+    "id": "w1"
+  },
+  {
+    "text": "the",
+    "start": 0.71,
+    "end": 0.91,
+    "id": "w2"
+  },
+  {
+    "text": "agent",
+    "start": 0.91,
+    "end": 1.26,
+    "id": "w3"
+  },
+  {
+    "text": "builds",
+    "start": 1.26,
+    "end": 1.51,
+    "id": "w4"
+  },
+  {
+    "text": "it.",
+    "start": 1.66,
+    "end": 2.04,
+    "id": "w5"
+  },
+  {
+    "text": "The",
+    "start": 2.1,
+    "end": 2.2,
+    "id": "w6"
+  },
+  {
+    "text": "connect",
+    "start": 2.35,
+    "end": 2.57,
+    "id": "w7"
+  },
+  {
+    "text": "button,",
+    "start": 2.57,
+    "end": 2.97,
+    "id": "w8"
+  },
+  {
+    "text": "the",
+    "start": 3,
+    "end": 3.17,
+    "id": "w9"
+  },
+  {
+    "text": "HubSpot",
+    "start": 3.23,
+    "end": 3.55,
+    "id": "w10"
+  },
+  {
+    "text": "action,",
+    "start": 4.01,
+    "end": 4.12,
+    "id": "w11"
+  },
+  {
+    "text": "the",
+    "start": 4.16,
+    "end": 4.33,
+    "id": "w12"
+  },
+  {
+    "text": "data",
+    "start": 4.33,
+    "end": 4.5,
+    "id": "w13"
+  },
+  {
+    "text": "mapping.",
+    "start": 4.58,
+    "end": 5.16,
+    "id": "w14"
+  }
+]

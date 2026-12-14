@@ -1,0 +1,122 @@
+[
+  {
+    "text": "Step",
+    "start": 0.06,
+    "end": 0.29,
+    "id": "w0"
+  },
+  {
+    "text": "2,",
+    "start": 0.29,
+    "end": 0.57,
+    "id": "w1"
+  },
+  {
+    "text": "I",
+    "start": 0.57,
+    "end": 0.85,
+    "id": "w2"
+  },
+  {
+    "text": "paste",
+    "start": 0.85,
+    "end": 1.09,
+    "id": "w3"
+  },
+  {
+    "text": "it",
+    "start": 1.09,
+    "end": 1.15,
+    "id": "w4"
+  },
+  {
+    "text": "into",
+    "start": 1.24,
+    "end": 1.52,
+    "id": "w5"
+  },
+  {
+    "text": "my",
+    "start": 1.52,
+    "end": 1.65,
+    "id": "w6"
+  },
+  {
+    "text": "coding",
+    "start": 1.71,
+    "end": 2.1,
+    "id": "w7"
+  },
+  {
+    "text": "agent",
+    "start": 2.1,
+    "end": 2.52,
+    "id": "w8"
+  },
+  {
+    "text": "and",
+    "start": 2.52,
+    "end": 2.93,
+    "id": "w9"
+  },
+  {
+    "text": "say,",
+    "start": 3.42,
+    "end": 3.51,
+    "id": "w10"
+  },
+  {
+    "text": "let",
+    "start": 3.51,
+    "end": 3.62,
+    "id": "w11"
+  },
+  {
+    "text": "my",
+    "start": 3.62,
+    "end": 3.7,
+    "id": "w12"
+  },
+  {
+    "text": "users",
+    "start": 3.7,
+    "end": 4.09,
+    "id": "w13"
+  },
+  {
+    "text": "connect",
+    "start": 4.14,
+    "end": 4.62,
+    "id": "w14"
+  },
+  {
+    "text": "HubSpot",
+    "start": 4.62,
+    "end": 5.02,
+    "id": "w15"
+  },
+  {
+    "text": "and",
+    "start": 5.18,
+    "end": 5.26,
+    "id": "w16"
+  },
+  {
+    "text": "sync",
+    "start": 5.26,
+    "end": 5.46,
+    "id": "w17"
+  },
+  {
+    "text": "their",
+    "start": 5.52,
+    "end": 5.61,
+    "id": "w18"
+  },
+  {
+    "text": "contacts.",
+    "start": 5.72,
+    "end": 6.3,
+    "id": "w19"
+  }
+]

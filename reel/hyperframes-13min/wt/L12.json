@@ -1,0 +1,26 @@
+[
+  {
+    "text": "Done",
+    "start": 0,
+    "end": 0.19,
+    "id": "w0"
+  },
+  {
+    "text": "in",
+    "start": 0.19,
+    "end": 0.3,
+    "id": "w1"
+  },
+  {
+    "text": "13",
+    "start": 0.3,
+    "end": 0.59,
+    "id": "w2"
+  },
+  {
+    "text": "minutes.",
+    "start": 0.59,
+    "end": 1.12,
+    "id": "w3"
+  }
+]
