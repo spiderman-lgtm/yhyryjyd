@@ -327,6 +327,8 @@ How to read this: P0 = breaks the app now · P1 = breaks automations · P2 = con
 ```
 Then the review sheet (`Action | Type | Your check | Draft link | Note`), then the rest of the layout below. Use the same words every time so another person can compare apps.
 
+**Chat answer style (user rule 2026-12-14) — default in this chat, same look as the Slack format:** title line with score and verdict, one-line summary, `🔥 Fix first (top 5)`, then groups `🔴🟠 Must fix`, `🟡 Should fix`, `⚪ Small text`, each bug on ONE line as `emoji *Where* → what is wrong → fix` (no big tables for bugs; a small table is fine only for the score and dropdown ticks), then `📋 Dropdowns`, `🧪 Dry run`, `➕ Missing`, `🌐 Competitors`, `➡️ Next step`. Legend line once at the top.
+
 **Slack message format (user rule 2026-12-14) — when the user asks for a Slack/team post:**
 - Slack does not render tables → use Slack mrkdwn only: `*bold*`, `_italic_`, `` `code` ``, bullets `•`, numbered lines, emojis. Never markdown tables, never `##` headings.
 - Structure: **1 main post** (title + score + reviewed/dry-run line + one-line summary + Top 5 + legend) and **3 thread replies**: (1) must-fix details (🔴 P0, 🟠 P1), (2) should-fix + small text fixes (🟡 P2, ⚪ P3), (3) dropdowns, dry run, missing actions/triggers, next step with `Owner:` and `Status: ☐ Not started`.
@@ -684,6 +686,7 @@ User jab bhi bug, galti ya improvement bataye:
 6. Review ke dauraan nayi tarah ki galti mile (Step L) → user ke kahe bina bhi khud Section 6 mein add karo, same tareeke se, aur review ke end mein user ko batao.
 
 ## 10. Changelog
+- 2026-12-14: Chat answers use the same emoji one-line-per-bug style as the Slack format (default).
 - 2026-12-14: Slack message format added (main post + 3 thread replies, mrkdwn only, emoji severity, Owner/Status line).
 - 2026-12-14: User rule — every answer starts with `<App>: about NN out of 100` (weighted health score by area); table and formula added to the answer layout.
 - 2026-12-14: User's 45-point team rule set added as Section 7c (R-1…R-45: process/safety, fields, perform code, merging, triggers, connection, MCP). Superseded/updated: F2 (wrapper now required), F4 (no hard-coded errors), T-B3 (Get/Update/Delete ID = plain string), T-B4 (comma-separated string; multiselect only for fixed values), T-D1. Easy-format summary + review sheet added to the answer layout. Five open questions listed in 7c.
