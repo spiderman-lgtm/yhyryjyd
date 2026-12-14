@@ -118,10 +118,9 @@ async function authRoutes(req, res, p) {
   const b = await readBody(req);
   if (p === '/auth/state') return send(res, 200, { needsSetup: !Object.keys(db.users).length, mailReady: mailReady() });
 
-  if (p === '/auth/setup') { // first admin, once, with the setup code
+  if (p === '/auth/setup') { // first admin: the first account made becomes the admin, then setup closes
     if (Object.keys(db.users).length) return fail(res, 409, 'already_set_up', 'The desk is already set up. Sign in instead.');
     if (limited('setup:' + ip(req), 5, 3600_000)) return fail(res, 429, 'slow_down', 'Too many tries. Wait an hour.');
-    if (!process.env.SETUP_CODE || !same(String(b.code || '').trim(), process.env.SETUP_CODE)) return fail(res, 403, 'wrong_setup_code', 'That setup code is not right.');
     const email = normEmail(b.email), name = cleanName(b.name), bad = passProblem(b.password);
     if (!validEmail(email)) return fail(res, 400, 'bad_email', 'Enter a valid email.');
     if (bad) return fail(res, 400, 'weak_password', bad);
