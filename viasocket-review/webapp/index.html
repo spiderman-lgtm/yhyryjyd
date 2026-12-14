@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plug review desk</title>
-<meta name="claude:search" content="A review desk for viaSocket app integrations (plugs). It lists each reviewed app with a health score out of 100, its verdict, and every bug found, grouped by action and trigger with severity filters. A review-run tab replays the checkers working through any app step by step, and a scoring tab explains the weights. A QA dashboard, audit tracker or bug scoreboard.">
+<meta name="claude:search" content="A review desk for viaSocket app integrations (plugs). It lists each reviewed app with a health score out of 100, its verdict, and every bug found, grouped by action and trigger with severity filters. A village view animates the checkers as townsfolk walking to a bug board, and a review-run tab replays their work step by step, and a scoring tab explains the weights. A QA dashboard, audit tracker or bug scoreboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -19,6 +19,8 @@
   --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
   --r:10px;
+  --grass:#cfe3c4; --grass2:#bfd8b2; --path:#e6d7b5; --wood:#8a5a32; --paper:#fffdf6;
+  --ag-lead:#0b6b5d; --ag-conn:#2f62a8; --ag-act:#7d45b4; --ag-trig:#b8571d; --ag-comp:#1f8a72; --ag-dry:#a8355e;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
@@ -27,6 +29,8 @@
     --line:#273734; --accent:#4fc4af; --accent-ink:#06211c;
     --p0:#ff8f85; --p1:#ffb168; --p2:#e6cb5c; --p3:#a9b8bf; --ok:#6fd49a;
     --p0-bg:#3a1917; --p1-bg:#3a2611; --p2-bg:#332c0d; --p3-bg:#222d31; --ok-bg:#143021;
+    --grass:#1d2e22; --grass2:#22362a; --path:#3a3427; --wood:#6e4a2c; --paper:#efe9d8;
+    --ag-lead:#4fc4af; --ag-conn:#7aa7ee; --ag-act:#bb8ff0; --ag-trig:#f29a5e; --ag-comp:#5fd3b4; --ag-dry:#f07aa2;
   }
 }
 :root[data-theme="dark"]{
@@ -35,6 +39,8 @@
   --accent:#4fc4af; --accent-ink:#06211c;
   --p0:#ff8f85; --p1:#ffb168; --p2:#e6cb5c; --p3:#a9b8bf; --ok:#6fd49a;
   --p0-bg:#3a1917; --p1-bg:#3a2611; --p2-bg:#332c0d; --p3-bg:#222d31; --ok-bg:#143021;
+    --grass:#1d2e22; --grass2:#22362a; --path:#3a3427; --wood:#6e4a2c; --paper:#efe9d8;
+    --ag-lead:#4fc4af; --ag-conn:#7aa7ee; --ag-act:#bb8ff0; --ag-trig:#f29a5e; --ag-comp:#5fd3b4; --ag-dry:#f07aa2;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -147,6 +153,19 @@ ol.top5{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 .pulse{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block}
 @media (prefers-reduced-motion:no-preference){.lane.live .pulse{animation:pulse 1s ease-in-out infinite}.lane li{animation:rise .25s ease-out}}
 @keyframes pulse{50%{opacity:.25}} @keyframes rise{from{opacity:.2;transform:translateY(4px)}to{opacity:1;transform:none}}
+.village{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
+@media (max-width:900px){.village{grid-template-columns:1fr}}
+.vcanvas{position:relative;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--grass)}
+.vcanvas canvas{display:block;width:100%}
+.vlog{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;max-height:620px}
+.vlog header{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:center}
+.vlog ol{list-style:none;margin:0;padding:8px 12px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;font-size:13px}
+.vlog li{display:grid;grid-template-columns:10px 1fr;gap:8px;align-items:start}
+.vlog li i{width:10px;height:10px;border-radius:50%;margin-top:4px}
+.vlog li b{font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
 .verdict{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
 .note{border-left:4px solid var(--accent);background:var(--surface);padding:10px 14px;border-radius:0 var(--r) var(--r) 0;font-size:14px}
 dialog{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);max-width:min(680px,92vw);padding:16px}
@@ -165,6 +184,7 @@ dialog textarea{width:100%;height:300px;font:13px/1.45 var(--mono);background:va
     </div>
     <nav aria-label="Sections">
       <a href="#apps" data-nav="apps">Apps</a>
+      <a href="#village" data-nav="village">Village</a>
       <a href="#how-it-works" data-nav="how-it-works">Review run</a>
       <a href="#scoring" data-nav="scoring">Scoring</a>
     </nav>
@@ -199,7 +219,7 @@ const STEPS=[
  ["Competitors and missing","Zapier, n8n, Pipedream and Make, ranked by how many have each action.",null],
  ["Dry run, last","Run with required fields only, then some optional, then all fields. Each result confirms or clears a finding.",null]
 ];
-let DATA=[], state={sev:new Set(),area:"",q:"",conf:false};
+let DATA=[], state={sev:new Set(),area:"",q:"",conf:false,appq:"",vq:"",speed:"2"};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const count=(a,s)=>a.bugs.filter(b=>b.s===s).length;
@@ -223,8 +243,20 @@ function viewApps(){
     <div class="card tile"><b>${DATA.filter(a=>a.dry.status==="done").length} of ${DATA.length}</b><span>dry runs fully done</span></div>
   </section>
   <p class="note">Scores are estimates from the review, on 8 weighted areas. An app passes only when every area reaches 90. ${scored.length} of ${DATA.length} apps are scored so far. Data as reviewed on 12 to 14 December 2026.</p>
-  <section class="rows" aria-label="Reviewed apps">
-    ${DATA.map(a=>{const d=dryLabel(a.dry);return `
+  <div class="toolbar"><input type="search" id="a-q" placeholder="Search apps or findings, e.g. Airtable, connection label, dry run" value="${esc(state.appq)}" aria-label="Search apps and findings"><span id="a-shown" class="muted num" role="status"></span></div>
+  <section class="rows" id="app-rows" aria-label="Reviewed apps">${appRows()}</section>`;
+}
+function appMatches(a,q){
+  if(!q) return {hit:true,n:0};
+  const inApp=(a.name+" "+a.domain+" "+a.state+" "+a.line).toLowerCase().includes(q);
+  const n=a.bugs.filter(b=>(b.i+" "+b.x+" "+b.f).toLowerCase().includes(q)).length;
+  return {hit:inApp||n>0,n};
+}
+function appRows(){
+  const q=state.appq.trim().toLowerCase();
+  const list=DATA.map(a=>[a,appMatches(a,q)]).filter(x=>x[1].hit);
+  if(!list.length) return `<p class="card muted">No app or finding matches “${esc(state.appq)}”.</p>`;
+  return list.map(([a,m])=>{const d=dryLabel(a.dry);return `
     <button class="row ${count(a,"P0")?"has-p0":""}" data-app="${a.id}" type="button">
       <span><span class="name">${esc(a.name)}</span><br><span class="sub mono">${esc(a.domain)}</span><br><span class="sub">${esc(a.state)}</span></span>
       <span>${scoreBlock(a)}</span>
@@ -232,8 +264,7 @@ function viewApps(){
         <span class="sub" style="display:block;margin-top:5px">${a.counts.actions??"?"} actions, ${a.counts.triggers} triggers</span></span>
       <span><span class="pill ${d[0]}">${d[1]}</span><br><span class="sub">Reviewed ${esc(a.reviewed)}</span></span>
       <span class="chev" aria-hidden="true">›</span>
-    </button>`}).join("")}
-  </section>`;
+    </button>${m.n?`<p class="muted" style="margin:-4px 0 4px 14px;font-size:13px">${m.n} finding${m.n>1?"s":""} in ${esc(a.name)} match “${esc(state.appq)}”. Open the app to see them.</p>`:""}`}).join("");
 }
 function filteredBugs(a){
   const q=state.q.trim().toLowerCase();
@@ -262,7 +293,8 @@ function viewApp(a){
         <span class="pill plain">${a.counts.actions??"?"} actions · ${a.counts.triggers} triggers · ${a.counts.connections} connection version${a.counts.connections>1?"s":""}</span></div>
       <p>${esc(a.line)}</p>
       <div class="toolbar"><button class="btn" type="button" id="open-slack">Slack message</button>
-        <button class="btn ghost" type="button" data-go="how-it-works">Watch the review run</button></div>
+        <button class="btn ghost" type="button" data-go="how-it-works">Watch the review run</button>
+        <button class="btn ghost" type="button" data-go="village">See it in the village</button></div>
     </div>
     <div>
       ${a.score==null?`<p class="big-score muted" style="font-size:28px">Not scored</p><p class="muted" style="font-size:13px">This app was reviewed before scoring began. Its findings below are complete.</p>`:`
@@ -363,6 +395,157 @@ function play(instant){
   };
   tick(); timer=setInterval(tick,650);
 }
+const VAGENTS={
+ lead:{name:"Lead reviewer",house:"Town hall",x:.50,y:.15,col:"--ag-lead"},
+ conn:{name:"Connection checker",house:"Gatehouse",x:.14,y:.36,col:"--ag-conn"},
+ act:{name:"Actions checker",house:"Workshop",x:.86,y:.36,col:"--ag-act"},
+ trig:{name:"Triggers checker",house:"Clock tower",x:.14,y:.80,col:"--ag-trig"},
+ comp:{name:"Competitor scout",house:"Lookout",x:.86,y:.80,col:"--ag-comp"},
+ dry:{name:"Dry-run runner",house:"Test lab",x:.50,y:.90,col:"--ag-dry"}};
+const BOARD={x:.50,y:.52};
+function villageEvents(a){
+  const ev=[], short=t=>String(t);
+  const pins=(agent,list,cap)=>{list.slice(0,cap).forEach(b=>ev.push({st:2,ag:agent,k:"pin",sev:b.s,txt:`${b.i}: ${b.x}`,c:b.c}));
+    if(list.length>cap) ev.push({st:2,ag:agent,k:"say",txt:`…and ${list.length-cap} more findings.`});
+    if(!list.length) ev.push({st:2,ag:agent,k:"say",txt:"Nothing wrong here."});};
+  ev.push({st:0,ag:"lead",k:"say",txt:`New app to review: ${a.name}. ${a.counts.actions??"?"} actions, ${a.counts.triggers} triggers.`});
+  ev.push({st:1,ag:"lead",k:"say",txt:a.versions?`API docs read. Current: ${a.versions.current}`:"API docs read."});
+  (a.versions?a.versions.rows.filter(r=>r[2]!=="Current"):[]).slice(0,3).forEach(r=>ev.push({st:1,ag:"lead",k:"pin",sev:"P1",txt:`${r[0]} uses ${r[1]} (${r[2]})`}));
+  pins("conn",a.bugs.filter(b=>b.a==="connection"||b.a==="limits"),5);
+  pins("act",a.bugs.filter(b=>["fields","code","dropdowns","samples","publish"].includes(b.a)),7);
+  if(a.counts.triggers||a.bugs.some(b=>b.a==="triggers")) pins("trig",a.bugs.filter(b=>b.a==="triggers"),4);
+  else ev.push({st:2,ag:"trig",k:"say",txt:"This app has no triggers. Nothing to check."});
+  ev.push({st:2,ag:"comp",k:"say",txt:short(a.comp)});
+  a.missing.slice(0,3).forEach(r=>ev.push({st:2,ag:"comp",k:"pin",sev:"gap",txt:`Missing: ${r[0]} (${r[1]})`}));
+  ev.push({st:3,ag:"lead",k:"pin",sev:"list",txt:`Bug list written: ${a.bugs.length} findings, ${count(a,"P0")} critical, ${count(a,"P1")} must-fix.`});
+  ev.push({st:4,ag:"dry",k:"say",txt:`${dryLabel(a.dry)[1]}. ${a.dry.note}`});
+  a.bugs.filter(b=>b.c).slice(0,4).forEach(b=>ev.push({st:4,ag:"dry",k:"pin",sev:"ok",txt:`Confirmed: ${b.i}: ${b.x}`}));
+  ev.push({st:5,ag:"lead",k:"pin",sev:"final",txt:a.score!=null?`Score ${a.score} out of 100. Not OK.`:"Not scored. Not OK."});
+  return ev;
+}
+function viewVillage(){
+  const cur=DATA.find(a=>a.id===state.app)||DATA[0];
+  return `
+  <div style="display:flex;flex-direction:column;gap:14px">
+  <section class="card" style="display:flex;flex-direction:column;gap:10px">
+    <h2>Review village</h2>
+    <p style="max-width:70ch">Each checker lives in its own building. When it finds a problem it walks to the bug board in the square and pins a note, coloured by how serious it is. The four checkers work at the same time; the dry-run runner goes last. This replays a recorded review.</p>
+    <div class="toolbar">
+      <label for="v-app" class="muted">App</label>
+      <select id="v-app">${DATA.map(a=>`<option value="${a.id}" ${a.id===cur.id?"selected":""}>${esc(a.name)}</option>`).join("")}</select>
+      <button class="btn" type="button" id="v-start">Start review</button>
+      <button class="btn ghost" type="button" id="v-skip">Skip to the result</button>
+      <label for="v-speed" class="muted">Speed</label>
+      <select id="v-speed">${["1","2","4"].map(v=>`<option value="${v}" ${state.speed===v?"selected":""}>${v}×</option>`).join("")}</select>
+      <span id="v-status" class="muted" role="status"></span>
+    </div>
+    <div class="stages">${STAGES.map((n,i)=>`<span class="stage" data-stage="${i}"><b>${i+1}</b>${n}</span>`).join("")}</div>
+    <div class="legend"><span><i style="background:var(--p0)"></i>P0 critical</span><span><i style="background:var(--p1)"></i>P1 must fix</span><span><i style="background:var(--p2)"></i>P2 confusing form</span><span><i style="background:var(--p3)"></i>P3 small text</span><span><i style="background:var(--ok)"></i>Confirmed in dry run</span><span><i style="background:var(--ag-conn)"></i>Missing action</span></div>
+  </section>
+  <section class="village">
+    <div class="vcanvas"><canvas id="vc" role="img" aria-label="Animated village: checkers walk from their buildings to a central bug board and pin findings. The same events are listed in the work log."></canvas></div>
+    <aside class="vlog" aria-label="Work log"><header><h3>Work log</h3><span class="pill plain" id="v-count">0 notes pinned</span></header>
+      <div style="padding:8px 12px;border-bottom:1px solid var(--line)"><input type="search" id="v-q" placeholder="Search the log, e.g. P0, Delete, scope" value="${esc(state.vq)}" aria-label="Search the work log" style="width:100%;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 10px"></div>
+      <ol id="v-log"></ol><p id="v-none" class="muted" style="padding:0 14px 12px;font-size:13px" hidden>No log line matches.</p></aside>
+  </section>
+  <section class="card verdict" id="verdict" hidden></section>
+  </div>`;
+}
+const V={raf:0};
+function vFilter(){const q=state.vq.trim().toLowerCase(),items=[...document.querySelectorAll("#v-log li")];let n=0;
+  items.forEach(li=>{const show=!q||li.dataset.t.includes(q);li.hidden=!show;if(show)n++});const none=$("#v-none");if(none)none.hidden=!(q&&items.length&&!n)}
+function vStop(){cancelAnimationFrame(V.raf);V.raf=0}
+function vInit(instant){
+  vStop();
+  const a=DATA.find(x=>x.id===state.app)||DATA[0];
+  const cv=$("#vc"); if(!cv) return;
+  const ctx=cv.getContext("2d"), ev=villageEvents(a);
+  const sp=()=>Number(state.speed||2);
+  const agents={}; for(const k in VAGENTS) agents[k]={k,...VAGENTS[k],px:VAGENTS[k].x,py:VAGENTS[k].y,q:[],task:null,bub:null,walk:0};
+  V.app=a; V.pins=[]; V.stage=-1; V.done=false; V.n=0;
+  let W=0,H=0;
+  function size(){const r=cv.parentElement.clientWidth;W=r;H=Math.round(Math.min(620,Math.max(430,r*.68)));const d=devicePixelRatio||1;cv.width=W*d;cv.height=H*d;cv.style.height=H+"px";ctx.setTransform(d,0,0,d,0,0)}
+  size(); V.resize=()=>{size();draw()};
+  const tk=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const sevCol=s=>({P0:"--p0",P1:"--p1",P2:"--p2",P3:"--p3",ok:"--ok",gap:"--ag-conn",list:"--ink",final:"--accent"}[s]||"--muted");
+  const logEl=$("#v-log"), cnt=$("#v-count");
+  function log(ag,txt,sev){
+    const li=document.createElement("li");
+    li.innerHTML=`<i style="background:var(${sev?sevCol(sev):VAGENTS[ag].col})"></i><span><b>${esc(VAGENTS[ag].name)}</b> ${sev&&/^P/.test(sev)?`<span class="pill ${sev.toLowerCase()}">${sev}</span> `:""}${esc(txt)}</span>`;
+    li.dataset.t=(VAGENTS[ag].name+" "+(sev||"")+" "+txt).toLowerCase();
+    logEl.appendChild(li); vFilter(); logEl.scrollTop=logEl.scrollHeight;
+  }
+  function pin(e){V.pins.push(e.sev); cnt.textContent=`${V.pins.length} note${V.pins.length===1?"":"s"} pinned`}
+  function approach(ag){const dx=ag.x-BOARD.x, dy=(ag.y-BOARD.y)*H/W, L=Math.hypot(dx,dy)||1;return {x:BOARD.x+dx/L*.19, y:BOARD.y+dy/L*.19*W/H}}
+  function startStage(n){V.stage=n; setStage(n,false); ev.filter(e=>e.st===n).forEach(e=>agents[e.ag].q.push(e));}
+  function finish(){
+    V.done=true; setStage(STAGES.length,true); $("#v-status").textContent="Review finished.";
+    const v=$("#verdict"); v.hidden=false;
+    v.innerHTML=`<div><h2>${esc(a.name)}: ${a.score!=null?`about ${a.score} out of 100`:"not scored"} <span class="pill p0">Not OK</span></h2><p class="muted" style="margin-top:4px">${esc(a.line)}</p></div><button class="btn" type="button" data-app="${a.id}">Open the full review</button>`;
+  }
+  // drawing
+  function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+  function wrap(t,max,lines){ctx.font="12px "+tk("--body");const words=String(t).split(" "),out=[];let cur="";
+    for(const w of words){const test=cur?cur+" "+w:w;if(ctx.measureText(test).width>max&&cur){out.push(cur);cur=w;if(out.length===lines)break}else cur=test}
+    if(out.length<lines&&cur)out.push(cur); if(out.length===lines&&words.join(" ").length>out.join(" ").length){let l=out[lines-1];while(ctx.measureText(l+"…").width>max&&l.length)l=l.slice(0,-1);out[lines-1]=l+"…"} return out}
+  function draw(t=0){
+    const g=tk("--grass"),g2=tk("--grass2"),path=tk("--path"),ink=tk("--ink"),muted=tk("--muted"),surf=tk("--surface"),line=tk("--line"),wood=tk("--wood"),paper=tk("--paper");
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    ctx.fillStyle=g2; for(let i=0;i<40;i++){const x=(i*97%W),y=(i*53%H);ctx.beginPath();ctx.ellipse(x,y,10,4,0,0,7);ctx.fill()}
+    // paths
+    ctx.strokeStyle=path;ctx.lineCap="round";ctx.lineWidth=Math.max(14,W*.022);
+    for(const k in VAGENTS){const h=VAGENTS[k];ctx.beginPath();ctx.moveTo(h.x*W,h.y*H);ctx.lineTo(BOARD.x*W,BOARD.y*H);ctx.stroke()}
+    ctx.fillStyle=path;ctx.beginPath();ctx.ellipse(BOARD.x*W,BOARD.y*H,W*.17,H*.17,0,0,7);ctx.fill();
+    // buildings
+    for(const k in VAGENTS){const h=VAGENTS[k],x=h.x*W,y=h.y*H,bw=Math.max(70,W*.10),bh=bw*.62,col=tk(h.col);
+      ctx.fillStyle="rgba(0,0,0,.12)";ctx.beginPath();ctx.ellipse(x,y+bh*.55,bw*.6,bh*.22,0,0,7);ctx.fill();
+      ctx.fillStyle=surf;rr(x-bw/2,y-bh*.35,bw,bh*.85,4);ctx.fill();ctx.strokeStyle=line;ctx.lineWidth=1;ctx.stroke();
+      ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x-bw*.6,y-bh*.3);ctx.lineTo(x,y-bh*.95);ctx.lineTo(x+bw*.6,y-bh*.3);ctx.closePath();ctx.fill();
+      ctx.fillStyle=wood;rr(x-bw*.1,y+bh*.15,bw*.2,bh*.35,2);ctx.fill();
+      const lit=agents[k].task||agents[k].q.length; ctx.fillStyle=lit?tk("--p2"):line;rr(x-bw*.36,y-bh*.15,bw*.16,bh*.2,2);ctx.fill();rr(x+bw*.2,y-bh*.15,bw*.16,bh*.2,2);ctx.fill();
+      ctx.font="600 12px "+tk("--body");ctx.textAlign="center";ctx.fillStyle=ink;ctx.fillText(h.house,x,y+bh*.75);
+      ctx.font="11px "+tk("--body");ctx.fillStyle=muted;ctx.fillText(h.name,x,y+bh*.75+14);}
+    // board
+    const bx=BOARD.x*W,by=BOARD.y*H,bw=Math.max(190,W*.27),bh=bw*.6;
+    ctx.fillStyle=wood;ctx.fillRect(bx-bw*.42,by+bh*.4,6,bh*.35);ctx.fillRect(bx+bw*.42-6,by+bh*.4,6,bh*.35);
+    rr(bx-bw/2,by-bh/2,bw,bh,6);ctx.fill();ctx.fillStyle=paper;rr(bx-bw/2+6,by-bh/2+6,bw-12,bh-12,4);ctx.fill();
+    ctx.fillStyle=ink;ctx.font="700 12px "+tk("--display");ctx.textAlign="center";ctx.fillText("BUG BOARD · "+a.name.toUpperCase(),bx,by-bh/2+24);
+    const cols=10,nw=(bw-28)/cols,nh=nw*.72; V.pins.forEach((s,i)=>{const c=i%cols,r=Math.floor(i/cols);if(r>4)return;
+      ctx.fillStyle=tk(sevCol(s));rr(bx-bw/2+14+c*nw+1,by-bh/2+34+r*(nh+4),nw-4,nh,2);ctx.fill()});
+    if(V.done&&a.score!=null){ctx.fillStyle=tk("--p0");ctx.font="700 13px "+tk("--display");ctx.fillText(`${a.score} / 100 · NOT OK`,bx,by+bh/2-10)}
+    // agents
+    for(const k in agents){const ag=agents[k],x=ag.px*W,y=ag.py*H,col=tk(ag.col),bob=ag.walk?Math.sin(t/90)*2:0;
+      ctx.fillStyle="rgba(0,0,0,.18)";ctx.beginPath();ctx.ellipse(x,y+12,9,3.5,0,0,7);ctx.fill();
+      ctx.fillStyle=col;rr(x-7,y-6+bob,14,17,5);ctx.fill();
+      ctx.fillStyle="#f0c9a2";ctx.beginPath();ctx.arc(x,y-11+bob,6.5,0,7);ctx.fill();
+      ctx.fillStyle=col;ctx.fillRect(x-6.5,y-18+bob,13,3.5);
+      if(ag.carry){ctx.fillStyle=tk(sevCol(ag.carry));rr(x+6,y-3+bob,8,6,1);ctx.fill()}
+      if(ag.bub){const lines=wrap(ag.bub,190,2),bw2=Math.min(206,Math.max(...lines.map(l=>ctx.measureText(l).width))+16),bh2=lines.length*15+10;
+        let bxp=Math.min(Math.max(x-bw2/2,6),W-bw2-6),byp=Math.max(y-40-bh2,6);
+        ctx.fillStyle=surf;ctx.strokeStyle=col;ctx.lineWidth=1.5;rr(bxp,byp,bw2,bh2,7);ctx.fill();ctx.stroke();
+        ctx.fillStyle=ink;ctx.textAlign="left";lines.forEach((l,i)=>ctx.fillText(l,bxp+8,byp+17+i*15));ctx.textAlign="center";}}
+  }
+  // simulation
+  let last=performance.now();
+  function step(now){
+    const dt=Math.min(.05,(now-last)/1000)*sp(); last=now;
+    let busy=false;
+    for(const k in agents){const ag=agents[k];
+      if(!ag.task&&ag.q.length){const e=ag.q.shift();ag.task={e,ph:e.k==="pin"?"go":"talk",tm:0};if(e.k==="pin"){ag.carry=e.sev;ag.dest=approach(ag)}else{ag.bub=e.txt;log(k,e.txt,null)}}
+      const tsk=ag.task; if(!tsk)continue; busy=true;
+      const mv=(tx,ty)=>{const dx=tx-ag.px,dy=(ty-ag.py)*H/W,d=Math.hypot(dx,dy),s=.32*dt;ag.walk=1;if(d<=s){ag.px=tx;ag.py=ty;ag.walk=0;return true}ag.px+=dx/d*s;ag.py+=dy/d*s*W/H;return false};
+      if(tsk.ph==="go"){if(mv(ag.dest.x,ag.dest.y)){tsk.ph="talk";ag.bub=tsk.e.txt;pin(tsk.e);ag.carry=null;log(k,tsk.e.txt,tsk.e.sev)}}
+      else if(tsk.ph==="talk"){tsk.tm+=dt;if(tsk.tm>1.6){ag.bub=null;if(tsk.e.k==="pin")tsk.ph="back";else ag.task=null}}
+      else if(tsk.ph==="back"){if(mv(ag.x,ag.y))ag.task=null}}
+    if(!busy&&!V.done){ if(V.stage<STAGES.length-1) startStage(V.stage+1); else finish(); }
+    draw(now); if(!V.done||Object.values(agents).some(a=>a.task)) V.raf=requestAnimationFrame(step); else {draw(now);V.raf=0}
+  }
+  if(instant||matchMedia("(prefers-reduced-motion: reduce)").matches){
+    ev.forEach(e=>{if(e.k==="pin")pin(e);log(e.ag,e.txt,e.k==="pin"?e.sev:null)}); finish(); draw(); return;
+  }
+  $("#v-status").textContent="Review running…"; V.raf=requestAnimationFrame(step);
+}
+addEventListener("resize",()=>{if(V.resize&&$("#vc"))V.resize()});
 function viewScoring(){
   return `
   <div class="grid two">
@@ -395,11 +578,13 @@ function render(){
   const h=(location.hash||"#apps").slice(1);
   const app=DATA.find(a=>a.id===h);
   document.querySelectorAll("nav a").forEach(n=>n.toggleAttribute("aria-current",false));
-  const navKey=app?"apps":(["how-it-works","scoring"].includes(h)?h:"apps");
+  const navKey=app?"apps":(["how-it-works","scoring","village"].includes(h)?h:"apps");
+  vStop(); clearInterval(timer);
   const cur=document.querySelector(`nav a[data-nav="${navKey}"]`); if(cur) cur.setAttribute("aria-current","page");
   const v=$("#view");
-  if(app){ if(state.app!==app.id){state.sev=new Set();state.area="";state.q="";state.conf=false} state.app=app.id; v.innerHTML=viewApp(app); paintBugs(app); }
+  if(app){ if(state.app!==app.id){state.sev=new Set();state.area="";state.q=state.appq||"";state.conf=false} state.app=app.id; v.innerHTML=viewApp(app); paintBugs(app); }
   else if(h==="how-it-works") play(true);
+  else if(h==="village"){ v.innerHTML=viewVillage(); vInit(true); }
   else if(h==="scoring") v.innerHTML=viewScoring();
   else v.innerHTML=viewApps();
   window.scrollTo(0,0);
@@ -413,6 +598,8 @@ document.addEventListener("click",e=>{
   else if(t.dataset.sev){state.sev.has(t.dataset.sev)?state.sev.delete(t.dataset.sev):state.sev.add(t.dataset.sev);t.setAttribute("aria-pressed",state.sev.has(t.dataset.sev));paintBugs(a)}
   else if(t.id==="f-conf"){state.conf=!state.conf;t.setAttribute("aria-pressed",state.conf);paintBugs(a)}
   else if(t.id==="play"){play(false)}
+  else if(t.id==="v-start"){$("#view").innerHTML=viewVillage();vInit(false)}
+  else if(t.id==="v-skip"){$("#view").innerHTML=viewVillage();vInit(true)}
   else if(t.id==="showall"){play(true)}
   else if(t.id==="open-slack"){$("#slack-text").value=slackText(a);$("#slack-msg").textContent="";$("#slack").showModal()}
   else if(t.id==="slack-close"){$("#slack").close()}
@@ -426,6 +613,10 @@ document.addEventListener("input",e=>{
   if(e.target.id==="f-q"){state.q=e.target.value;paintBugs(a)}
   if(e.target.id==="f-area"){state.area=e.target.value;paintBugs(a)}
   if(e.target.id==="how-app"){state.app=e.target.value;play(true)}
+  if(e.target.id==="a-q"){state.appq=e.target.value;$("#app-rows").innerHTML=appRows()}
+  if(e.target.id==="v-q"){state.vq=e.target.value;vFilter()}
+  if(e.target.id==="v-speed"){state.speed=e.target.value}
+  if(e.target.id==="v-app"){state.app=e.target.value;$("#view").innerHTML=viewVillage();vInit(true)}
 });
 addEventListener("hashchange",render);
 fetch("reviews.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{DATA=d;render()})
