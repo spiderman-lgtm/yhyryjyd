@@ -1,5 +1,5 @@
 {
   "$schema": "https://embarko.ai/schema/embarko.json",
   "appId": "cmxn0qu8b1uwwrmzu2g9miuuk",
-  "lock": true
+  "lock": false
 }

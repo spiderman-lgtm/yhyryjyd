@@ -240,6 +240,17 @@ ol.top5{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 .vlegend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#fffaf0}
 .vlegend span{display:inline-flex;align-items:center;gap:5px}
 .vlegend .nt{width:14px;height:10px;display:inline-block;border-radius:2px}
+.who{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--muted);flex-wrap:wrap}
+.btn.sm{padding:5px 10px;font-size:13px}
+.team{display:flex;flex-direction:column;gap:14px}
+.mailbox{border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.invite{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.invite label{display:flex;flex-direction:column;gap:4px;font-size:13.5px;font-weight:600}
+.invite input,.invite select{font:inherit;font-weight:400;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-width:200px}
+.invite select{min-width:120px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-weight:600;color:var(--muted);font-size:12.5px;border-bottom:1px solid var(--line);padding:6px 8px}
+.tbl td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top}
 .vend{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--vcard);border:2px solid var(--ink);border-radius:18px;padding:14px 16px}
 /* village scene */
 .vscene-wrap{overflow-x:auto;border-radius:18px;border:2px solid #5b3a1e;background:#4d7f36}
@@ -304,8 +315,10 @@ dialog textarea{width:100%;height:300px;font:13px/1.45 var(--mono);background:va
     <nav aria-label="Sections">
       <a href="#apps" data-nav="apps">Apps</a>
       <a href="#village" data-nav="village">Review village</a>
-            <a href="#scoring" data-nav="scoring">Scoring</a>
+      <a href="#scoring" data-nav="scoring">Scoring</a>
+      <a href="#team" data-nav="team" id="nav-team" hidden>Team</a>
     </nav>
+    <div class="who" id="who"></div>
   </header>
   <main id="view"><p class="muted">Loading reviews…</p></main>
 </div>
@@ -751,17 +764,69 @@ function slackText(a){
   const rest=["P0","P1","P2","P3"].map(s=>{const l=a.bugs.filter(b=>b.s===s);return l.length?`\n\n*${em[s]} ${s} (${l.length})*\n`+l.map(b=>`${em[s]} *${b.i}* → ${b.x} → ${b.f}`).join("\n"):""}).join("");
   return head+t+`\n\n*How to read:* 🔴 breaks the app now · 🟠 breaks automations or a team rule · 🟡 confusing form · ⚪ small text`+rest+`\n\n*🧪 Dry run:* ${a.dry.note}\n*➡️ Next step:* apply the fixes to a V2 draft. Nothing is published until we say "publish".\n*Owner:* @name   *Status:* ☐ Not started`;
 }
+function paintWho(){
+  if(!ME) return;
+  $("#who").innerHTML=`<span>Signed in as <b>${esc(ME.name||ME.email)}</b>${ME.role==="admin"?' <span class="pill plain">admin</span>':""}</span><button class="btn ghost sm" type="button" id="sign-out">Sign out</button>`;
+  $("#nav-team").hidden=ME.role!=="admin";
+}
+const TEAM={tok:null,script:false};
+function viewTeam(){
+  return `<section class="card team">
+    <h2>Team</h2>
+    <p class="muted">Only people on this list can sign in. Each sign-in needs their password and a 6-digit code sent to their email.</p>
+    <div id="team-mail" class="mailbox"><p class="muted">Loading…</p></div>
+    <h3>Invite someone</h3>
+    <form id="invite-form" class="invite" novalidate>
+      <label>Email<input name="email" type="email" autocomplete="off" required></label>
+      <label><span>Name <span class="muted">(optional)</span></span><input name="name" autocomplete="off"></label>
+      <label>Role<select name="role"><option value="member">Reviewer</option><option value="admin">Admin</option></select></label>
+      <button class="btn" type="submit">Invite</button>
+    </form>
+    <p id="team-msg" role="status" class="muted"></p>
+    <div id="team-list"></div>
+  </section>`;
+}
+async function teamPost(url,body,okText){
+  const m=$("#team-msg");
+  try{const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const b=await r.json().catch(()=>({}));
+    if(!r.ok){if(m)m.textContent=b.message||"That did not work.";return null}
+    if(m&&okText)m.textContent=okText; loadTeam(); return b;
+  }catch{if(m)m.textContent="The page could not reach the server.";return null}
+}
+async function loadTeam(){
+  let d; try{const r=await fetch("/api/admin");if(!r.ok)throw 0;d=await r.json()}catch{$("#team-list").innerHTML='<p class="muted">The team list did not load. Reload the page.</p>';return}
+  const mb=$("#team-mail"); if(!mb) return;
+  mb.innerHTML=d.mail.connected
+    ?`<p><span class="pill ok">Email sender on</span> Sign-in codes are emailed from <b>${esc(d.mail.label)}</b>.</p><div class="toolbar"><button class="btn ghost sm" type="button" id="mail-test">Send me a test email</button>${d.integrations?'<button class="btn ghost sm" type="button" id="mail-connect">Use another Gmail</button>':""}<button class="btn ghost sm" type="button" id="mail-remove">Remove</button></div>`
+    :`<p><span class="pill p1">Email sender off</span> Connect a Gmail account so the desk can email sign-in codes. Until then reviewers cannot sign in, and admins sign in with the setup code.</p>${d.integrations?'<div class="toolbar"><button class="btn" type="button" id="mail-connect">Connect Gmail</button></div>':'<p class="muted">Connecting apps is not switched on for this app yet.</p>'}`;
+  if(d.integrations&&!TEAM.tok){
+    if(!TEAM.script){TEAM.script=true;const s=document.createElement("script");s.src="https://flow.viasocket.com/connect.js";document.head.appendChild(s)}
+    try{const r=await fetch("/api/admin/mail-token");if(r.ok){TEAM.tok=await r.json();setTimeout(()=>{TEAM.tok=null},50*60000)}}catch{}
+  }
+  const rows=d.users.sort((a,b)=>a.email.localeCompare(b.email)).map(u=>`<tr><td><b>${esc(u.name||"–")}</b><br><span class="muted">${esc(u.email)}</span></td>
+    <td>${u.role==="admin"?"Admin":"Reviewer"}</td><td>${u.active?(u.lastLogin?"Signed in "+new Date(u.lastLogin).toLocaleDateString():"Password set"):'<span class="muted">Invited, no password yet</span>'}</td>
+    <td>${u.email===ME.email?'<span class="muted">You</span>':`<button class="btn ghost sm" type="button" data-role="${u.role==="admin"?"member":"admin"}" data-email="${esc(u.email)}">${u.role==="admin"?"Make reviewer":"Make admin"}</button> <button class="btn ghost sm" type="button" data-remove="${esc(u.email)}">Remove</button>`}</td></tr>`).join("");
+  $("#team-list").innerHTML=`<table class="tbl"><thead><tr><th>Person</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+function connectGmail(){
+  const m=$("#team-msg");
+  if(!TEAM.tok||typeof openViasocketConnection!=="function"){m.textContent="The Gmail connect window is still loading. Try again in a few seconds.";loadTeam();return}
+  openViasocketConnection(TEAM.tok.token,TEAM.tok.serviceId,{filteredActions:[TEAM.tok.actionId],skipActionSelection:true,
+    onSuccess:async({data})=>{m.textContent="Saving the Gmail connection and sending you a test email…";await teamPost("/api/admin/mail",{authId:data.id},"Gmail connected. A test email is on its way to you.")},
+    onError:({error})=>{m.textContent="Gmail was not connected: "+(error&&error.message||"the window was closed.")}});
+}
 function render(){
   const h=(location.hash||"#apps").slice(1);
   const app=DATA.find(a=>a.id===h);
   document.querySelectorAll("nav a").forEach(n=>n.toggleAttribute("aria-current",false));
-  const navKey=app?"apps":(h==="how-it-works"?"village":["scoring","village"].includes(h)?h:"apps");
+  const navKey=app?"apps":(h==="how-it-works"?"village":["scoring","village","team"].includes(h)?h:"apps");
   clearInterval(VILL.timer); document.querySelectorAll(".say,.flynote").forEach(x=>x.remove());
   const cur=document.querySelector(`nav a[data-nav="${navKey}"]`); if(cur) cur.setAttribute("aria-current","page");
   const v=$("#view");
   if(app){ if(state.app!==app.id){state.sev=new Set();state.area="";state.q=state.appq||"";state.conf=false} state.app=app.id; v.innerHTML=viewApp(app); paintBugs(app); }
   else if(h==="village"||h==="how-it-works"){ v.innerHTML=viewVillage(); if(VILL.app) vilRun(VILL.app,true); }
   else if(h==="scoring") v.innerHTML=viewScoring();
+  else if(h==="team"&&ME&&ME.role==="admin"){ v.innerHTML=viewTeam(); loadTeam(); }
   else v.innerHTML=viewApps();
   window.scrollTo(0,0);
 }
@@ -769,6 +834,12 @@ function paintBugs(a){ $("#bugs").innerHTML=bugList(a); $("#shown").textContent=
 document.addEventListener("click",e=>{
   const t=e.target.closest("button"); if(!t) return;
   const a=DATA.find(x=>x.id===state.app);
+  if(t.id==="sign-out"){t.disabled=true;fetch("/auth/logout",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}).finally(()=>location.href="/");return}
+  if(t.id==="mail-connect"){connectGmail();return}
+  if(t.id==="mail-test"){teamPost("/api/admin/mail-test",{},"Test email sent to you. Check your inbox.");return}
+  if(t.id==="mail-remove"){if(confirm("Stop emailing sign-in codes? Only admins with the setup code can sign in until Gmail is connected again."))teamPost("/api/admin/mail-remove",{},"Email sender removed.");return}
+  if(t.dataset.remove){if(confirm(`Remove ${t.dataset.remove} from the team? They are signed out at once.`))teamPost("/api/admin/remove",{email:t.dataset.remove},"Removed.");return}
+  if(t.dataset.role){teamPost("/api/admin/role",{email:t.dataset.email,role:t.dataset.role},"Role changed.");return}
   if(t.dataset.app){location.hash=t.dataset.app}
   else if(t.dataset.go){location.hash=t.dataset.go}
   else if(t.dataset.watch){VILL.app=DATA.find(x=>x.id===t.dataset.watch);location.hash="village";setTimeout(()=>{if(VILL.app)vilRun(VILL.app,false)},0)}
@@ -786,6 +857,11 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("submit",async e=>{
   if(e.target.id==="vil-form"){e.preventDefault();vilStart(false);return}
+  if(e.target.id==="invite-form"){e.preventDefault();const f=e.target,email=f.email.value.trim();
+    if(!email){$("#team-msg").textContent="Enter an email.";f.email.focus();return}
+    const r=await teamPost("/api/admin/invite",{email,name:f.name.value.trim(),role:f.role.value});
+    if(r){$("#team-msg").textContent=r.mailed?`Invited ${email}. They got an email with the link.`:`Invited ${email}. Send them the link to this page; they choose "First time here? Set your password".`;f.reset()}
+    return}
   if(e.target.id!=="ask-form") return; e.preventDefault();
   const f=e.target, msg=$("#ask-msg"), btn=$("#ask-send"), app=f.app.value.trim();
   if(app.length<2){msg.textContent="Enter an app name.";f.app.focus();return}
@@ -812,8 +888,8 @@ document.addEventListener("input",e=>{
   if(e.target.id==="vil-speed"){state.speed=e.target.value}
 });
 addEventListener("hashchange",render);
-Promise.all([fetch("/api/reviews").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),fetch("/api/me").then(r=>r.ok?r.json():{user:null}).catch(()=>({user:null})),fetch("/api/requests").then(r=>r.ok?r.json():[]).catch(()=>[])])
- .then(([d,m,q])=>{DATA=d;ME=m.user;REQ=q;render()})
+Promise.all([fetch("/api/reviews").then(r=>{if(r.status===401){location.reload();throw new Error("signed out")}if(!r.ok)throw new Error(r.status);return r.json()}),fetch("/api/me").then(r=>r.ok?r.json():{user:null}).catch(()=>({user:null})),fetch("/api/requests").then(r=>r.ok?r.json():[]).catch(()=>[])])
+ .then(([d,m,q])=>{DATA=d;ME=m.user;REQ=q;paintWho();render()})
  .catch(()=>{$("#view").innerHTML='<p class="card">The review data did not load. Reload the page. If it still fails, the review data service may be down: try again in a few minutes.</p>'});
 </script>
 </body>

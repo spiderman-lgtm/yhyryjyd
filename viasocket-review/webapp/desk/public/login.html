@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · Plug review desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eadfd1;--card:#fffaf3;--ink:#13201d;--muted:#5f625c;--line:#dccdb9;--accent:#0b6b5d;--accent-ink:#fff;--err:#b92d2d;--err-bg:#fbe9e7;--ok:#1c7442;--ok-bg:#e0f2e7;--horn:#d9a066;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;--body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#1e1a17;--card:#27221e;--ink:#ece6dc;--muted:#b3a99b;--line:#3a322b;--accent:#4fc4af;--accent-ink:#06211c;--err:#ff8f85;--err-bg:#3a1917;--ok:#6fd49a;--ok-bg:#143021;--horn:#c99256}}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body)}
+main{width:min(420px,100%);background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px 26px 24px;display:flex;flex-direction:column;gap:16px;box-shadow:0 10px 30px rgba(60,40,20,.12)}
+.hero{display:flex;align-items:center;gap:14px}
+.hero svg{width:74px;height:80px;flex:none;overflow:visible}
+h1{font:700 26px/1.1 var(--display)}
+.sub{color:var(--muted);font-size:14.5px}
+form{display:flex;flex-direction:column;gap:12px}
+label{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:14px}
+input{font:inherit;font-weight:400;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input.code{font-size:26px;letter-spacing:.4em;text-align:center;font-variant-numeric:tabular-nums}
+button{font:600 15.5px var(--body);border:0;border-radius:12px;padding:12px 16px;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+button.link{background:none;color:var(--accent);padding:4px 0;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+button:disabled{opacity:.55;cursor:default}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.msg{border-radius:10px;padding:9px 12px;font-size:14px}
+.msg.err{background:var(--err-bg);color:var(--err)}
+.msg.ok{background:var(--ok-bg);color:var(--ok)}
+.hint{color:var(--muted);font-size:13px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="fur" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5.5" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <radialGradient id="vol" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></radialGradient>
+</defs></svg>
+<main>
+  <div class="hero">
+    <svg viewBox="0 0 120 130" aria-hidden="true">
+      <ellipse cx="60" cy="123" rx="30" ry="5" fill="rgba(0,0,0,.14)"/>
+      <path d="M40 34 C31 22 31 11 35 4 C41 12 46 21 48 30Z" fill="var(--horn)" filter="url(#fur)"/><path d="M80 34 C89 22 89 11 85 4 C79 12 74 21 72 30Z" fill="var(--horn)" filter="url(#fur)"/>
+      <ellipse cx="48" cy="116" rx="11" ry="6" fill="var(--horn)" filter="url(#fur)"/><ellipse cx="72" cy="116" rx="11" ry="6" fill="var(--horn)" filter="url(#fur)"/>
+      <ellipse cx="25" cy="76" rx="9" ry="17" fill="#8b93e6" filter="url(#fur)"/><ellipse cx="95" cy="76" rx="9" ry="17" fill="#8b93e6" filter="url(#fur)"/>
+      <path d="M60 22 C87 22 97 41 97 67 C97 97 85 115 60 115 C35 115 23 97 23 67 C23 41 33 22 60 22Z" fill="#8b93e6" filter="url(#fur)"/>
+      <path d="M60 22 C87 22 97 41 97 67 C97 97 85 115 60 115 C35 115 23 97 23 67 C23 41 33 22 60 22Z" fill="url(#vol)" filter="url(#fur)"/>
+      <circle cx="48" cy="53" r="9.5" fill="#fff"/><circle cx="72" cy="53" r="9.5" fill="#fff"/><circle cx="49" cy="54" r="6" fill="#1f2340"/><circle cx="73" cy="54" r="6" fill="#1f2340"/>
+      <circle cx="51" cy="51.5" r="2" fill="#fff"/><circle cx="75" cy="51.5" r="2" fill="#fff"/>
+      <path d="M54 72 Q60 76 66 72" stroke="#2b2440" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <circle cx="99" cy="94" r="8" fill="rgba(255,255,255,.45)" stroke="#2b2440" stroke-width="3"/><path d="M105 100 L113 108" stroke="#2b2440" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+    <div><h1>Plug review desk</h1><p class="sub" id="lead">Sign in to see app reviews and the review village.</p></div>
+  </div>
+  <div class="msg" id="msg" role="alert" hidden></div>
+
+  <form id="f-setup" hidden novalidate>
+    <p class="sub">First run: make the admin account. You need the setup code you were given.</p>
+    <label>Setup code<input name="code" autocomplete="one-time-code" required></label>
+    <label>Your name<input name="name" autocomplete="name"></label>
+    <label>Email<input name="email" type="email" autocomplete="username" required></label>
+    <label>Password<input name="password" type="password" autocomplete="new-password" minlength="10" required><span class="hint">At least 10 characters.</span></label>
+    <button>Create admin account</button>
+  </form>
+
+  <form id="f-login" hidden novalidate>
+    <label>Email<input name="email" type="email" autocomplete="username" required></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+    <button>Continue</button>
+    <div class="row"><button type="button" class="link" data-go="first">First time here? Set your password</button><button type="button" class="link" data-go="forgot">Forgot password</button></div>
+  </form>
+
+  <form id="f-start" hidden novalidate>
+    <p class="sub" id="start-lead">Enter the email you were invited with. We will email you a 6-digit code.</p>
+    <label>Email<input name="email" type="email" autocomplete="username" required></label>
+    <button>Email me a code</button>
+    <button type="button" class="link" data-go="login">Back to sign in</button>
+  </form>
+
+  <form id="f-code" hidden novalidate>
+    <p class="sub" id="code-lead"></p>
+    <label><span id="code-label">6-digit code</span><input name="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>
+    <div id="set-fields" hidden style="display:flex;flex-direction:column;gap:12px">
+      <label>Your name<input name="name" autocomplete="name"></label>
+      <label>New password<input name="password" type="password" autocomplete="new-password" minlength="10"><span class="hint">At least 10 characters.</span></label>
+    </div>
+    <button>Sign in</button>
+    <div class="row"><button type="button" class="link" id="resend">Send a new code</button><button type="button" class="link" data-go="login">Start again</button></div>
+  </form>
+</main>
+<script>
+const $=s=>document.querySelector(s), msg=$("#msg");
+let T={ticket:null,method:"email",purpose:"login"}, cool=null;
+function say(text,kind="err"){msg.hidden=!text;msg.textContent=text||"";msg.className="msg "+kind}
+function show(id){for(const f of document.querySelectorAll("form"))f.hidden=f.id!==id;say("");const first=$("#"+id+" input");if(first)first.focus()}
+async function post(url,body){
+  const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  let j={};try{j=await r.json()}catch{}
+  if(!r.ok)throw new Error(j.message||"Something went wrong. Try again.");
+  return j;
+}
+function busy(form,on){for(const b of form.querySelectorAll("button"))b.disabled=on}
+function codeStep(j,purpose){
+  T={ticket:j.ticket,method:j.method,purpose};
+  const sc=j.method==="setup_code";
+  $("#code-label").textContent=sc?"Setup code":"6-digit code";
+  const ci=$("#f-code [name=code]");ci.className=sc?"":"code";ci.maxLength=sc?100:6;ci.inputMode=sc?"text":"numeric";ci.value="";
+  $("#code-lead").textContent=j.message&&sc?j.message:`We emailed a code to ${j.sentTo}. It works for 10 minutes.`+(purpose==="set"?" Then choose your password.":"");
+  $("#set-fields").hidden=purpose!=="set";
+  $("#f-code button:not(.link)").textContent=purpose==="set"?"Save password and sign in":"Sign in";
+  $("#resend").hidden=sc;
+  show("f-code");
+  if(!sc)startCool();
+}
+function startCool(){const b=$("#resend");let n=60;clearInterval(cool);b.disabled=true;b.textContent=`Send a new code (${n}s)`;cool=setInterval(()=>{n--;if(n<=0){clearInterval(cool);b.disabled=false;b.textContent="Send a new code"}else b.textContent=`Send a new code (${n}s)`},1000)}
+
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(!g)return;
+  if(g.dataset.go==="login")show("f-login");
+  else{$("#start-lead").textContent=g.dataset.go==="first"?"Enter the email you were invited with. We will email you a 6-digit code, then you choose a password.":"Enter your email. We will email you a 6-digit code, then you choose a new password.";show("f-start")}});
+$("#resend").addEventListener("click",async()=>{try{await post("/auth/resend",{ticket:T.ticket});say("A new code is on its way.","ok");startCool()}catch(e){say(e.message)}});
+
+$("#f-setup").addEventListener("submit",async e=>{e.preventDefault();const f=e.target;busy(f,true);
+  try{await post("/auth/setup",{code:f.code.value,name:f.name.value,email:f.email.value,password:f.password.value});location.reload()}catch(err){say(err.message)}finally{busy(f,false)}});
+$("#f-login").addEventListener("submit",async e=>{e.preventDefault();const f=e.target;
+  if(!f.email.value.trim()||!f.password.value){say("Enter your email and password.");return}
+  busy(f,true);try{codeStep(await post("/auth/login",{email:f.email.value,password:f.password.value}),"login")}catch(err){say(err.message)}finally{busy(f,false)}});
+$("#f-start").addEventListener("submit",async e=>{e.preventDefault();const f=e.target;
+  if(!f.email.value.trim()){say("Enter your email.");return}
+  busy(f,true);try{const j=await post("/auth/start",{email:f.email.value});codeStep(j,"set");if(j.message)say(j.message,"ok")}catch(err){say(err.message)}finally{busy(f,false)}});
+$("#f-code").addEventListener("submit",async e=>{e.preventDefault();const f=e.target;const body={ticket:T.ticket,code:f.code.value.trim()};
+  if(T.purpose==="set"){if(f.password.value.length<10){say("Use at least 10 characters for the password.");return}body.password=f.password.value;body.name=f.name.value}
+  busy(f,true);try{await post("/auth/verify",body);location.reload()}catch(err){say(err.message);f.code.select()}finally{busy(f,false)}});
+
+fetch("/auth/state",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}).then(r=>r.json()).then(s=>{
+  if(s.needsSetup){$("#lead").textContent="Set up the desk.";show("f-setup")}else show("f-login");
+}).catch(()=>show("f-login"));
+</script>
+</body>
+</html>
