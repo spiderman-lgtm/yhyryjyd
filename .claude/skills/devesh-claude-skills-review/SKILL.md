@@ -115,6 +115,14 @@ error format, rate limits, scopes, auth, saare hosts, webhook APIs.
 ### Step E — Competitor coverage [Manual + #12]
 - Zapier, Make.com, n8n, Pipedream par us app ke actions/triggers ki list (public pages, `web-fetch` agent). Page block ho → report mein likho, andaza nahi.
 - Table: `Action/Trigger | viaSocket | Zapier | Make | n8n | Pipedream | API endpoint?`
+- **How to fetch competitor data (tested 2026-12-14, network open, use `curl -sL -H "User-Agent: review"`):**
+  | Competitor | Method that works | Notes |
+  |---|---|---|
+  | Zapier | `https://zapier.com/apps/<slug>/integrations` (HTML lists triggers + actions) | slug = app name lowercase; 404 = app not listed |
+  | Pipedream | `https://pipedream.com/apps/<slug>` (HTML lists actions + sources) | GitHub API/tree pages return 403 (rate limit); use the site page |
+  | n8n | docs page `https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.<name>/` (operations per resource) and raw node source `https://raw.githubusercontent.com/n8n-io/n8n/master/packages/nodes-base/nodes/<Name>/<Name>.node.ts` | `n8n.io/integrations/<slug>` often times out (000); GitHub API returns 403 |
+  | Make | `https://apps.make.com/<slug>` (Make's app docs, lists modules) | `www.make.com/en/integrations/<slug>` returns 403 → do not use; if apps.make.com is 404, write "check manually" |
+  Always write which source each number came from; a competitor 404 means "app not listed there".
 - Sirf 3 use cases tak mat ruko. Missing ke **naam** (Verb + Object / New + Object) + priority (High/Medium/Low) + reason; sirf wahi suggest karo jiska API endpoint hai.
 - **Khud ka gap analysis (competitor par na ho tab bhi)** [User rule]: API docs ke har resource (contact, lead, deal, invoice, ticket, webhook…) ke liye CRUD + List/Search + trigger ki matrix banao:
   `Resource | Create | Get | Update | Delete | List/Search | New/Updated trigger | Plug mein hai? | Competitor mein? | Priority`
@@ -688,6 +696,7 @@ User jab bhi bug, galti ya improvement bataye:
 6. Review ke dauraan nayi tarah ki galti mile (Step L) → user ke kahe bina bhi khud Section 6 mein add karo, same tareeke se, aur review ke end mein user ko batao.
 
 ## 10. Changelog
+- 2026-12-14: Tested and recorded the working ways to fetch Zapier / Pipedream / n8n / Make action and trigger lists (Step E).
 - 2026-12-14: Always name exact actions/triggers in every bug line; add a by-item view (issues per action/trigger).
 - 2026-12-14: Chat answers use the same emoji one-line-per-bug style as the Slack format (default).
 - 2026-12-14: Slack message format added (main post + 3 thread replies, mrkdwn only, emoji severity, Owner/Status line).
