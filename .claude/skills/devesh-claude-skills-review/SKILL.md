@@ -94,6 +94,13 @@ error format, rate limits, scopes, auth, saare hosts, webhook APIs.
 | V5 | Endpoint coverage | P1 | Docs endpoints vs plug actions count; jo endpoint list karta hai uska List action ho |
 | V6 | Deprecated | P0 | Docs mein deprecated/legacy endpoint ya param use nahi |
 
+**API version audit (user rule 2026-12-14) — separate table in every review, "🧬 API versions":**
+1. Find the CURRENT version and what it replaced: docs home/changelog/migration page ("Migrating from vX"), OpenAPI `servers`/`info.version`, deprecation notices. Write it down with the URL and the date read. If the docs give no shutdown date, write "no date published" — never invent one.
+2. Grep every action, trigger, component, test code and token code for base URLs/paths (`/v1`, `/v2`, `/v9`, `/rest/`, `/sync/`, `api.<host>`, host changes). Build `Item | Endpoint/version used | Status | Fix`, with Status = **Current / Legacy (still works) / Retired (removed) / Mixed**.
+3. Check what changes between old and new that breaks mixing: ID format (numeric vs opaque string), pagination style (page vs cursor), param names (`filter` vs `query`), response shape (`items` vs `results`), auth/token type and lifetime, base host. A plug that mixes versions is **Mixed = P0/P1** because IDs from one version can fail in the other.
+4. Also list OLD plug versions that are still published (V1…Vn of an action) and still hit legacy endpoints; recommend unpublish.
+5. Connection: authorize/token URL, scopes, token type and refresh behaviour must match the current version's docs.
+
 ### Step D — Connection [Manual + #4, #21]
 | ID | Check | Sev | Kya dekhna hai |
 |---|---|---|---|
@@ -343,7 +350,7 @@ Then the review sheet (`Action | Type | Your check | Draft link | Note`), then t
 
 **Always name the exact action / trigger (user rule 2026-12-14):** never write "3 actions", "all 8 items", "both triggers", "4 list actions" or "all actions" in a bug line. Write the real names (e.g. `List Matches, List Renewals, Search Contracts`). "All actions" is allowed only when the issue truly applies to every one (say "all 6: " and then list them once). After the issue list, add a **by-item view**: one block per action/trigger/connection with its own issues, so a reader can see "which action faced which issue".
 
-**Chat answer style (user rule 2026-12-14) — default in this chat, same look as the Slack format:** title line with score and verdict, one-line summary, `🔥 Fix first (top 5)`, then groups `🔴🟠 Must fix`, `🟡 Should fix`, `⚪ Small text`, each bug on ONE line as `emoji *Where* → what is wrong → fix` (no big tables for bugs; a small table is fine only for the score and dropdown ticks), then `📋 Dropdowns`, `🧪 Dry run`, `➕ Missing` (ranked by number of competitors that have it, e.g. `Find Task (4 of 4)`), `🌐 Competitors` (the four-way table), `➡️ Next step`. Legend line once at the top.
+**Chat answer style (user rule 2026-12-14) — default in this chat, same look as the Slack format:** title line with score and verdict, one-line summary, `🔥 Fix first (top 5)`, then groups `🔴🟠 Must fix`, `🟡 Should fix`, `⚪ Small text`, each bug on ONE line as `emoji *Where* → what is wrong → fix` (no big tables for bugs; a small table is fine only for the score and dropdown ticks), then `📋 Dropdowns`, `🧬 API versions` (table: item, endpoint/version used, Current/Legacy/Retired/Mixed, fix; plus the current version and where it was read), `🧪 Dry run`, `➕ Missing` (ranked by number of competitors that have it, e.g. `Find Task (4 of 4)`), `🌐 Competitors` (the four-way table), `➡️ Next step`. Legend line once at the top.
 
 **Slack message format (user rule 2026-12-14) — when the user asks for a Slack/team post:**
 - Slack does not render tables → use Slack mrkdwn only: `*bold*`, `_italic_`, `` `code` ``, bullets `•`, numbered lines, emojis. Never markdown tables, never `##` headings.
@@ -702,6 +709,7 @@ User jab bhi bug, galti ya improvement bataye:
 6. Review ke dauraan nayi tarah ki galti mile (Step L) → user ke kahe bina bhi khud Section 6 mein add karo, same tareeke se, aur review ke end mein user ko batao.
 
 ## 10. Changelog
+- 2026-12-14: API version audit (Step C): current-vs-old version table per action/trigger/connection, ID/pagination/param breakage check, old published versions; new `🧬 API versions` section in the answer layout.
 - 2026-12-14: Four-way competitor table and a missing list ranked by how many competitors have each capability (4 of 4 first) added to Step E and the answer layout.
 - 2026-12-14: Tested and recorded the working ways to fetch Zapier / Pipedream / n8n / Make action and trigger lists (Step E).
 - 2026-12-14: Always name exact actions/triggers in every bug line; add a by-item view (issues per action/trigger).
