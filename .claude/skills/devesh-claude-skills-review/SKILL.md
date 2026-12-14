@@ -538,6 +538,8 @@ Multi-app summary: `| App | Used ver | Latest ver | Lowest score | Status | Top 
 | 1DOX (re-check) | "200 documents, no paging" bug diya tha par API mein page/cursor hai hi nahi (sirf `limit` max 200) | Step I: paging bug tabhi jab docs mein page/cursor/offset param ho |
 | 1DOX (re-check) | Trigger help 5 events batata tha, webhook schema mein 6 (DOCUMENT_RECEIVED) | Step I: manual trigger help ke events ko OpenAPI `webhooks` enum se gino |
 | 1DOX / Dreamdata (re-check) | 13 apps mein label/testCode/NoAuth/required-check points guide ke ulat diye gaye the | Section 2a: har point guide ki line + real run se verify, warna "unverified" |
+| Usero | Resolve/Reopen URL single quotes mein `'…/clients/${context?.authData?.client_id}/…'` — `${}` bharta hi nahi; same URL bhejne par Usero ne 405 diya | F5/#5: har URL jisme `${` ho wo backticks mein ho; grep `'[^']*\$\{` — P0 |
+| Usero | Test call (`/api/feedback/check`) fake project ID par bhi 200 deta hai aur key ignore karta hai | C7: test call ko fake key/ID se chalao; 200 aaye to test kuch check nahi karta → key + project wala GET lo (P1) |
 
 ## 7. Known bugs (team)
 
@@ -778,6 +780,7 @@ User jab bhi bug, galti ya improvement bataye:
 
 ## 10. Changelog
 - 2026-12-14: Review desk web app built and deployed to Embarko (Section 7d).
+- 2026-12-14: Usero review: 2 learned checks (template URL in single quotes, test call that accepts anything).
 - 2026-12-14: Re-check of all points (user request): C10 label (masked key is right when there is no me call), C8 (testCode sets its own auth), T-G6 removed (manual triggers take no connection), new Section 2a (verify every point with the guide line, the docs and a run; dry-run status from `verificationstatus`), guide-vs-team-rule conflict table, viaSocket plug skills 2026-12-10.3 (index, 3 skill guides, flow-building skill) added. Wrong findings removed from 9 apps on the desk.
 - 2026-12-14: 1DOX review: 2 learned checks (stale plug counts, file output shape).
 - 2026-12-14: Dreamdata review: 3 learned checks (API accepts any key/body, published without dry run, one-of IDs need a selector).
