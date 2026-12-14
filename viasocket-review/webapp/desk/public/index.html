@@ -103,6 +103,15 @@ button.arow:hover{background:var(--sunk)}
 .rep ol{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
 .rep .lo{font-size:13px;color:var(--muted)}
 .rep .acts{display:flex;flex-wrap:wrap;gap:8px}
+.fixlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
+.fixopt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+.fixopt input{margin-top:3px;accent-color:var(--accent)}
+.fixopt>span{display:flex;flex-direction:column;gap:2px;font-size:14px}
+.fixopt .muted{font-size:12.5px}
+.fixopt.off{opacity:.6;cursor:default}
+.fixnote{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;margin-top:12px}
+.fixnote input{font:inherit;font-weight:400;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.pill.fixk{background:var(--accent);color:var(--accent-ink)}
 .amatch{padding:0 20px 10px;font-size:13px;color:var(--muted);min-width:900px}
 .brand small{color:var(--muted);font-size:13px}
 nav{display:flex;gap:4px;flex-wrap:wrap}
@@ -419,6 +428,35 @@ function findApps(q){
   if(exact.length) return exact;
   return DATA.filter(a=>key(a.name).includes(q)||key(a.domain).includes(q));
 }
+function fixOptions(a){
+  const st=String(a.state||"").toLowerCase(), live=(st.includes("live")||st.includes("public"))&&!st.includes("private");
+  const pubBugs=a.bugs.filter(b=>b.a==="publish").length;
+  const badDrop=(a.dropdowns||[]).filter(r=>r[1]!=="ok").length;
+  const oldVer=a.versions?a.versions.rows.filter(r=>r[2]!=="Current").length:0;
+  const n=s=>count(a,s);
+  return [
+    ["publish_app","Publish the app",live?`Already published (${a.state}).`:`Now: ${a.state}. Published after the P0 fixes pass.`,!live],
+    ["publish_items","Publish the actions and triggers",st.includes("draft")||pubBugs?`Draft actions or triggers, or publish findings (${pubBugs}), are published after they pass.`:"Nothing found in draft.",st.includes("draft")||pubBugs>0],
+    ["fix_p0","Fix the critical findings (P0)",`${n("P0")} finding${n("P0")===1?"":"s"}.`,n("P0")>0],
+    ["fix_p1","Fix the must-fix findings (P1)",`${n("P1")} finding${n("P1")===1?"":"s"}.`,n("P1")>0],
+    ["fix_p2","Fix the smaller findings (P2)",`${n("P2")} finding${n("P2")===1?"":"s"}.`,n("P2")>0],
+    ["fix_dropdowns","Fix the dropdowns",badDrop?`${badDrop} dropdown${badDrop>1?"s":""} need a fix.`:"No dropdown problems recorded.",badDrop>0],
+    ["update_api_version","Move to the current API version",oldVer?`${oldVer} item${oldVer>1?"s":""} use an old version.`:"Already on the current version, or not recorded.",oldVer>0],
+    ["add_missing","Add the missing actions and triggers",a.missing&&a.missing.length?`${a.missing.length} that competitors have.`:"Nothing missing found.",!!(a.missing&&a.missing.length)]
+  ];
+}
+const FIXNAME=Object.fromEntries([["publish_app","Publish the app"],["publish_items","Publish actions and triggers"],["fix_p0","Fix P0"],["fix_p1","Fix P1"],["fix_p2","Fix P2"],["fix_dropdowns","Fix dropdowns"],["update_api_version","Current API version"],["add_missing","Add missing actions and triggers"]]);
+function fixPanel(a){
+  const opts=fixOptions(a), admin=ME&&ME.role==="admin";
+  return `<section class="card fixbox" id="fix" aria-labelledby="fix-h">
+    <h3 id="fix-h">Fix this app</h3>
+    <p class="muted" style="font-size:13.5px;margin:4px 0 12px">Choose what to fix and send it to the queue. Each change is made on a draft, checked again and dry-run tested; nothing is published until an admin says yes in chat. Only plugs our organization owns can be changed. For other plugs the fixes go to the plug owner as a report.</p>
+    <form id="fix-form" data-app-id="${a.id}">
+      <div class="fixlist">${opts.map(([k,l,d,on])=>`<label class="fixopt${on?"":" off"}"><input type="checkbox" name="fix" value="${k}" ${on?"checked":"disabled"} ${admin?"":"disabled"}><span><b>${l}</b><span class="muted">${esc(d)}</span></span></label>`).join("")}</div>
+      <label class="fixnote">Note for the fixer (optional)<input name="note" maxlength="500" placeholder="e.g. publish as private first" ${admin?"":"disabled"}></label>
+      <div class="toolbar" style="margin-top:10px"><button class="btn" type="submit" ${admin?"":"disabled"}>Ask for these fixes</button><span id="fix-msg" class="muted" role="status" style="font-size:13.5px">${admin?"":"Only admins can ask for fixes."}</span></div>
+    </form></section>`;
+}
 function reportHtml(a){
   const d=dryLabel(a.dry), top=a.bugs.filter(b=>b.s==="P0"||b.s==="P1").slice(0,3);
   const weak=a.score!=null&&a.areas?WEIGHTS.map(([k,n])=>[n,a.areas[k]]).sort((x,y)=>x[1]-y[1]).slice(0,2):[];
@@ -431,7 +469,7 @@ function reportHtml(a){
     ${top.length?`<div><p class="lo" style="margin:0 0 4px">Fix first</p><ol>${top.map(b=>`<li><b>${esc(b.i)}</b>: ${esc(b.x)} <span class="muted">Fix: ${esc(b.f)}</span></li>`).join("")}</ol></div>`:""}
     ${weak.length?`<p class="lo" style="margin:0">Weakest areas: ${weak.map(w=>`${esc(w[0])} ${w[1]}`).join(", ")}. Pass line is 90.</p>`:""}
     ${a.missing&&a.missing.length?`<p class="lo" style="margin:0">${a.missing.length} action${a.missing.length>1?"s or triggers":" or trigger"} that competitors have are missing.</p>`:""}
-    <div class="acts"><button class="btn sm" type="button" data-app="${a.id}">Open the full report</button><button class="btn sm ghost" type="button" data-watch="${a.id}">Watch the agents review it</button></div>
+    <div class="acts"><button class="btn sm" type="button" data-app="${a.id}">Open the full report</button><button class="btn sm ghost" type="button" data-fix="${a.id}">Fix options</button><button class="btn sm ghost" type="button" data-watch="${a.id}">Watch the agents review it</button></div>
     <p class="lo" style="margin:0">Want a fresh review? Press “Add to the review queue” above.</p>
   </div>`;
 }
@@ -498,7 +536,7 @@ function queueHtml(){
   if(!list.length) return `<p class="muted" style="font-size:13.5px">The queue is empty. Add an app above.</p>`;
   return list.map(r=>{const st=QST[r.status]||["plain",r.status];const mine=ME&&r.by&&r.by.email&&ME.email&&r.by.email.toLowerCase()===ME.email.toLowerCase();
     const review=r.reviewId&&DATA.find(a=>a.id===r.reviewId);
-    return `<div class="q"><span><b>${esc(r.app)}</b>${r.note?` <span class="muted">· ${esc(r.note)}</span>`:""}</span><span class="pill ${st[0]}">${r.status==="in_review"?'<span class="pulse"></span> ':""}${st[1]}</span>
+    return `<div class="q"><span>${r.kind==="fix"?'<span class="pill fixk">Fix</span> ':""}<b>${esc(r.app)}</b>${r.kind==="fix"&&r.fixes&&r.fixes.length?` <span class="muted">· ${r.fixes.map(f=>esc(FIXNAME[f]||f)).join(", ")}</span>`:""}${r.note?` <span class="muted">· ${esc(r.note)}</span>`:""}</span><span class="pill ${st[0]}">${r.status==="in_review"?'<span class="pulse"></span> ':""}${st[1]}</span>
       <span class="meta">Asked by ${esc(r.by?.name||r.by?.email||"someone")} · ${when(r.at)}${r.statusNote?` · ${esc(r.statusNote)}`:""}
       ${review?` · <button class="linkbtn" type="button" data-app="${review.id}">Open the review</button>`:""}
       ${mine&&r.status==="waiting"?` · <button class="linkbtn" type="button" data-cancel="${r.id}">Cancel</button>`:""}</span></div>`}).join("");
@@ -569,6 +607,7 @@ function viewApp(a){
   </section>
   <section class="card"><h3 style="margin-bottom:8px">Fix first</h3>
     <ol class="top5">${top.map(b=>`<li><span class="pill ${b.s.toLowerCase()}">${b.s}</span> <b>${esc(b.i)}</b>: ${esc(b.x)} <span class="muted">Fix: ${esc(b.f)}</span></li>`).join("")}</ol></section>
+  ${fixPanel(a)}
   <section style="display:flex;flex-direction:column;gap:10px">
     <h2>Findings <span class="muted num" style="font:500 15px var(--body)" id="shown"></span></h2>
     <div class="toolbar" role="group" aria-label="Filter findings">
@@ -939,6 +978,7 @@ document.addEventListener("click",e=>{
   const t=e.target.closest("button"); if(!t) return;
   const a=DATA.find(x=>x.id===state.app);
   if(t.id==="sign-out"){t.disabled=true;fetch("/auth/logout",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}).finally(()=>location.href="/");return}
+  if(t.dataset.fix){location.hash=t.dataset.fix;setTimeout(()=>{const f=$("#fix");if(f)f.scrollIntoView({behavior:"smooth",block:"start"})},60);return}
   if(t.dataset.pick){const a=DATA.find(x=>x.id===t.dataset.pick);if(a){$("#ask-app").value=a.name;paintReport()}return}
   if(t.dataset.sort){state.sort=t.dataset.sort;document.querySelectorAll("[data-sort]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.sort===state.sort));$("#app-rows").innerHTML=appRows();return}
   if(t.id==="mail-connect"){connectGmail();return}
@@ -968,13 +1008,24 @@ document.addEventListener("submit",async e=>{
     const r=await teamPost("/api/admin/invite",{email,name:f.name.value.trim(),role:f.role.value});
     if(r){$("#team-msg").textContent=r.mailed?`Invited ${email}. They got an email with the link.`:`Invited ${email}. Send them the link to this page; they choose "First time here? Set your password".`;f.reset()}
     return}
+  if(e.target.id==="fix-form"){e.preventDefault();
+    const f=e.target, msg=$("#fix-msg"), btn=f.querySelector("button[type=submit]"), a=DATA.find(x=>x.id===f.dataset.appId);
+    const fixes=[...f.querySelectorAll("input[name=fix]:checked")].map(i=>i.value);
+    if(!a) return; if(!fixes.length){msg.textContent="Choose at least one fix.";return}
+    btn.disabled=true; msg.textContent="Sending…";
+    try{const r=await fetch("/api/requests",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"fix",app:a.name,appId:a.id,fixes,note:f.note.value.trim()})});
+      const b=await r.json().catch(()=>({}));
+      msg.textContent=r.ok?`Sent. The fix request for ${a.name} is in the queue. You will be asked in chat before anything is published.`:(b.message||"That did not work. Try again in a minute.");
+      if(r.ok) loadQueue();
+    }catch{msg.textContent="The page could not reach the server. Check your connection and try again."}
+    btn.disabled=false; return}
   if(e.target.id!=="ask-form") return; e.preventDefault();
   const f=e.target, msg=$("#ask-msg"), btn=$("#ask-send"), app=f.app.value.trim();
   if(app.length<2){msg.textContent="Enter an app name.";f.app.focus();return}
   btn.disabled=true; msg.textContent="Adding…";
   try{const r=await fetch("/api/requests",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({app,link:f.link.value.trim(),note:f.note.value.trim()})});
     const b=await r.json().catch(()=>({}));
-    if(r.ok){msg.textContent=`${b.app} is in the queue. It will be reviewed within about an hour.`;f.reset();await loadQueue()}
+    if(r.ok){msg.textContent=`${b.app} is in the queue. It will be reviewed within about an hour.`;f.reset();paintReport();await loadQueue()}
     else msg.textContent=b.message||(b.error==="sign_in_required"?"Sign in to add an app.":"That did not work. Try again in a minute.");
   }catch{msg.textContent="The page could not reach the server. Check your connection and try again."}
   btn.disabled=false;

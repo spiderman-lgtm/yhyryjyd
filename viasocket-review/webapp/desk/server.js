@@ -267,7 +267,11 @@ http.createServer(async (req, res) => {
       if (p.startsWith('/api/admin')) return await adminRoutes(req, res, p, me);
       if (p === '/api/reviews' && m === 'GET') return forward(res, 'GET', '/api/reviews');
       if (p === '/api/requests' && m === 'GET') return forward(res, 'GET', '/api/requests');
-      if (p === '/api/requests' && m === 'POST') { const b = await readBody(req); return forward(res, 'POST', '/api/requests', { app: b.app, link: b.link, note: b.note, by: { email: me.email, name: me.name } }); }
+      if (p === '/api/requests' && m === 'POST') {
+        const b = await readBody(req);
+        if (b.kind === 'fix' && me.role !== 'admin') return fail(res, 403, 'admins_only', 'Only admins can ask for fixes.');
+        return forward(res, 'POST', '/api/requests', { kind: b.kind === 'fix' ? 'fix' : 'review', fixes: b.fixes, appId: b.appId, app: b.app, link: b.link, note: b.note, by: { email: me.email, name: me.name } });
+      }
       const mm = p.match(/^\/api\/requests\/([\w-]{8,64})\/cancel$/);
       if (mm && m === 'POST') return forward(res, 'POST', p, { by: { email: me.email, name: me.name } });
       return fail(res, 404, 'not_found');

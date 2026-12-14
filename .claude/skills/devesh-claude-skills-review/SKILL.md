@@ -317,6 +317,22 @@ mein naam do.
 
 ## 4. Fix loop (sirf user ke kehne par)
 
+### 4a. Fix options — har review ke end mein do (user request 2026-12-14)
+Review report ke baad user ko yeh options do (sirf jo is app par lagte hain; numbers report se):
+1. Publish the app (app private/draft ho to)
+2. Publish the actions and triggers (draft wale, ya Step H ke publish findings)
+3. Fix P0 findings · 4. Fix P1 · 5. Fix P2
+6. Fix the dropdowns (G2 audit ke Fix rows)
+7. Move to the current API version (Step C ke old-version items)
+8. Add the missing actions and triggers (Step E list)
+Format: numbered list + "Kaunse karun? (e.g. 1,3,4)". Review desk par admin yahi options "Fix this app" panel se bhejta hai → queue mein `kind:"fix"` request (`fixes`: publish_app, publish_items, fix_p0, fix_p1, fix_p2, fix_dropdowns, update_api_version, add_missing; `appId`, `note`).
+Rules:
+- Sirf apne org ke plugs (`list_plugins`) badlo. viaSocket ke ya kisi aur ke plug → kuch mat badlo; fixes `report_feedback` se plug owner ko bhejo aur user ko batao.
+- Fix se pehle viaSocket quickstart + plug guide padho (Developer Hub rules). Har write se pehle chat mein user se haan lo (kya, kis action par).
+- Order: P0 → P1 → dropdowns/version → P2 → missing → publish. Har fix draft par → read-back → us action ka dry run (read-only rules Section 0) → review dobara, score update.
+- Publish (app ya actions/triggers) sirf `publish_plug` se, fixes pass hone ke baad, private/public user se pucho, phir `report_published`. P0 khule hon aur user phir bhi publish bole → pehle saaf batao kitne P0/P1 khule hain, user ka final haan lo.
+- Fix request khatam → queue request `done` (ya `failed` + saaf wajah), desk par naya review save.
+
 Fix draft par (har action ka ek open draft; beech mein publish nahi) → save read-back (status `drafted`, har block
 mein code, `errorComponent` linked, form complete) → jo affect hua uska dry run → review dobara. Max 3 rounds; phir bhi
 fail → publish nahi, report. Publish: Approved + dry run pass ke baad, `publish-policy.md` padh kar, private/public
@@ -434,7 +450,7 @@ Suggested: | Name | Type | Priority | Reason |
 | Check | Score | Check | Score |
 
 ## 8. Next step
-Fix karun? Publish sirf aapke kehne par.
+Fix options (Section 4a): numbered list — Publish the app · Publish actions/triggers · Fix P0 · Fix P1 · Fix P2 · Fix dropdowns · Current API version · Add missing. "Kaunse karun?" Publish sirf aapke kehne par.
 ```
 
 Multi-app summary: `| App | Used ver | Latest ver | Lowest score | Status | Top issues |`.
@@ -694,6 +710,7 @@ If a rule here disagrees with an older line of this file, **this section wins** 
 - Data service: https://plug-review-api.embarko.app (service `plug-review-api`, unlocked, every data call needs a key). Source `viasocket-review/webapp/api/`. Store `$DATA_DIR/store.json` (reviews, queue). Seed reviews come from `api/seed-reviews.json` (made by `webapp/build_data.py`); a review the hourly agent saved (`source:'agent'`) is never overwritten by the seed.
 - The old link https://plug-review-desk.embarko.app is a static page that points to the team page.
 - Apps front page (design A, chosen by the user 2026-12-14): logo mark + nav pills + the signed-in person; headline "N apps reviewed. None pass yet." with 4 numbers (P0 total, P1 total, dry runs done, passed); "Find or review an app" box: typing a name (or domain or link) shows that app's review as a short report right there (score, one line, P0/P1/P2, dry run, top 3 fixes, weakest areas, missing count, Open the full report / Watch the agents), several matches show pick buttons, an unknown name says "not reviewed yet" and the button adds it to the queue (user request 2026-12-14); queue under it; "All apps" table with score bar and 90 pass mark, P0/P1/P2, size, dry run, search (Enter opens a single match) and Most critical first / Newest sort.
+- Fix this app (user request 2026-12-14): each app's report has a "Fix this app" panel (and "Fix options" in the front-page report). Options are ticked from the review data (publish app, publish actions/triggers, P0, P1, P2, dropdowns, API version, missing); admins only (desk server returns 403 for others). It adds a `kind:"fix"` request to the queue; the agent follows Section 4a.
 - Views: Apps, one app's file (score vs the 90 pass line, findings by action, dropdowns, API versions, dry run, missing, Slack message), Review village, Scoring.
 - Review village: 8 furry monster agents (App finder, Plug inspector, Connection checker, Actions checker, Triggers checker, Competitor scout, Dry-run tester, Reporter). Enter an app name: a reviewed app replays its recorded review step by step (found in viaSocket, counts, API versions, Zapier/n8n/Pipedream/Make counts as bars, missing actions, findings flying to the bug board, errors met during the review, dry run, score). An unknown name goes to the review queue. For each new review fill `compCounts` (`[actions, triggers]`, `[0,0]` = not listed, `None` = not checked) and `incidents` (errors met while reviewing, plain words, no secrets) in `build_data.py`.
 - Queue: reviewers add app names on the page. The hourly agent claims the queue with its own key (stored as an environment network secret, never in files), reviews read-only, then `PUT /api/reviews/:id` and `PATCH /api/requests/:id`.
@@ -723,6 +740,7 @@ User jab bhi bug, galti ya improvement bataye:
 
 ## 10. Changelog
 - 2026-12-14: Review desk web app built and deployed to Embarko (Section 7d).
+- 2026-12-14: Fix options after every review (Section 4a) and "Fix this app" panel on the desk (admins only, goes to the queue as a fix request).
 - 2026-12-14: Front page redone as design A; app name box shows the app's review report (Section 7d).
 - 2026-12-14: API version audit (Step C): current-vs-old version table per action/trigger/connection, ID/pagination/param breakage check, old published versions; new `🧬 API versions` section in the answer layout.
 - 2026-12-14: Four-way competitor table and a missing list ranked by how many competitors have each capability (4 of 4 first) added to Step E and the answer layout.

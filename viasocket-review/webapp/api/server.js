@@ -54,6 +54,7 @@ function readBody(req) {
   });
 }
 const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);
+const FIXES = ['publish_app', 'publish_items', 'fix_p0', 'fix_p1', 'fix_p2', 'fix_dropdowns', 'update_api_version', 'add_missing'];
 const STATUSES = ['waiting', 'in_review', 'done', 'failed', 'cancelled'];
 
 http.createServer(async (req, res) => {
@@ -81,11 +82,14 @@ http.createServer(async (req, res) => {
     if (p === '/api/requests' && m === 'POST' && who === 'ui') {
       const b = await readBody(req);
       const app = clean(b.app, 80), note = clean(b.note, 500), link = clean(b.link, 200);
+      const kind = b.kind === 'fix' ? 'fix' : 'review';
+      const fixes = kind === 'fix' && Array.isArray(b.fixes) ? [...new Set(b.fixes.filter(f => FIXES.includes(f)))] : [];
       if (app.length < 2) return send(res, 400, { error: 'app_required', message: 'Enter an app name.' });
-      const open = db.requests.find(r => r.app.toLowerCase() === app.toLowerCase() && (r.status === 'waiting' || r.status === 'in_review'));
-      if (open) return send(res, 409, { error: 'already_queued', message: `${open.app} is already in the queue.`, request: open });
+      if (kind === 'fix' && !fixes.length) return send(res, 400, { error: 'fixes_required', message: 'Choose at least one fix.' });
+      const open = db.requests.find(r => (r.kind || 'review') === kind && r.app.toLowerCase() === app.toLowerCase() && (r.status === 'waiting' || r.status === 'in_review'));
+      if (open) return send(res, 409, { error: 'already_queued', message: kind === 'fix' ? `A fix request for ${open.app} is already in the queue.` : `${open.app} is already in the queue.`, request: open });
       const now = new Date().toISOString();
-      const r = { id: crypto.randomUUID(), app, link, note, by: { email: clean(b.by?.email, 200), name: clean(b.by?.name, 120) }, at: now, updatedAt: now, status: 'waiting', statusNote: '', reviewId: '' };
+      const r = { id: crypto.randomUUID(), kind, app, link, note, fixes, appId: kind === 'fix' ? clean(b.appId, 60) : '', by: { email: clean(b.by?.email, 200), name: clean(b.by?.name, 120) }, at: now, updatedAt: now, status: 'waiting', statusNote: '', reviewId: '' };
       db.requests.push(r); save();
       return send(res, 201, r);
     }
