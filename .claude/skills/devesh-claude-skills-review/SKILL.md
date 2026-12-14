@@ -318,7 +318,7 @@ Report `viasocket-review/reports/<app-slug>-<YYYY-MM-DD>.md` mein save karo aur 
 
 **Easy-format summary (user rule 2026-12-14) — the first screen of every answer, readable by someone who has never seen the plug:**
 ```
-## <App> — <OK / NOT OK>
+## <App>: about <NN> out of 100 — <OK / NOT OK>
 Score: <n> must-fix · <n> should-fix · <n> small text fixes · dry run: <done / not done and why>
 In one line: <the single most important problem in plain words>
 
@@ -326,6 +326,21 @@ Top 5 to fix first:  1) … 2) … 3) … 4) … 5) …     (each: where → wha
 How to read this: P0 = breaks the app now · P1 = breaks automations · P2 = confusing form · P3 = small / text
 ```
 Then the review sheet (`Action | Type | Your check | Draft link | Note`), then the rest of the layout below. Use the same words every time so another person can compare apps.
+
+**Health score out of 100 (user rule 2026-12-14) — ALWAYS the very first line of the answer: `<App>: about NN out of 100`.**
+Weighted estimate (say it is an estimate, show the small table right after the summary):
+| Area | Weight | How to score it (0-100%) |
+|---|---|---|
+| Connection | 10 | 100 minus about 30 per P0/P1 issue (label, test call, refresh, scopes) |
+| Fields match the docs | 20 | share of documented params that are present, required flags right, no invented fields |
+| Code | 20 | share of actions that follow the code rules (R-26…R-34, loops, errors, shapes) |
+| Dropdowns | 10 | share of dropdowns that pass the Step G2 audit |
+| Triggers | 15 | share of triggers that pass (N/A → move the weight to Code and Fields) |
+| Samples and text | 10 | share of actions with real, trimmed samples and clear help/description |
+| Plan and limits stated | 10 | 100 if limits/plans are in connection help + descriptions; 0 if nowhere |
+| App and publish | 5 | state, logo, colour, category, version |
+Score = sum(weight × area%) / 100. Round to the nearest whole number. Verdict stays **NOT OK** if any area is below 90, whatever the total. Never invent an area score — if an area was not checked, say "not checked" and exclude it from the total.
+Example: Tender Radar = about 56 out of 100 (connection 40, fields 85, code 40, dropdowns 85, triggers 60, samples/text 50, limits 20, app/publish 40).
 
 **Answer layout (user rule 2026-12-13) — always in this order, the "must fix" block FIRST:**
 1. `## <App> — NOT OK: X must-fix issues` (or `OK` if none). One line: what is wrong overall.
@@ -663,6 +678,7 @@ User jab bhi bug, galti ya improvement bataye:
 6. Review ke dauraan nayi tarah ki galti mile (Step L) → user ke kahe bina bhi khud Section 6 mein add karo, same tareeke se, aur review ke end mein user ko batao.
 
 ## 10. Changelog
+- 2026-12-14: User rule — every answer starts with `<App>: about NN out of 100` (weighted health score by area); table and formula added to the answer layout.
 - 2026-12-14: User's 45-point team rule set added as Section 7c (R-1…R-45: process/safety, fields, perform code, merging, triggers, connection, MCP). Superseded/updated: F2 (wrapper now required), F4 (no hard-coded errors), T-B3 (Get/Update/Delete ID = plain string), T-B4 (comma-separated string; multiselect only for fixed values), T-D1. Easy-format summary + review sheet added to the answer layout. Five open questions listed in 7c.
 - 2026-12-13: VehDB re-review — empty-but-passing filter check (docs value vs real value), added to learned checks.
 - 2026-12-13: User rule — static dropdowns must list ALL docs values (docs N / plug M check); dynamic dropdown empty in dry run → find cause, and if the account has no data create minimal test records (with the user's OK per app) so it can be tested.
