@@ -608,6 +608,8 @@ function viewApp(a){
   <section class="card"><h3 style="margin-bottom:8px">Fix first</h3>
     <ol class="top5">${top.map(b=>`<li><span class="pill ${b.s.toLowerCase()}">${b.s}</span> <b>${esc(b.i)}</b>: ${esc(b.x)} <span class="muted">Fix: ${esc(b.f)}</span></li>`).join("")}</ol></section>
   ${fixPanel(a)}
+  ${a.decide&&a.decide.length?`<section class="card"><h3 style="margin-bottom:6px">Needs your decision</h3><p class="muted" style="margin:0 0 8px;font-size:13px">Here the team rule and viaSocket's guide say different things, so these are not counted as bugs until you choose.</p><ol>${a.decide.map(d=>`<li><b>${esc(d[0])}</b>: ${esc(d[1])}</li>`).join("")}</ol></section>`:""}
+  ${a.corrected&&a.corrected.length?`<section class="card"><h3 style="margin-bottom:6px">Removed after re-checking</h3><p class="muted" style="margin:0 0 8px;font-size:13px">These points were in the first review but were wrong. They were checked against viaSocket's guide and a real run.</p><ol>${a.corrected.map(d=>`<li>${esc(d)}</li>`).join("")}</ol></section>`:""}
   <section style="display:flex;flex-direction:column;gap:10px">
     <h2>Findings <span class="muted num" style="font:500 15px var(--body)" id="shown"></span></h2>
     <div class="toolbar" role="group" aria-label="Filter findings">

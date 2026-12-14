@@ -20,6 +20,36 @@ Source guides (viaSocket, live — har review se pehle zaroori section dobara pa
 `END OF PAGE`. Agar guide aur is file mein takraav ho → farak report mein likho, user se pucho, aur faisla Section 9 se ISI
 file mein likho (guide ko kabhi update nahi karna). (`dh-review-agent.md` abhi 404 hai.)
 
+**viaSocket plug skills (user request 2026-12-14, skill version `2026-12-10.3`)** — is reviewer ka hissa. Index:
+`https://viasocket.com/docs/plugs/skills/index.md` (version line wahan padho; badla ho to naya padho). Review se pehle aur har fix se pehle:
+| Kaam | Skill guide | Header |
+|---|---|---|
+| Naya plug / plug extend | `SKILL-PLUG-CREATION.md` (dh-workflow + dh-agent-api pehle; level 0 plug → 1 connection + components + getBrandDetails → 2 plug details → 3 actions/triggers ek-ek karke) | `x-dh-agent-skill: viasocket-developer-hub-plug` |
+| Action/trigger add, fix, change | `SKILL-ACTION.md` (draft par, published version kabhi nahi; newest version se start, jo field/block nahi badla wo rakho; same job ka doosra action kabhi nahi) | `viasocket-developer-hub-action` |
+| Connection banao/badlo | `SKILL-CONNECTION.md` (kabhi publish nahi; field key rename/remove kabhi nahi; published action wala version badalna = naya version; viaSocket OAuth version kabhi edit nahi) | `viasocket-developer-hub-connection` |
+- Sirf padhna/inspect (plugs, actions, versions) ke liye koi guide nahi chahiye: MCP list tools ya dh-agent-api.md "Other calls".
+- Knowledge base: `knowledge-base/index.md` → code-runtime.md (Checklist), connections.md, input-fields.md, actions.md, triggers.md, dh-workflow.md, dh-agent-api.md, plug-review.md, **publish-policy.md (sab par jeet-ta hai)**.
+- plug-review.md (22 checks, Section 3 table) is version mein: check 3 = required inputs check hote hain, aur kuch nahi; check 4 = real connection ka label account ki value; check 11 = ID dropdown jab API list kare, text sirf Update/Delete ke record ke liye; options mein `sample`; check 12 = Get, List, Search alag actions, manual trigger ka 2-part setup guide; check 18 = write actions "not executed"; Approved = har check ≥ 90, rejected version kabhi publish nahi.
+- **Flow-building skill** (`mcp_viasocket_com` `viasocket_skill`) — sirf jab review ke dauraan flow banana/check karna ho: `create_empty_flow` (ek baar) → `save_trigger` → `save_steps` (poora array; chhoota step delete hota hai); edit se pehle `get_flow`; `run_action_once` real data badalta hai → user ka saaf "haan" pehle; connection ka `connection_label` JSON string hai (parsed email/naam dikhao); inputData sirf `build_action_input` se, keys/IDs/enums kabhi guess nahi; cron/webhook triggers ko connection nahi chahiye; step code mein try/catch nahi, values check karke step skip.
+
+### 2a. Har point verify karo (user rule 2026-12-14)
+Koi bhi bug likhne se pehle:
+1. **Guide ki line dhoondho** (knowledge-base file + section). Jo guide kehti hai wahi sahi; team rule (7c) alag kahe to bug nahi — "Needs your decision" list mein dono lines ke saath likho.
+2. **App ke docs se confirm** (OpenAPI/llms.txt/docs page): param hai? me call hai? paging hai? webhook events kitne?
+3. **Chala kar dekho** jahan safe ho: connection test, read actions, dropdowns, trigger poll + sample (`?verbose=true`). Write actions viaSocket dry run khud skip karta hai (`write_not_run`) — ye normal hai.
+4. **Dry run ka status** `list_action_versions` ke `verificationstatus` (`L1_VERIFIED` = dry run pass, writes skipped) + `metadata.verification` (kisne, kab) se. `metadata.aiContext` purana ho sakta hai — usse "dry run nahi hua" mat likho.
+5. Verify na ho sake → "Unverified", bug nahi.
+6. Re-check mein galat nikla point → desk data mein `corrected` list (kya galat tha, kyun), aur Section 6 mein learned row.
+
+**Guide vs team rule — abhi ke takraav (user ka faisla baaki, review mein "Needs your decision"):**
+| Topic | viaSocket guide | Team rule |
+|---|---|---|
+| Required-input check | code-runtime Checklist 4: `if (!x) throw new Error('<Label> is required.')` zaroori; aur kuch check nahi | R-28: koi hard-coded error nahi |
+| Wrapper / helpers | Checklist 2: no wrappers, no helper/inner functions | R-26: named async wrapper zaroori; R-27: chhote helpers ok |
+| Get/Read ID field | plug-review check 11: dropdown jab API list kare; text sirf Update/Delete ke record ke liye | R-13: Get/Update/Delete ID = plain text |
+| List + Get ek action | actions.md: Get, List, Search hamesha alag (team decision 3 Dec 2026), mode field kabhi nahi | R-35: merge with Fetch mode |
+| Manual trigger events | triggers.md: ek trigger = ek event | — (app sab events ek address par bheje aur event choice na ho to user se pucho) |
+
 ---
 
 ## 0. Ground rules
@@ -111,9 +141,9 @@ error format, rate limits, scopes, auth, saare hosts, webhook APIs.
 | C5 | Credentials in code (#4) | P0 | Action/trigger code mein koi auth header/key/token nahi; `context.authData` sirf host ya path mein |
 | C6 | Scopes (#4) | P0 | OAuth actions apne `scopes` list karein; minimal |
 | C7 | testCode | P0 | Ek endpoint, preferably signed-in account (`/me`); latest version |
-| C8 | testCode shape [Learned] | P1 | Ek `try` → `response?.data`, `catch (error) { throw error; }`; 200 error body par `throw new Error(response?.data?.error)`; errorComponent nahi |
+| C8 | testCode shape [Learned, corrected 2026-12-14] | P1 | Ek `GET`, ek `try` → `response?.data` unchanged, `catch (error) { throw error; }`; 200 error body par `throw new Error(response?.data?.error)`; errorComponent nahi. **testCode auth khud set karta hai** (guide connections.md "Test (Me)": `requestParams` test par apply nahi hote) — header set karna BUG NAHI hai. Kabhi `POST` nahi; app mein koi GET hi na ho to note likho (guide gap), bug nahi |
 | C9 | testCode permission [Learned] | P1 | Endpoint ko admin key chahiye → non-admin connect nahi kar payega: halka endpoint lo ya help mein likho |
-| C10 | Label | P0 | `label.path` bare path, real connection par account ki apni value dikhe (naam/email/org), "undefined" nahi. **API key / secret (masked bhi) label kabhi nahi** [Learned] |
+| C10 | Label [corrected 2026-12-14] | P0/P1 | Guide connections.md "Connection Labels": **email, name ya workspace** (me/account call ke response se); **warna masked key** (`{ key: "API Key", path: "context.authData.api_key", masked: true }`). Pehle docs/OpenAPI mein me/account/workspace call dhoondho: mila aur usme naam/email/workspace hai par label key dikhata hai → P1 bug. Nahi mila → masked key **sahi hai, bug nahi**. Fixed text label ("Dreamdata") guide allow nahi karti — kabhi suggest mat karo. Label `undefined`, khaali, path text ya bina mask ka secret → P0 |
 | C11 | Fields | P2 | Har field ka API key, secrets `password` type, generic label, placeholder = real format ki bare value |
 | C12 | Key guide/help [Manual] | P2 | Help mein menu path (kahan se key milegi) + sirf wo page jo key deta hai; link chalta ho |
 | C13 | Help link [Learned] | P3 | Help mein API docs ka link nahi — key wale page ka link |
@@ -146,9 +176,9 @@ error format, rate limits, scopes, auth, saare hosts, webhook APIs.
 ### Step F — Har action: code
 Code checklist (`code-runtime.md`), har block par:
 1. Ek `try`, ek `catch`; catch sirf `await errorComponent(error)` (Get ka `{ found: false }` 404 return pehle aa sakta hai). Nested try, catch ke baad kuch, `{ success: false }`, made-up result nahi.
-2. **[Superseded by team rule R-26/R-27, 2026-12-14]** perform ek named async function mein wrap ho (`async function name() { try {…} catch (error) { await errorComponent(error); } } return await name();`); chhote named helpers allowed, duplicated logic nahi; perform se doosra component call nahi.
+2. **[Team rule R-26/R-27 — guide ke ulat, Section 2a conflict table; bug mat gino jab tak user faisla na kare]** perform ek named async function mein wrap ho (`async function name() { try {…} catch (error) { await errorComponent(error); } } return await name();`); chhote named helpers allowed, duplicated logic nahi; perform se doosra component call nahi.
 3. Order: inputs padho → required check → request banao → call → return.
-4. **[Superseded by R-28, 2026-12-14]** Hard-coded error message / `throw new Error('X is required')` nahi — API ka apna error aane do (form mein required mark ho). Sirf wahan throw jahan API call hi nahi ja sakti (URL/`JSON.parse` banane se pehle) — aur tab bhi API-style message.
+4. **[Team rule R-28 — guide Checklist 4 required checks MAANGTI hai; Section 2a conflict; required-field check ko bug mat gino. Sirf extra (non-required) checks guide ke hisaab se galat hain]** Hard-coded error message / `throw new Error('X is required')` nahi — API ka apna error aane do (form mein required mark ho). Sirf wahan throw jahan API call hi nahi ja sakti (URL/`JSON.parse` banane se pehle) — aur tab bhi API-style message.
 5. Har property par `?.`; URL ke har id par `encodeURIComponent`.
 6. Payload ek baar bana kar ek baar filter: `_.omitBy(raw, v => v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length))`. Optional number jahan 0 meaningful nahi → `x || undefined`.
 7. JSON text field: required → check phir parse; optional → sirf bhara ho to parse.
@@ -473,8 +503,8 @@ Multi-app summary: `| App | Used ver | Latest ver | Lowest score | Status | Top 
 | OSuite | Action sample mein `viasocket_help` | H sample |
 | OSuite | Samples andaze se (docs mein example nahi) | H sample |
 | OSuite | Get Pairing dropdown khali — test data nahi, code sahi | J |
-| OSuite (round 2) | Connection label = API key (`nd_******20f`) | C10 |
-| OSuite (round 2) | testCode header khud set karta hai jabki requestParams bhejte hain | C8 |
+| OSuite (round 2) | Connection label = masked API key (`nd_******20f`) — **galat finding tha (2026-12-14)**: masked key sahi hai jab app ke paas me/workspace call nahi | C10 (pehle me call dhoondho) |
+| OSuite (round 2) | testCode header khud set karta hai — **galat finding tha (2026-12-14)**: guide kehti hai testCode auth khud set kare | C8 |
 | Osiro | OpenAPI ke schemas tute (Zod objects) → body fields docs mein nahi, plug ne andaze se banaye | #5/#6: body undocumented = ek JSON Body field + `Note:`, ya live confirm |
 | Osiro | Nested try (JSON.parse ke liye inner try/catch) | F1 |
 | Osiro | Help ek behaviour promise karta hai jo code nahi karta (empty tag → filter drop) | G text: help aur code match |
@@ -501,10 +531,13 @@ Multi-app summary: `| App | Used ver | Latest ver | Lowest score | Status | Top 
 | VehDB | `/me` test response has `team`/`plan` but label used the API key | C10: always check the test response for a label value before accepting "shape not documented" |
 | VehDB | Taxonomy "models" endpoints require `make` (422) but field optional | T-A3 confirmed by targeted dry run with empty value |
 | Dreamdata | Tracking/ingest API answers 201 to ANY key and ANY body (checked with a made-up key and a message with no user) | C7/Step L: send one call with a fake key and one with a bad body; if both pass, the test call cannot check the key → connection help must say so and tell users where to see that events arrived; the code's "User ID or Anonymous ID" check is then the only guard (keep it, enforce it in the form) |
-| Dreamdata | Plug published public with "dry run: not run" in its notes | A4/R-6: read `metadata.aiContext.dryRun`; published without a dry run = P1 |
+| Dreamdata | `aiContext.dryRun: "not run"` (17 Nov) purana tha; versions 14 Dec ko `L1_VERIFIED` the — "published without dry run" **galat finding tha** | Step J0: dry run ka status `verificationstatus` + `metadata.verification` se padho, aiContext notes se nahi |
 | Dreamdata | "One of" identifiers (User ID / Anonymous ID) both optional in the form, code throws if both empty | T-A4 + Bug-2: Identify By selector with the matching required field (Zapier uses "Main ID Type") |
 | 1DOX | Plug row says actioncount 1 / triggercount 0 while the plug has 8 actions and 2 triggers | A4/M4: compare the plug row counts with getAllActions; stale counts = P2 (listing shows the wrong size) |
 | 1DOX | Download action returns `file_base64` plus extra keys instead of the file shape | F13: file output must be `{ content_type, file_name, content_base64 }`, P1 |
+| 1DOX (re-check) | "200 documents, no paging" bug diya tha par API mein page/cursor hai hi nahi (sirf `limit` max 200) | Step I: paging bug tabhi jab docs mein page/cursor/offset param ho |
+| 1DOX (re-check) | Trigger help 5 events batata tha, webhook schema mein 6 (DOCUMENT_RECEIVED) | Step I: manual trigger help ke events ko OpenAPI `webhooks` enum se gino |
+| 1DOX / Dreamdata (re-check) | 13 apps mein label/testCode/NoAuth/required-check points guide ke ulat diye gaye the | Section 2a: har point guide ki line + real run se verify, warna "unverified" |
 
 ## 7. Known bugs (team)
 
@@ -536,7 +569,7 @@ Ye sab team ne connector se bane plugs mein pakde hain. Har review mein **har li
 |---|---|---|
 | T-B1 | P0 | Invalid types nahi: `text`, `textarea`, `hidefields`, `note` → `string` use karo (ya guide ka valid type). |
 | T-B2 | P2 | Boolean field ke options `[{value:true,label:"Yes"},{value:false,label:"No"}]`. |
-| T-B3 | P1 | **[Updated by R-13/R-14, 2026-12-14]** Get / Update / Delete ka ID = plain `string` field (dropdown/search dropdown nahi), help batata hai ID kahan se milegi (List action ka naam). Dropdown sirf non-ID choices ya Create ke parent/lookup fields mein, jab List endpoint + component + matching List action ho (R-15). |
+| T-B3 | P1 | **[R-13/R-14 — guide check 11 se takraav, Section 2a; Update/Delete ke record par dono agree: text]** Get / Update / Delete ka ID = plain `string` field (dropdown/search dropdown nahi), help batata hai ID kahan se milegi (List action ka naam). Dropdown sirf non-ID choices ya Create ke parent/lookup fields mein, jab List endpoint + component + matching List action ho (R-15). |
 | T-B4 | P2 | **[Updated by R-16]** Multi-value field = comma-separated `string` (kabhi `list: true` nahi), perform mein split + trim. **Exception:** docs fixed allowed values dete hain → un options ka multiselect dropdown. |
 | T-B5 | P2 | 3–8 update fields seedhe dikhao, "fields to update" multiselect ke peeche mat chhupao. |
 | T-B6 | P2 | Bahut saare filters → multiselect/fields, SQL/raw query text field nahi (jab tak API raw query na le). |
@@ -589,7 +622,7 @@ Ye sab team ne connector se bane plugs mein pakde hain. Har review mein **har li
 | T-F1 | P0 | Auth type sahi: app OAuth deti hai to OAuth; authorization code vs client credentials sahi; session-token flow sahi bana. |
 | T-F2 | P1 | Banaye hue connection fields nahi (office name, account name jaisa jab API nahi maangti). |
 | T-F3 | P0 | Test endpoint sahi (`/me` jaisa user-info), headers ke saath, try/catch. |
-| T-F4 | P1 | Connection label resolve hota hai (raw expression `{{...}}` nahi dikhe; account id/email jaisa) — secret nahi (C10). |
+| T-F4 | P1 | Connection label resolve hota hai (raw expression `{{...}}`/path text nahi dikhe); me call ho to naam/email/workspace, warna masked key (C10). Bina mask ka secret kabhi nahi. |
 | T-F5 | P0 | Access/refresh token code sahi (Zoho jaisa region → `accounts-server` use). Whitelist/redirect URL sahi. |
 
 **T-G. Triggers** (check #14, #15, #16)
@@ -600,7 +633,7 @@ Ye sab team ne connector se bane plugs mein pakde hain. Har review mein **har li
 | T-G3 | P1 | Instant ka sample = fixed sample + help, recent records fetch nahi karta. |
 | T-G4 | P1 | Sample mein real keys (khaali `{}`/blank keys nahi). |
 | T-G5 | P2 | Trigger mein bina zarurat fields nahi; scheduled mein pagination handle. |
-| T-G6 | P1 | Manual webhook trigger ke saath NoAuth connection attached. |
+| T-G6 | — | **[Removed 2026-12-14]** "Manual webhook trigger ke saath NoAuth connection" — guide triggers.md: manual triggers **koi connection nahi** lete (`authid: null` sahi hai). Ulta: manual trigger par connection laga ho to P2. |
 
 **T-H. App / publish** (check M1, M4, #12, #22)
 | ID | Sev | Check |
@@ -745,6 +778,7 @@ User jab bhi bug, galti ya improvement bataye:
 
 ## 10. Changelog
 - 2026-12-14: Review desk web app built and deployed to Embarko (Section 7d).
+- 2026-12-14: Re-check of all points (user request): C10 label (masked key is right when there is no me call), C8 (testCode sets its own auth), T-G6 removed (manual triggers take no connection), new Section 2a (verify every point with the guide line, the docs and a run; dry-run status from `verificationstatus`), guide-vs-team-rule conflict table, viaSocket plug skills 2026-12-10.3 (index, 3 skill guides, flow-building skill) added. Wrong findings removed from 9 apps on the desk.
 - 2026-12-14: 1DOX review: 2 learned checks (stale plug counts, file output shape).
 - 2026-12-14: Dreamdata review: 3 learned checks (API accepts any key/body, published without dry run, one-of IDs need a selector).
 - 2026-12-14: Fix options after every review (Section 4a) and "Fix this app" panel on the desk (admins only, goes to the queue as a fix request).
