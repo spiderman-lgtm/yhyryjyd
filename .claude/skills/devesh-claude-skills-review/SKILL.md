@@ -53,7 +53,9 @@ Do the review in this fixed order. Tick each item (✅ ok / ⚠️ bug) in a run
 7. **Missing actions/triggers** (Step E + gap matrix), then **Known bugs** (Step K, T-lines) and **own judgement** (Step L).
 8. **Bug list** written now, before any call.
 9. **Dry run LAST** (Step J): tiered per action (required only → some optional → all fields), each result tagged to a bug # (confirmed / disproved / new). Check plan quota first; reuse earlier runs when quota is low.
-10. Final answer: checklist + bug list + dry-run matrix. Save the report file only when the user asks.
+10. Final answer: easy-format summary (below) + checklist + bug list + dry-run matrix. Save the report file only when the user asks.
+    - Every step also checks the team rules in Section 7c (R-1…R-45) for that area: fields (R-11…R-25), code (R-26…R-34), merge (R-35), triggers (R-36…R-40), connection (R-41…R-44), MCP (R-45).
+    - Keep a **review sheet** (R-7): `Action | Type | Your check | Draft link | Note` — one row per action/trigger; "Your check" = the tick (✅/⚠️) the person should verify.
 
 ### Step A — Plug dhoondo
 - `list_plugins` / search by name ya domain host (`www.` hata kar compare). Mila nahi → batao, kuch mat banao.
@@ -123,9 +125,9 @@ error format, rate limits, scopes, auth, saare hosts, webhook APIs.
 ### Step F — Har action: code
 Code checklist (`code-runtime.md`), har block par:
 1. Ek `try`, ek `catch`; catch sirf `await errorComponent(error)` (Get ka `{ found: false }` 404 return pehle aa sakta hai). Nested try, catch ke baad kuch, `{ success: false }`, made-up result nahi.
-2. Koi helper/inner function, wrapper (`const fn = async () => {...}; return await fn();`), ya perform se component call nahi.
+2. **[Superseded by team rule R-26/R-27, 2026-12-14]** perform ek named async function mein wrap ho (`async function name() { try {…} catch (error) { await errorComponent(error); } } return await name();`); chhote named helpers allowed, duplicated logic nahi; perform se doosra component call nahi.
 3. Order: inputs padho → required check → request banao → call → return.
-4. Har required input `if (!x) throw new Error('<Label> is required.')` — URL, `JSON.parse`, conversion se pehle. Baaki kuch check nahi.
+4. **[Superseded by R-28, 2026-12-14]** Hard-coded error message / `throw new Error('X is required')` nahi — API ka apna error aane do (form mein required mark ho). Sirf wahan throw jahan API call hi nahi ja sakti (URL/`JSON.parse` banane se pehle) — aur tab bhi API-style message.
 5. Har property par `?.`; URL ke har id par `encodeURIComponent`.
 6. Payload ek baar bana kar ek baar filter: `_.omitBy(raw, v => v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length))`. Optional number jahan 0 meaningful nahi → `x || undefined`.
 7. JSON text field: required → check phir parse; optional → sirf bhara ho to parse.
@@ -314,6 +316,17 @@ Report `viasocket-review/reports/<app-slug>-<YYYY-MM-DD>.md` mein save karo aur 
 - Keep it short: one table per group, no repeated text, no raw API output, no long lists of keys.
 - If the user asks "what does X mean", answer in plain words with a tiny example, then say how important it is.
 
+**Easy-format summary (user rule 2026-12-14) — the first screen of every answer, readable by someone who has never seen the plug:**
+```
+## <App> — <OK / NOT OK>
+Score: <n> must-fix · <n> should-fix · <n> small text fixes · dry run: <done / not done and why>
+In one line: <the single most important problem in plain words>
+
+Top 5 to fix first:  1) … 2) … 3) … 4) … 5) …     (each: where → what is wrong → what to change)
+How to read this: P0 = breaks the app now · P1 = breaks automations · P2 = confusing form · P3 = small / text
+```
+Then the review sheet (`Action | Type | Your check | Draft link | Note`), then the rest of the layout below. Use the same words every time so another person can compare apps.
+
 **Answer layout (user rule 2026-12-13) — always in this order, the "must fix" block FIRST:**
 1. `## <App> — NOT OK: X must-fix issues` (or `OK` if none). One line: what is wrong overall.
 2. **Must fix first** — numbered, worst first (P0, then the plan/subscription and conditional-field issues T-I1–T-I3 at the very top of P1, then other P1), each line: `# · Sev · Where · what is wrong → fix`. Only issues that break use, security, or automation. Max ~10 lines; the rest goes below.
@@ -456,8 +469,8 @@ Ye sab team ne connector se bane plugs mein pakde hain. Har review mein **har li
 |---|---|---|
 | T-B1 | P0 | Invalid types nahi: `text`, `textarea`, `hidefields`, `note` → `string` use karo (ya guide ka valid type). |
 | T-B2 | P2 | Boolean field ke options `[{value:true,label:"Yes"},{value:false,label:"No"}]`. |
-| T-B3 | P1 | ID field = dropdown jab us cheez ka List endpoint hai (component ke saath). **Exception:** Delete action ka ID aur "search by id" = plain `string`. |
-| T-B4 | P2 | API array leti hai → multiselect (CSV string field nahi, jab tak API khud CSV na maange). |
+| T-B3 | P1 | **[Updated by R-13/R-14, 2026-12-14]** Get / Update / Delete ka ID = plain `string` field (dropdown/search dropdown nahi), help batata hai ID kahan se milegi (List action ka naam). Dropdown sirf non-ID choices ya Create ke parent/lookup fields mein, jab List endpoint + component + matching List action ho (R-15). |
+| T-B4 | P2 | **[Updated by R-16]** Multi-value field = comma-separated `string` (kabhi `list: true` nahi), perform mein split + trim. **Exception:** docs fixed allowed values dete hain → un options ka multiselect dropdown. |
 | T-B5 | P2 | 3–8 update fields seedhe dikhao, "fields to update" multiselect ke peeche mat chhupao. |
 | T-B6 | P2 | Bahut saare filters → multiselect/fields, SQL/raw query text field nahi (jab tak API raw query na le). |
 | T-B7 | P2 | AI field filters ya dates ke liye use nahi. |
@@ -483,7 +496,7 @@ Ye sab team ne connector se bane plugs mein pakde hain. Har review mein **har li
 **T-D. Code** (check #1, #2, #10, #16)
 | ID | Sev | Check |
 |---|---|---|
-| T-D1 | P1 | Code kisi named async function mein wrap nahi (F2). `const` use, `let` sirf zarurat par; overcomplicated nahi. |
+| T-D1 | P1 | perform named async function mein wrap nahi, ya `return await name();` nahi (R-26). `const` use, `let` sirf zarurat par; overcomplicated nahi. |
 | T-D2 | P0 | `errorComponent` ek hi baar import + sach mein use; duplicate throw ya nested try nahi. |
 | T-D3 | P0 | Sirf wahi components import jo plug mein hain aur use hote hain; naam exact (warna "X is not defined"). |
 | T-D4 | P1 | Hardcoded `success:true`, custom message ya fallback error text nahi — API response as-is; API `success:false` de to fail karo. |
@@ -548,6 +561,86 @@ Ye sab team ne connector se bane plugs mein pakde hain. Har review mein **har li
 **Process notes (plug bug nahi, report ke "Unverified/notes" mein):** connector par permission prompt, app search mein
 nahi milta, publish timeout — ye plug ke bug nahi, par review ke dauraan aaye to note karo.
 
+## 7c. Team rules R-1 … R-45 (user rules, 2026-12-14) — check every one in every review
+
+If a rule here disagrees with an older line of this file, **this section wins** (the older line is marked Superseded). Open questions are listed at the end of this section.
+
+**A. Process and safety** (how fixes are made — only when the user says "fix"; review itself stays read-only)
+| ID | Rule |
+|---|---|
+| R-1 | Fixes are applied directly on the viaSocket plug (Developer Hub), not only described in chat. |
+| R-2 | Fix in a **V2 draft** (create it if missing); never edit V1 or the existing published version. Changes go into the same draft, not a new action called "V2". |
+| R-3 | Read the current code and save history before editing. Never overwrite a teammate's edit. |
+| R-4 | Publish only when the user says "publish", always **Public** (plug audience Public, version and action status published). Order: version first → action (published, isvisible true) → set `actionversionrecordid` to the new version (publishing does not move it) → send `report_published`. |
+| R-5 | Dry-run with a test connection. No test connection → say so. Destructive actions (delete) are not dry-run. |
+| R-6 | "Needs a person" ledger: go app by app, test every listed action with the test connection, record results, update sample data, fill the Done column, tell the user what was filled. Never publish before testing. |
+| R-7 | Keep a **review sheet** per build/refactor: columns `Action | Type | Your check | Draft link | Note`. |
+| R-8 | Run the linter; watch soft warnings (e.g. help text too long). |
+| R-9 | Confirm plug logo and brand colour. |
+| R-10 | New component needed → create under a **new name**; leave the old one untouched. |
+
+**B. Action fields**
+| ID | Sev | Rule |
+|---|---|---|
+| R-11 | P0 | Only fields/options present in the API docs; **every** documented field is added and handled. |
+| R-12 | P3 | Field order by importance: required and most-used first; pagination and rare options last. |
+| R-13 | P1 | Get / Update / Delete take the ID as a plain string, not a dropdown or search dropdown. |
+| R-14 | P2 | ID help says where to get it (e.g. "from List Contacts"); create that List action if missing. |
+| R-15 | P1 | A dropdown loaded from an API endpoint by a component → the plug must also have the matching List action. |
+| R-16 | P2 | Multi-value = comma-separated string (never `list: true`), split + trimmed in perform. Exception: docs list fixed values → multiselect with those options. |
+| R-17 | P2 | Every dropdown option has a `sample` (including True/False and generated dropdowns). |
+| R-18 | P2 | **No default values in the input JSON.** State the default in help and apply it in perform with `??` (so `false` and `0` are kept). |
+| R-19 | P3 | Avoid the label "Additional Fields"; use Mode or a clearer name (confirm with user). Pagination/offset fields are shown directly. |
+| R-20 | P3 | Code-type fields (country code, currency code): help = explanation + example + a "Click here" markdown link. |
+| R-21 | P2 | Search actions: static "Search By" dropdown showing only the chosen method's fields; "Return Fields" multiselect with no default. |
+| R-22 | P2 | Categories correct: CREATE/Add, UPDATE/Update, DELETE/Remove. |
+| R-23 | P1 | Dropdown generators call the plug's existing reusable components (paged where needed); unused old component links are unlinked. |
+| R-24 | P2 | Sample data trimmed to the documented response fields. |
+| R-25 | P3 | Description short: one sentence + note lines. |
+
+**C. Perform code**
+| ID | Sev | Rule |
+|---|---|---|
+| R-26 | P1 | perform wrapped in a **named async function** with try/catch + `await errorComponent(error)`, then `return await name();`. |
+| R-27 | P2 | Clean: small named helpers, no duplicated logic, params built once. |
+| R-28 | P1 | No hard-coded error messages (no "X is required" throws); let the API's own error through. |
+| R-29 | P0 | errorComponent linked to perform **and** to dropdown generators (dependson perform + the dropdown field); it reads the API's real error format. |
+| R-30 | P1 | Return API data directly (`response?.data`), no `{success, message, data}` wrapper. |
+| R-31 | P1 | List actions return `{ data: response.data, message: <list>.length ? null : 'No data found.' }`, checking the actual list array (`response.data.data` if the API wraps it). |
+| R-32 | P1 | List actions: single request, no while loop; keep documented pagination fields (limit, cursor, starting_after) as inputs. (Newer rule overrides the older "loop, no pagination fields".) |
+| R-33 | P2 | List actions always keep the Response Fields selector; other actions do not get it unless asked. |
+| R-34 | P1 | Delete returns what the API gives; 404 (already gone) = done via errorComponent. |
+
+**D. Merging actions**
+| R-35 | P2 | Separate List-all and Get-by-ID actions → hide one and merge both under a corrected name, with a required "Fetch mode" dropdown ("List all" / "By ID"), no default. |
+
+**E. Triggers**
+| ID | Sev | Rule |
+|---|---|---|
+| R-36 | P1 | Polling triggers: no input fields, platform pagination (`canpaginate: true`, `context.paginationData`), no loop in perform. |
+| R-37 | P1 | Instant triggers: Subscribe returns only the webhook id; Unsubscribe treats 404 as done; sample = fixed, flat, docs-shaped body with no null values; Modify fetches/reshapes the event; Transfer lists items by cursor (e.g. 100 per page); Subscribe and Unsubscribe are dry-run. |
+| R-38 | P1 | App has no webhook API → `manual_webhook` triggers (one per event) with a help field explaining the setup. |
+| R-39 | P2 | Schedule triggers follow the Schedule Trigger Rules doc (**not readable by the agent — ask the user for it**). |
+| R-40 | P3 | Undocumented webhook bodies noted as "unverified". |
+
+**F. Connection**
+| ID | Sev | Rule |
+|---|---|---|
+| R-41 | P0 | Check auth type (OAuth2, Bearer, API key), the whoami/test call, header, refresh code, scopes and account label. |
+| R-42 | P3 | The developer must fill client ID and secret in Developer Hub (note it; never see or show the secret). |
+| R-43 | P2 | Fix API-key help text and connection labels where wrong. |
+| R-44 | — | An existing connection that is ~95% correct is left unchanged; refactor only if mostly wrong (do not list minor style as must-fix). |
+
+**G. MCP servers**
+| R-45 | P3 | Look for the service's existing collection in the Docstar "Global" org and give its MCP URL. If none exists, **ask first**, then create the collection and its MCP server with no extra pages or endpoints. |
+
+**Open questions for the user (cannot be settled from this file):**
+1. R-31 wording: "No data found." (used above) or the older "Successfully found data" — which is latest?
+2. R-26 wrapper rule reverses the older viaSocket guide line "no wrapper function". Earlier reviews (Zendesk V11 test code, VeritaHire, VehDB) treated wrappers as clean/bugs the other way round — those points change.
+3. R-13 vs older T-B3 and the earlier VehDB/UnfoldIP/Fundedlytics advice to make ID/slug fields dropdowns: Get/Update/Delete IDs and the firm/slug fields are now plain strings.
+4. R-19 renames "Additional Fields" (used in List Boats, UnfoldIP): confirm the preferred name (Mode?).
+5. R-39 Schedule Trigger Rules doc needed.
+
 ## 8. Limits
 - viaSocket ke apne plugs: sirf padhna + feedback; edit nahi.
 - Competitor pages block ho sakte hain → report mein likho.
@@ -570,6 +663,7 @@ User jab bhi bug, galti ya improvement bataye:
 6. Review ke dauraan nayi tarah ki galti mile (Step L) → user ke kahe bina bhi khud Section 6 mein add karo, same tareeke se, aur review ke end mein user ko batao.
 
 ## 10. Changelog
+- 2026-12-14: User's 45-point team rule set added as Section 7c (R-1…R-45: process/safety, fields, perform code, merging, triggers, connection, MCP). Superseded/updated: F2 (wrapper now required), F4 (no hard-coded errors), T-B3 (Get/Update/Delete ID = plain string), T-B4 (comma-separated string; multiselect only for fixed values), T-D1. Easy-format summary + review sheet added to the answer layout. Five open questions listed in 7c.
 - 2026-12-13: VehDB re-review — empty-but-passing filter check (docs value vs real value), added to learned checks.
 - 2026-12-13: User rule — static dropdowns must list ALL docs values (docs N / plug M check); dynamic dropdown empty in dry run → find cause, and if the account has no data create minimal test records (with the user's OK per app) so it can be tested.
 - 2026-12-13: User rule — mandatory dropdown audit (Step G2): static options vs docs, right control, dynamic dropdown load/search/paging/dependency, ID fields, and what to do when the option list is not available (dynamic via API, documented-only static with custom fallback, account-specific list, or text + Unverified + feedback). T-B11–T-B13. Tick table in report.
