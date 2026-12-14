@@ -687,6 +687,13 @@ If a rule here disagrees with an older line of this file, **this section wins** 
 4. R-19 renames "Additional Fields" (used in List Boats, UnfoldIP): confirm the preferred name (Mode?).
 5. R-39 Schedule Trigger Rules doc needed.
 
+## 7d. Review desk web app (user request 2026-12-14)
+
+- Live at https://plug-review-desk.embarko.app (Embarko app `plug-review-desk`, workspace walkover, public link by the user's choice). Source: `viasocket-review/webapp/` (`index.html`, `reviews.json`, `build_data.py`, `embarko.json`).
+- Views: Apps scoreboard, one app's file (score vs the 90 pass line, findings by action, dropdowns, API versions, dry run, missing, Slack message), Review run (replay of the checkers working step by step; labelled as a replay), Scoring.
+- After each new review, when the user asks to update the web app: add the app to `build_data.py`, run it, redeploy the two files with the same app name and the token in `~/.embarko/credentials` (ask the user for the key again if the file is gone; never print it, never commit it), open the link once, then commit.
+- Never put secrets, tokens, emails or raw records into `reviews.json`. Security findings name the place, never the value.
+
 ## 8. Limits
 - viaSocket ke apne plugs: sirf padhna + feedback; edit nahi.
 - Competitor pages block ho sakte hain → report mein likho.
@@ -709,6 +716,7 @@ User jab bhi bug, galti ya improvement bataye:
 6. Review ke dauraan nayi tarah ki galti mile (Step L) → user ke kahe bina bhi khud Section 6 mein add karo, same tareeke se, aur review ke end mein user ko batao.
 
 ## 10. Changelog
+- 2026-12-14: Review desk web app built and deployed to Embarko (Section 7d).
 - 2026-12-14: API version audit (Step C): current-vs-old version table per action/trigger/connection, ID/pagination/param breakage check, old published versions; new `🧬 API versions` section in the answer layout.
 - 2026-12-14: Four-way competitor table and a missing list ranked by how many competitors have each capability (4 of 4 first) added to Step E and the answer layout.
 - 2026-12-14: Tested and recorded the working ways to fetch Zapier / Pipedream / n8n / Make action and trigger lists (Step E).
