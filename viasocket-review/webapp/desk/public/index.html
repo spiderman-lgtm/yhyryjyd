@@ -241,6 +241,46 @@ ol.top5{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 .vlegend span{display:inline-flex;align-items:center;gap:5px}
 .vlegend .nt{width:14px;height:10px;display:inline-block;border-radius:2px}
 .vend{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--vcard);border:2px solid var(--ink);border-radius:18px;padding:14px 16px}
+/* village scene */
+.vscene-wrap{overflow-x:auto;border-radius:18px;border:2px solid #5b3a1e;background:#4d7f36}
+.vscene{position:relative;min-width:780px;aspect-ratio:1000/640}
+.vmap{display:block;width:100%;height:100%}
+.vm{position:absolute;width:7.4%;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;z-index:2}
+.vm .mon{width:100%;height:auto;overflow:visible}
+.vm .tag{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:1px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;background:rgba(255,250,240,.92);border:1px solid #5b3a1e;border-radius:999px;padding:1px 7px;font-size:10.5px;line-height:1.4;color:#3b2614}
+.vm .tag b{font-weight:700}
+.vm .tag span::before{content:"· "}
+.vm .tag i{width:7px;height:7px;border-radius:50%;background:#b8893a;flex:none}
+.vm[data-st="working"] .tag i{background:#3f8f4f}
+.vm[data-st="found"] .tag i{background:var(--p0)}
+.vm[data-st="error"] .tag i{background:#d9822b}
+.vm[data-st="done"] .tag i{background:#8a8a8a}
+.vm[data-st="found"] .tag,.vm[data-st="error"] .tag{border-color:var(--p0)}
+.vm .say{left:50%;top:auto;bottom:calc(100% + 4px);transform:translateX(-50%)}
+.vm.low .say{bottom:auto;top:calc(100% + 22px)}
+.vm.low .say::after{bottom:auto;top:-6px;transform:translateX(-50%) rotate(225deg)}
+.vm .say{z-index:5}
+.vm:has(.say){z-index:6}
+.parcel{position:absolute;width:3.6%;transform:translate(-50%,-100%);z-index:3;display:flex;flex-direction:column;align-items:center}
+.parcel svg{width:100%;height:auto;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+.parcel span{font-size:10.5px;font-weight:700;color:#3b2614;background:#fff4dc;border:1px solid #5b3a1e;border-radius:6px;padding:0 5px;white-space:nowrap}
+.vboard{position:absolute;left:65%;top:3%;width:13.6%;height:19%;background:#9a6b40;border:2px solid #5b3a1e;border-radius:8px;padding:4px;display:flex;flex-direction:column;gap:3px;z-index:1}
+.vboard-h{display:flex;justify-content:space-between;align-items:baseline;color:#fffaf0;font-size:11px}
+.vboard .paper{flex:1;background:#fffaf0;border-radius:4px;padding:4px;display:flex;flex-wrap:wrap;gap:3px;align-content:flex-start;overflow:hidden}
+.vboard .paper .nt{width:13px;height:10px;border-radius:2px;box-shadow:0 1px 1px rgba(0,0,0,.25)}
+.vlegend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--muted)}
+.vlegend span{display:inline-flex;align-items:center;gap:6px}
+.vlegend .nt{width:14px;height:10px;display:inline-block;border-radius:2px}
+.flynote{width:13px;height:10px}
+@media (prefers-reduced-motion:no-preference){
+ .vm,.parcel{transition:left 1.1s ease-in-out,top 1.1s ease-in-out}
+ .vm[data-st="working"] .mon{animation:bob 1.1s ease-in-out infinite;transform-origin:50% 100%}
+ .vm.hop .mon{animation:hop .5s ease-out}
+ .vm[data-st="error"] .mon{animation:shake .4s ease-in-out 2}
+ .vmap .spout{animation:spout 1.6s ease-in-out infinite;transform-origin:500px 342px}
+}
+.vscene.instant .vm,.vscene.instant .parcel{transition:none}
+@keyframes spout{50%{transform:scaleY(1.08)}}
 .verdict{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
 .note{border-left:4px solid var(--accent);background:var(--surface);padding:10px 14px;border-radius:0 var(--r) var(--r) 0;font-size:14px}
 dialog{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);max-width:min(680px,92vw);padding:16px}
@@ -496,11 +536,71 @@ function vilStory(a){
   say(6,"reporter",a.score!=null?`Score: ${a.score} out of 100. Verdict: Not OK.`:"Not scored (reviewed before scoring began). Verdict: Not OK.");
   return E;
 }
+// village scene: positions are in the scene's 1000 x 640 units
+const VHOME={finder:[228,612],inspector:[100,476],conn:[150,286],act:[850,286],trig:[900,476],scout:[775,612],tester:[310,182],reporter:[470,134]};
+const VFOUNT=[500,350], VGATE=[500,630], VSTAGE=[500,150];
+const vWork=ag=>ag==="reporter"?VSTAGE:[0,1].map(i=>Math.round(VHOME[ag][i]+(VFOUNT[i]+(i?95:0)-VHOME[ag][i])*.55));
+function sceneSvg(){
+  const tree=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-6" y="8" width="12" height="28" rx="3" fill="#6b4423"/><circle cx="-19" cy="0" r="25" fill="#2f6a2c"/><circle cx="19" cy="-2" r="25" fill="#336f2e"/><circle cx="0" cy="-20" r="28" fill="#428a3a"/><circle cx="-8" cy="-28" r="13" fill="#62a54d" opacity=".75"/><circle cx="14" cy="-8" r="8" fill="#62a54d" opacity=".5"/></g>`;
+  const bush=(x,y,c)=>`<g transform="translate(${x} ${y})"><circle r="12" fill="#3f7f36"/><circle cx="13" cy="3" r="10" fill="#4c9140"/><circle cx="-5" cy="-4" r="2.6" fill="${c}"/><circle cx="8" cy="-3" r="2.6" fill="${c}"/><circle cx="2" cy="5" r="2.6" fill="${c}"/><circle cx="15" cy="5" r="2.6" fill="${c}"/></g>`;
+  const sign=(cx,y,t)=>`<g><rect x="${cx-52}" y="${y}" width="104" height="21" rx="5" fill="#fff4dc" stroke="#5b3a1e" stroke-width="2"/><text x="${cx}" y="${y+15}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4a2f17">${t}</text></g>`;
+  const awn=(x,y,w,p)=>{const n=Math.round((w+24)/12);return `<path d="M${x} ${y}h${w}l12 24h${-(w+24)}z" fill="url(#${p})" stroke="#5b3a1e" stroke-width="2"/><path d="M${x-12} ${y+24}${" q6 9 12 0".repeat(n)}z" fill="url(#${p})" stroke="#5b3a1e" stroke-width="1.5"/>`};
+  const goods=(x,y,w)=>Array.from({length:Math.floor(w/16)},(_,i)=>`<circle cx="${x+10+i*16}" cy="${y}" r="5" fill="${["#e9b949","#d9653b","#8bbf58","#c06c9e","#5aa6d6"][i%5]}" stroke="#5b3a1e" stroke-width="1"/>`).join("");
+  const stall=(x,y,w,p,t)=>`<g>${sign(x+w/2,y-28,t)}<rect x="${x+4}" y="${y+20}" width="6" height="50" fill="#6b4423"/><rect x="${x+w-10}" y="${y+20}" width="6" height="50" fill="#6b4423"/>${awn(x,y,w,p)}<rect x="${x-4}" y="${y+52}" width="${w+8}" height="34" rx="3" fill="#a8743f" stroke="#5b3a1e" stroke-width="2"/><path d="M${x-4} ${y+64}h${w+8}" stroke="#8a5a2e" stroke-width="2"/>${goods(x,y+50,w)}</g>`;
+  const house=(x,y,w,roof,p,t)=>`<g><path d="M${x-12} ${y+50}L${x+w/2} ${y}L${x+w+12} ${y+50}z" fill="${roof}" stroke="#3b2614" stroke-width="2.5"/><path d="M${x+w/2} ${y+6}L${x+w/2} ${y+48}" stroke="rgba(0,0,0,.15)" stroke-width="2"/><rect x="${x}" y="${y+48}" width="${w}" height="80" fill="#ecd4a2" stroke="#5b3a1e" stroke-width="2"/><path d="M${x} ${y+70}h${w}M${x} ${y+94}h${w}" stroke="#d4b77f" stroke-width="2"/><rect x="${x+14}" y="${y+60}" width="26" height="22" rx="2" fill="#7fb4d9" stroke="#5b3a1e" stroke-width="2"/><path d="M${x+27} ${y+60}v22M${x+14} ${y+71}h26" stroke="#5b3a1e" stroke-width="1.5"/><rect x="${x+w-42}" y="${y+84}" width="26" height="44" rx="3" fill="#7a4a26" stroke="#3b2614" stroke-width="2"/>${awn(x+50,y+88,w-104,p)}${sign(x+w/2,y+20,t)}</g>`;
+  const pts=[];for(let i=0;i<13;i++){const t=i/12,x=(1-t)**2*300+2*(1-t)*t*500+t*t*700,y=(1-t)**2*16+2*(1-t)*t*64+t*t*16;pts.push([x,y])}
+  const flowers=Array.from({length:54},(_,i)=>{const a=i/54*Math.PI*2,r=i%3;return `<circle cx="${(500+Math.cos(a)*(104+r*9)).toFixed(1)}" cy="${(350+Math.sin(a)*(61+r*6)).toFixed(1)}" r="${4+(i%2)}" fill="${["#f2c14e","#e86a92","#fff","#9b7be0","#f08a4b"][i%5]}"/>`}).join("");
+  return `<svg class="vmap" viewBox="0 0 1000 640" role="img" aria-label="Review village: a town square with a fountain, a stage, and a stall for each agent">
+  <defs>
+    <pattern id="cob" width="34" height="40" patternUnits="userSpaceOnUse"><rect width="34" height="40" fill="#c9a774"/><rect x="1.5" y="1.5" width="31" height="17" rx="6" fill="#ddc093"/><rect x="-15.5" y="21.5" width="31" height="17" rx="6" fill="#d8b98a"/><rect x="18.5" y="21.5" width="31" height="17" rx="6" fill="#e0c59a"/></pattern>
+    <radialGradient id="grass" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#7cad55"/><stop offset="1" stop-color="#4d7f36"/></radialGradient>
+    <radialGradient id="water" cx="45%" cy="40%" r="70%"><stop offset="0" stop-color="#9ff0f5"/><stop offset=".6" stop-color="#36bfd0"/><stop offset="1" stop-color="#1d8fa6"/></radialGradient>
+    <radialGradient id="glow" cx="50%" cy="0%" r="60%"><stop offset="0" stop-color="#fff6c8" stop-opacity=".55"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></radialGradient>
+    ${[["sr","#c9473a"],["sb","#3d6fb6"],["sg","#3f8f6a"],["sp","#8a5bb5"],["so","#e08a2e"]].map(([id,c])=>`<pattern id="${id}" width="20" height="10" patternUnits="userSpaceOnUse"><rect width="20" height="10" fill="#fff4dc"/><rect width="10" height="10" fill="${c}"/></pattern>`).join("")}
+  </defs>
+  <rect width="1000" height="640" fill="url(#grass)"/>
+  <ellipse cx="500" cy="352" rx="478" ry="292" fill="url(#cob)" stroke="#a88555" stroke-width="3"/>
+  <rect x="452" y="560" width="96" height="80" fill="url(#cob)"/>
+  <rect width="1000" height="300" fill="url(#glow)"/>
+  ${tree(36,46,1.05)}${tree(140,22)}${tree(862,22)}${tree(968,52,1.05)}${tree(22,262,.95)}${tree(982,262,.95)}${tree(26,596,1.1)}${tree(974,596,1.1)}${tree(376,640,.9)}${tree(624,640,.9)}
+  ${bush(355,248,"#e86a92")}${bush(632,248,"#f2c14e")}${bush(372,520,"#f2c14e")}${bush(614,520,"#e86a92")}${bush(222,384,"#9b7be0")}${bush(760,384,"#fff")}
+  <g>
+    <rect x="392" y="22" width="216" height="74" fill="#7a4b2a" stroke="#3b2614" stroke-width="2"/>
+    <path d="M392 22h42q-8 40 6 74h-48z" fill="#b8312f"/><path d="M608 22h-42q8 40 -6 74h48z" fill="#b8312f"/>
+    <path d="M386 18h228v12${" q-9.5 10 -19 0".repeat(12)}z" fill="#c0392b" stroke="#e3b341" stroke-width="2"/>
+    <path d="M366 96h268l18 44h-304z" fill="#c9965c" stroke="#5b3a1e" stroke-width="2"/>
+    <path d="M372 108h256M360 122h280" stroke="#a8743f" stroke-width="2"/>
+    <rect x="430" y="140" width="140" height="10" fill="#b5834d" stroke="#5b3a1e" stroke-width="1.5"/><rect x="444" y="150" width="112" height="9" fill="#a8743f" stroke="#5b3a1e" stroke-width="1.5"/>
+    <rect x="360" y="86" width="12" height="56" fill="#e3b341" stroke="#5b3a1e" stroke-width="1.5"/><rect x="628" y="86" width="12" height="56" fill="#e3b341" stroke="#5b3a1e" stroke-width="1.5"/>
+    <path d="M300 16Q500 112 700 16" fill="none" stroke="#5b3a1e" stroke-width="1.5"/>
+    ${pts.map(([x,y],i)=>i%3===1?`<circle cx="${x.toFixed(1)}" cy="${(y+7).toFixed(1)}" r="6" fill="#ffcf5c" stroke="#b5452f" stroke-width="1.5"/>`:`<path d="M${(x-7).toFixed(1)} ${y.toFixed(1)}h14l-7 13z" fill="${["#c9473a","#3d6fb6","#e9b949","#3f8f6a","#8a5bb5"][i%5]}"/>`).join("")}
+    ${sign(500,160+10,"Stage")}
+  </g>
+  <rect x="664" y="132" width="8" height="40" fill="#6b4423"/><rect x="770" y="132" width="8" height="40" fill="#6b4423"/>
+  <g>
+    <ellipse cx="500" cy="356" rx="138" ry="84" fill="#3f7f36"/>${flowers}
+    <ellipse cx="500" cy="352" rx="94" ry="56" fill="#cfc3ad" stroke="#8f8370" stroke-width="3"/>
+    <ellipse cx="500" cy="349" rx="80" ry="45" fill="url(#water)"/>
+    <ellipse cx="500" cy="346" rx="24" ry="13" fill="#cfc3ad" stroke="#8f8370" stroke-width="2"/>
+    <circle cx="500" cy="318" r="34" fill="#c8f6ff" opacity=".35"/>
+    <path class="spout" d="M500 284q16 34 9 58h-18q-7 -24 9 -58z" fill="#8de8ff" stroke="#3fb6d0" stroke-width="1.5"/>
+  </g>
+  ${house(72,102,158,"#b5452f","sr","Key shop")}
+  ${house(770,102,158,"#3f5f8f","sb","Workshop")}
+  ${stall(252,56,116,"sp","Test lab")}
+  ${stall(36,352,128,"sg","Inspector")}
+  ${stall(836,352,128,"so","Bell tower")}<path d="M900 316q-12 0 -12 14h24q0 -14 -12 -14z" fill="#e3b341" stroke="#5b3a1e" stroke-width="1.5"/>
+  ${house(150,430,156,"#4a5568","so","Finder's hut")}
+  ${stall(700,480,150,"sb","Lookout")}
+  ${sign(500,598,"Gate")}
+  </svg>`;
+}
+function vmPos(el,[x,y]){el.style.left=(x/10)+"%";el.style.top=(y/6.4)+"%"}
 function viewVillage(){
   return `
   <div class="vil">
     <div style="display:flex;flex-direction:column;gap:6px"><h2>Review village</h2>
-      <p class="muted" style="max-width:72ch">Type an app name and press Start. The agents take it from there: they find it in viaSocket, count what it has, check Zapier, n8n, Pipedream and Make, look for bugs, and run it last. Apps already reviewed replay their recorded review. A new name goes to the review queue.</p></div>
+      <p class="muted" style="max-width:72ch">Type an app name and press Start. The app arrives at the gate, and each agent walks out of its stall to work on it: finding it in viaSocket, counting actions and triggers, checking Zapier, n8n, Pipedream and Make, looking for bugs, and running it last. Bugs get pinned on the board by the stage. Apps already reviewed replay their recorded review; a new name goes to the review queue.</p></div>
     <form class="vil-bar" id="vil-form" novalidate>
       <input id="vil-app" list="vil-names" placeholder="Enter an app name, e.g. Airtable" value="${esc(VILL.app?VILL.app.name:"")}" aria-label="App name" autocomplete="off">
       <datalist id="vil-names">${DATA.map(a=>`<option value="${esc(a.name)}">`).join("")}</datalist>
@@ -510,38 +610,43 @@ function viewVillage(){
       <select id="vil-speed">${["1","2","4"].map(v=>`<option value="${v}" ${state.speed===v?"selected":""}>${v}×</option>`).join("")}</select>
     </form>
     <div class="vsteps" id="vil-steps">${VSTEPS.map((n,i)=>`<span class="vstep" data-i="${i}">${i+1}. ${n}</span>`).join("")}</div>
-    <section class="crew" aria-label="Agents">${CREW.map(c=>`<article class="mcard" data-ag="${c.k}" data-st="waiting">${monster(c)}<h3>${c.name}</h3><p>${c.job}</p><span class="mst"><i></i><span>Waiting</span></span></article>`).join("")}</section>
+    <div class="vscene-wrap"><div class="vscene" id="vil-scene">
+      ${sceneSvg()}
+      <section class="vboard" aria-label="Bug board"><div class="vboard-h"><b>Bug board</b><span id="vil-bcount">0 notes</span></div><div class="paper" id="vil-paper"></div></section>
+      <div class="parcel" id="vil-parcel" hidden><svg viewBox="0 0 40 30" aria-hidden="true"><rect x="2" y="4" width="36" height="24" rx="3" fill="#fff4dc" stroke="#5b3a1e" stroke-width="2"/><path d="M2 6l18 12 18-12" fill="none" stroke="#5b3a1e" stroke-width="2"/><circle cx="20" cy="18" r="4" fill="#c0392b"/></svg><span id="vil-parcel-t"></span></div>
+      ${CREW.map(c=>`<div class="vm${c.k==="reporter"||c.k==="tester"?" low":""}" data-ag="${c.k}" data-st="waiting" style="left:${VHOME[c.k][0]/10}%;top:${VHOME[c.k][1]/6.4}%">${monster(c)}<span class="tag"><i></i><b>${c.name}</b><span>Waiting</span></span></div>`).join("")}
+    </div></div>
+    <div class="vlegend"><span><i class="nt P0"></i>P0 critical</span><span><i class="nt P1"></i>P1 must fix</span><span><i class="nt P2"></i>P2</span><span><i class="nt gap"></i>Missing action</span><span><i class="nt err"></i>Error during review</span><span><i class="nt ok"></i>Confirmed live</span></div>
     <div class="vgrid">
       <section class="vpanel"><div class="toolbar" style="justify-content:space-between"><h3>What the agents are doing</h3><span class="muted" id="vil-status" role="status">Enter an app name to start.</span></div><ol class="feed" id="vil-feed"></ol></section>
       <div style="display:flex;flex-direction:column;gap:14px">
         <section class="vpanel"><h3 id="vil-appname">App</h3><div class="facts"><div class="fact"><b id="f-act">–</b><span>actions</span></div><div class="fact"><b id="f-trg">–</b><span>triggers</span></div><div class="fact"><b id="f-con">–</b><span>connection versions</span></div></div></section>
         <section class="vpanel"><h3>Actions and triggers, compared</h3><div class="cbars" id="vil-bars">${[["viasocket","viaSocket"],["zapier","Zapier"],["n8n","n8n"],["pipedream","Pipedream"],["make","Make"]].map(([k,n])=>`<div class="cbar ${k==="viasocket"?"us":""}" data-k="${k}"><span>${n}</span><span class="tr"><i></i></span><span class="n">waiting</span></div>`).join("")}</div></section>
-        <section class="board" id="vil-board"><div class="toolbar" style="justify-content:space-between"><h3>Bug board</h3><span id="vil-bcount" style="color:#fffaf0;font-size:13px">0 notes</span></div><div class="paper" id="vil-paper"></div>
-          <div class="vlegend"><span><i class="nt P0"></i>P0</span><span><i class="nt P1"></i>P1</span><span><i class="nt P2"></i>P2</span><span><i class="nt gap"></i>Missing action</span><span><i class="nt err"></i>Error during review</span><span><i class="nt ok"></i>Confirmed live</span></div></section>
       </div>
     </div>
     <section class="vend" id="vil-end" hidden></section>
   </div>`;
 }
+const vmEl=ag=>document.querySelector(`.vm[data-ag="${ag}"]`);
 function vilSet(ag,st,label){
-  const c=document.querySelector(`.mcard[data-ag="${ag}"]`); if(!c) return;
-  c.dataset.st=st; c.querySelector(".mst span").textContent=label||({waiting:"Waiting",working:"Working",found:"Found a problem",error:"Hit an error",done:"Done"}[st]);
+  const c=vmEl(ag); if(!c) return;
+  c.dataset.st=st; c.querySelector(".tag span").textContent=label||({waiting:"Waiting",working:"Working",found:"Found a problem",error:"Hit an error",done:"Done"}[st]);
 }
 function vilSay(ag,txt){
   document.querySelectorAll(".say").forEach(x=>x.remove());
-  const c=document.querySelector(`.mcard[data-ag="${ag}"]`); if(!c) return;
+  const c=vmEl(ag); if(!c) return;
   const d=document.createElement("div"); d.className="say"; d.textContent=txt.length>110?txt.slice(0,107)+"…":txt; c.appendChild(d);
 }
 function vilNote(ag,kind,instant){
   const paper=$("#vil-paper");
   const add=()=>{const n=document.createElement("span");n.className="nt "+kind;paper.appendChild(n);const k=paper.children.length;$("#vil-bcount").textContent=`${k} note${k>1?"s":""}`};
-  const c=document.querySelector(`.mcard[data-ag="${ag}"] .mon`);
+  const c=document.querySelector(`.vm[data-ag="${ag}"] .mon`);
   if(instant||!c||matchMedia("(prefers-reduced-motion: reduce)").matches){add();return}
   const a=c.getBoundingClientRect(), b=paper.getBoundingClientRect(), f=document.createElement("span");
-  const x0=a.left+a.width*.7, y0=a.top+a.height*.6;
+  const x0=a.left+a.width*.7, y0=a.top+a.height*.5;
   f.className="flynote nt "+kind; f.style.left=x0+"px"; f.style.top=y0+"px"; document.body.appendChild(f);
-  const dx=b.left+16+Math.random()*Math.max(10,b.width-50)-x0, dy=b.top+20-y0;
-  f.animate([{transform:"translate(0,0) rotate(0)"},{transform:`translate(${dx*.5}px,${dy*.5-80}px) rotate(-20deg)`},{transform:`translate(${dx}px,${dy}px) rotate(6deg)`}],
+  const dx=b.left+8+Math.random()*Math.max(10,b.width-30)-x0, dy=b.top+10-y0;
+  f.animate([{transform:"translate(0,0) rotate(0)"},{transform:`translate(${dx*.5}px,${dy*.5-70}px) rotate(-20deg)`},{transform:`translate(${dx}px,${dy}px) rotate(6deg)`}],
     {duration:900/Number(state.speed||2),easing:"ease-in-out"}).onfinish=()=>{f.remove();add()};
 }
 function vilFeed(e){
@@ -556,13 +661,20 @@ function vilBar(e,a){
   row.querySelector("i").style.width=(v?Math.round(n/max*100):0)+"%";
   row.querySelector(".n").textContent=v==null?"not checked":n?`${v[0]} actions, ${v[1]} triggers`:"not listed";
 }
+function vilParcel(at){const p=$("#vil-parcel");p.hidden=false;vmPos(p,at)}
 function vilApply(e,a,instant){
   document.querySelectorAll(".vstep").forEach((s,i)=>{s.classList.toggle("done",i<e.st);s.classList.toggle("live",i===e.st)});
   const parallel=e.st===4?["conn","act","trig"]:[];
-  CREW.forEach(c=>{const card=document.querySelector(`.mcard[data-ag="${c.k}"]`);
-    if(card&&c.k!==e.ag&&!parallel.includes(c.k)&&["working","found","error"].includes(card.dataset.st)) vilSet(c.k,"done")});
+  CREW.forEach(c=>{const m=vmEl(c.k);
+    if(m&&c.k!==e.ag&&!parallel.includes(c.k)&&["working","found","error"].includes(m.dataset.st)){vilSet(c.k,"done");vmPos(m,VHOME[c.k])}});
   vilSet(e.ag,e.err?"error":e.found?"found":"working");
-  if(e.found&&!instant){const card=document.querySelector(`.mcard[data-ag="${e.ag}"]`);card.classList.remove("hop");void card.offsetWidth;card.classList.add("hop")}
+  const me=vmEl(e.ag);
+  if(e.ag==="finder"&&e.st===0){vmPos(me,[VGATE[0]-46,VGATE[1]]);vilParcel([VGATE[0]+6,VGATE[1]-8]);$("#vil-parcel-t").textContent=a.name}
+  else if(e.ag==="finder"){vmPos(me,[440,470]);vilParcel([500,452])}
+  else{vmPos(me,vWork(e.ag));
+    if(e.st===4) vilParcel([500,452]);
+    else{const w=vWork(e.ag);vilParcel([w[0]+(w[0]<500?44:-44),w[1]-6])}}
+  if(e.found&&!instant){me.classList.remove("hop");void me.offsetWidth;me.classList.add("hop")}
   if(!instant) vilSay(e.ag,e.txt);
   vilFeed(e);
   if(e.chip) $("#vil-appname").textContent=`${a.name} · ${a.domain}`;
@@ -571,10 +683,11 @@ function vilApply(e,a,instant){
   if(e.note) vilNote(e.ag,e.note,instant);
 }
 function vilFinish(a){
-  CREW.forEach(c=>vilSet(c.k,"done"));
+  CREW.forEach(c=>{vilSet(c.k,"done");if(c.k!=="reporter") vmPos(vmEl(c.k),VHOME[c.k])});
+  vmPos(vmEl("reporter"),VSTAGE); vilParcel([VSTAGE[0]+72,VSTAGE[1]-4]);
   document.querySelectorAll(".vstep").forEach(s=>{s.classList.add("done");s.classList.remove("live")});
-  document.querySelectorAll(".say").forEach(x=>x.remove());
   vilSet("reporter","done","Report ready");
+  vilSay("reporter",a.score!=null?`${a.name}: ${a.score} out of 100. Not OK yet.`:`${a.name}: not OK yet.`);
   $("#vil-status").textContent="Review finished.";
   const v=$("#vil-end"); v.hidden=false;
   v.innerHTML=`<div><h2>${esc(a.name)}: ${a.score!=null?`about ${a.score} out of 100`:"not scored"} <span class="pill p0">Not OK</span></h2><p class="muted" style="margin-top:4px">${a.bugs.length} findings: ${count(a,"P0")} critical, ${count(a,"P1")} must fix. ${esc(a.line)}</p></div>
@@ -583,10 +696,10 @@ function vilFinish(a){
 function vilRun(a,instant){
   clearInterval(VILL.timer); VILL.app=a; $("#view").innerHTML=viewVillage();
   const E=vilStory(a);
-  if(instant||matchMedia("(prefers-reduced-motion: reduce)").matches){E.forEach(e=>vilApply(e,a,true));vilFinish(a);return}
+  if(instant||matchMedia("(prefers-reduced-motion: reduce)").matches){$("#vil-scene").classList.add("instant");E.forEach(e=>vilApply(e,a,true));vilFinish(a);return}
   $("#vil-status").textContent="Review running…"; let i=0;
   const tick=()=>{ if(i>=E.length){clearInterval(VILL.timer);setTimeout(()=>vilFinish(a),400);return} vilApply(E[i],a,false); i++; };
-  tick(); VILL.timer=setInterval(tick,1700/Number(state.speed||2));
+  tick(); VILL.timer=setInterval(tick,1900/Number(state.speed||2));
 }
 async function vilUnknown(name){
   clearInterval(VILL.timer); VILL.app=null; $("#view").innerHTML=viewVillage(); $("#vil-app").value=name;
