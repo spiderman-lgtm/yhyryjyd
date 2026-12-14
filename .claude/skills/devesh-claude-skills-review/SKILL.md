@@ -500,6 +500,9 @@ Multi-app summary: `| App | Used ver | Latest ver | Lowest score | Status | Top 
 | VehDB | Help says batch max 100, real limit depends on plan (10 Free) | T-C4: limits that vary by plan must say so |
 | VehDB | `/me` test response has `team`/`plan` but label used the API key | C10: always check the test response for a label value before accepting "shape not documented" |
 | VehDB | Taxonomy "models" endpoints require `make` (422) but field optional | T-A3 confirmed by targeted dry run with empty value |
+| Dreamdata | Tracking/ingest API answers 201 to ANY key and ANY body (checked with a made-up key and a message with no user) | C7/Step L: send one call with a fake key and one with a bad body; if both pass, the test call cannot check the key → connection help must say so and tell users where to see that events arrived; the code's "User ID or Anonymous ID" check is then the only guard (keep it, enforce it in the form) |
+| Dreamdata | Plug published public with "dry run: not run" in its notes | A4/R-6: read `metadata.aiContext.dryRun`; published without a dry run = P1 |
+| Dreamdata | "One of" identifiers (User ID / Anonymous ID) both optional in the form, code throws if both empty | T-A4 + Bug-2: Identify By selector with the matching required field (Zapier uses "Main ID Type") |
 
 ## 7. Known bugs (team)
 
@@ -740,6 +743,7 @@ User jab bhi bug, galti ya improvement bataye:
 
 ## 10. Changelog
 - 2026-12-14: Review desk web app built and deployed to Embarko (Section 7d).
+- 2026-12-14: Dreamdata review: 3 learned checks (API accepts any key/body, published without dry run, one-of IDs need a selector).
 - 2026-12-14: Fix options after every review (Section 4a) and "Fix this app" panel on the desk (admins only, goes to the queue as a fix request).
 - 2026-12-14: Front page redone as design A; app name box shows the app's review report (Section 7d).
 - 2026-12-14: API version audit (Step C): current-vs-old version table per action/trigger/connection, ID/pagination/param breakage check, old published versions; new `🧬 API versions` section in the answer layout.

@@ -33,6 +33,33 @@ B("P3","publish","Plug","White brand colour and a 64 px logo.","Set the brand co
 "missing":[["New Contract Award trigger","API only","Low"]],
 "comp":"Not listed on Zapier, n8n or Pipedream. Make not checked for this app."})
 
+apps.append({"id":"dreamdata","name":"Dreamdata","domain":"dreamdata.io","reviewed":"2026-12-14","state":"Live, public","counts":{"actions":5,"triggers":0,"connections":1},"score":54,
+"areas":{"connection":10,"fields":85,"code":40,"dropdowns":None,"triggers":None,"samples":60,"limits":None,"publish":60},
+"dry":{"status":"none","note":"Not run. All 5 actions write events into a real Dreamdata account, so they need your OK first. The plug was also published without a dry run. Direct API calls showed Dreamdata answers 201 to any key and any message, so a dry run can only show the request was sent."},
+"line":"The connection shows the API key, and a wrong key still connects and every action still says success, so events can be lost without anyone noticing.",
+"bugs":[
+B("P0","connection","Connection","The connection label shows the API key (masked).","Use a fixed label such as Dreamdata, or a name the user types."),
+B("P1","connection","Connection, Identify Contact, Track Event, Track Page View, Associate Contact With Company, Alias Contact","Dreamdata answers 201 to any key, so a wrong key connects and every action reports success while the events are dropped.","Say in the connection help that the key is not checked, and how to check events arrived (Dreamdata Data Platform, Test Your Tracking)."),
+B("P1","connection","Connection","The test call builds the Authorization header itself, although the connection already sends it.","Remove the header from the test call."),
+B("P1","publish","Plug","Published as public today without any dry run.","Dry-run each action on a test Dreamdata account before the next publish."),
+B("P1","code","Identify Contact, Track Event, Track Page View, Associate Contact With Company, Alias Contact","Each action returns a made-up success: true with its own keys.","Return the sent message ID, type and timestamp only, without the invented success flag."),
+B("P1","fields","Identify Contact, Track Event, Track Page View, Associate Contact With Company","User ID and Anonymous ID are both optional, but the code fails when both are empty.","Add an Identify By choice (User ID or Anonymous ID) that shows the matching required field."),
+B("P1","code","Identify Contact, Track Event, Track Page View, Associate Contact With Company, Alias Contact","Hard-coded errors such as Event Name is required, for fields the form already requires.","Remove them. Keep only the one check the API cannot do (User ID or Anonymous ID)."),
+B("P1","code","Identify Contact, Track Event, Track Page View, Associate Contact With Company, Alias Contact","A second try/catch sits inside the key-value helper.","Remove the inner try. The key-value fields arrive as pairs."),
+B("P2","fields","Identify Contact, Track Event, Track Page View, Associate Contact With Company, Alias Contact","Timestamp is free text and sent as typed. A date like 2026-02-06 is not converted.","Accept YYYY-MM-DD and YYYY-MM-DD HH:mm and convert to ISO 8601."),
+B("P2","code","Identify Contact, Track Event, Track Page View, Associate Contact With Company, Alias Contact","The same helper code is copied into all 5 actions.","Keep it short and identical, or move shared parts to one component."),
+B("P2","samples","Identify Contact, Track Event, Track Page View, Associate Contact With Company, Alias Contact","Samples carry the invented success: true.","Update the samples after the return is fixed."),
+B("P2","publish","Plug","The brand colour is white (#fff).","Set Dreamdata's real brand colour and confirm the logo."),
+B("P3","code","Identify Contact","The code reads Page URL and Page Referrer, but the form has no such fields.","Remove the unused lines or add the two fields."),
+B("P3","connection","Connection","The help links to the developer docs, not to where the key is made.","Link the Dreamdata page with Data Platform, Sources, Server Side Analytics APIs."),
+B("P3","fields","Identify Contact, Track Event, Track Page View, Associate Contact With Company","Anonymous ID help does not say that server-side users must create it, or that cookieless gives company-level tracking only.","Add one line with both points."),
+B("P3","fields","Identify Contact, Track Event, Track Page View, Associate Contact With Company","Additional Traits and Properties send every value as text, so numbers arrive as strings.","Say so in help, or convert numbers."),
+B("P3","code","Identify Contact, Track Event, Track Page View, Associate Contact With Company, Alias Contact","No library name is sent in the message context.","Send context.library name viaSocket so events can be traced.")],
+"dropdowns":[],
+"versions":{"current":"Tracking API v1 (POST /v1/batch), the only version","rows":[["Connection test and all 5 actions","/v1/batch","Current"]]},
+"missing":[["Track Stage (order or subscription with value)","1 of 4 (Zapier), documented","High"],["Track and Identify (form fill)","1 of 4 (Zapier), docs say both calls are needed","Medium"],["Send Batch (several messages in one call)","1 of 4 (Pipedream)","Medium"],["Track Lead Ads","1 of 4 (Zapier), not in the tracking docs","Low"]],
+"comp":"Zapier: 6 actions (Identify User, Track Event, Track and Identify, Track Stage, Track Lead Ads, Group User). Pipedream: 6 actions (Identify User, Track Event, Track Page View, Identify Company, Alias User, Send Batch). Not on n8n. Make: not found, check manually. No one has triggers: Dreamdata has no read or webhook API."})
+
 apps.append({"id":"todoist","name":"Todoist","domain":"todoist.com","reviewed":"2026-12-14","state":"Live, public","counts":{"actions":13,"triggers":4,"connections":2},"score":39,
 "areas":{"connection":35,"fields":65,"code":25,"dropdowns":35,"triggers":50,"samples":30,"limits":10,"publish":50},
 "dry":{"status":"none","note":"No Todoist test account is connected, so nothing was run. Every finding comes from the code, the forms and Todoist's docs."},
@@ -257,14 +284,16 @@ INC={
  "zendesk-support":["No Zendesk test account is connected, so the dry run was skipped."],
  "veritahire":["Get Hiring Benchmark came back 422: the test job's role is not covered.","viaSocket stopped keyed actions run in one batch (CAP_STOP)."],
  "osiro":["Create Lead with an empty body still waits for permission to run."],
- "osuite":[]}
+ "osuite":[],
+ "dreamdata":["Dreamdata answered 201 to a made-up key and to a message with no user, so the API never rejects bad input.","The dry run was not run: every action writes real events."]}
 NL={"zapier":[0,0],"n8n":[0,0],"pipedream":[0,0],"make":None}
 COMP={
  "todoist":{"zapier":[14,3],"n8n":[36,0],"pipedream":[45,8],"make":[39,1]},
  "airtable":{"zapier":[22,2],"n8n":[8,1],"pipedream":[19,8],"make":[23,2]},
  "zendesk-support":{"zapier":[20,13],"n8n":None,"pipedream":[33,10],"make":None},
  "osiro":{"zapier":None,"n8n":None,"pipedream":None,"make":None},
- "osuite":{"zapier":None,"n8n":None,"pipedream":None,"make":None}}
+ "osuite":{"zapier":None,"n8n":None,"pipedream":None,"make":None},
+ "dreamdata":{"zapier":[6,0],"n8n":[0,0],"pipedream":[6,0],"make":None}}
 for a in apps:
     a["incidents"]=INC.get(a["id"],[])
     a["compCounts"]=COMP.get(a["id"],NL)
@@ -274,4 +303,4 @@ with open("api/seed-reviews.json","w") as f:
 print(len(apps),"apps",sum(len(a["bugs"]) for a in apps),"bugs")
 for a in apps:
     if a["areas"]:
-        print(a["name"], round(sum(a["areas"][k]*w for k,w in W)/100), a["score"])
+        print(a["name"], round(sum(a["areas"][k]*w for k,w in W if a["areas"][k] is not None)/sum(w for k,w in W if a["areas"][k] is not None)), a["score"])

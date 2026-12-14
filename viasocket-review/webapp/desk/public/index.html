@@ -459,7 +459,7 @@ function fixPanel(a){
 }
 function reportHtml(a){
   const d=dryLabel(a.dry), top=a.bugs.filter(b=>b.s==="P0"||b.s==="P1").slice(0,3);
-  const weak=a.score!=null&&a.areas?WEIGHTS.map(([k,n])=>[n,a.areas[k]]).sort((x,y)=>x[1]-y[1]).slice(0,2):[];
+  const weak=a.score!=null&&a.areas?WEIGHTS.map(([k,n])=>[n,a.areas[k]]).filter(x=>x[1]!=null).sort((x,y)=>x[1]-y[1]).slice(0,2):[];
   const when=a.reviewed?new Date(a.reviewed+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"";
   return `<div class="rep">
     <div class="rep-top"><span><b>${esc(a.name)}</b><br><span class="lo">${esc(a.domain)} · reviewed ${esc(when)}</span></span>
@@ -601,7 +601,7 @@ function viewApp(a){
     <div>
       ${a.score==null?`<p class="big-score muted" style="font-size:28px">Not scored</p><p class="muted" style="font-size:13px">This app was reviewed before scoring began. Its findings below are complete.</p>`:`
       <p class="big-score">${a.score}<small> / 100</small></p>
-      <div class="areas" style="margin-top:10px">${WEIGHTS.map(([k,n])=>`<div class="area"><span>${n}</span><span class="bar" role="img" aria-label="${n} ${a.areas[k]} percent"><i class="${barClass(a.areas[k])}" style="width:${a.areas[k]}%"></i><u></u></span><span class="num">${a.areas[k]}</span></div>`).join("")}</div>
+      <div class="areas" style="margin-top:10px">${WEIGHTS.map(([k,n])=>a.areas[k]==null?`<div class="area"><span>${n}</span><span class="muted" style="font-size:12.5px">Not applicable</span><span class="num">–</span></div>`:`<div class="area"><span>${n}</span><span class="bar" role="img" aria-label="${n} ${a.areas[k]} percent"><i class="${barClass(a.areas[k])}" style="width:${a.areas[k]}%"></i><u></u></span><span class="num">${a.areas[k]}</span></div>`).join("")}</div>
       <p class="muted" style="font-size:12px;margin-top:8px">The dark mark is the pass line at 90. Estimate.</p>`}
     </div>
   </section>
