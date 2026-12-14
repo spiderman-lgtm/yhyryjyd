@@ -132,7 +132,8 @@ async function authRoutes(req, res, p) {
     const email = normEmail(b.email);
     if (limited('login:' + email, 10, 900_000) || limited('loginip:' + ip(req), 30, 900_000)) return fail(res, 429, 'slow_down', 'Too many tries. Wait 15 minutes.');
     const u = db.users[email];
-    if (!checkPass(u, String(b.password || ''))) return fail(res, 401, 'bad_login', 'Email or password is wrong.');
+    const pw = String(b.password || '');
+    if (!checkPass(u, pw) && !(pw.trim() !== pw && checkPass(u, pw.trim()))) return fail(res, 401, 'bad_login', 'Email or password is wrong.'); // spaces copied along with the password are forgiven
     if (!mailReady()) {
       if (u.role !== 'admin') return fail(res, 503, 'mail_not_ready', 'Sign-in codes cannot be emailed yet. Ask an admin to connect the email sender.');
       const [id] = newTicket(email, 'login', 'setup_code', true);

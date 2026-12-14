@@ -105,7 +105,7 @@ function busy(form,on){for(const b of form.querySelectorAll("button"))b.disabled
 function codeStep(j,purpose){
   T={ticket:j.ticket,method:j.method,purpose};
   const sc=j.method==="setup_code";
-  $("#code-label").textContent=sc?"Setup code":"6-digit code";
+  $("#code-label").textContent=sc?"Setup code (in the setup-code.txt file you were sent)":"6-digit code";
   const ci=$("#f-code [name=code]");ci.className=sc?"":"code";ci.maxLength=sc?100:6;ci.inputMode=sc?"text":"numeric";ci.value="";
   $("#code-lead").textContent=j.message&&sc?j.message:`We emailed a code to ${j.sentTo}. It works for 10 minutes.`+(purpose==="set"?" Then choose your password.":"");
   $("#set-fields").hidden=purpose!=="set";
