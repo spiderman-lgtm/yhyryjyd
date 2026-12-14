@@ -413,6 +413,7 @@ Multi-app summary: `| App | Used ver | Latest ver | Lowest score | Status | Top 
 | VeritaHire | Live API ka error message undocumented params batata hai (job-status: employer + title) | Step C: har free GET ko bina params `curl` karo, error message padho |
 | VeritaHire | Sample keys real output se alag (Hiring Signals) | H sample: dry run `facts.keys` vs sample keys compare karo |
 | VeritaHire | Code mein banaya "What or Where required" jabki API dono ke bina chalti hai | T-A3: har `throw` ko live/doc se confirm karo |
+| VehDB | Filter value from docs/help returns 0 results but the dry run still says pass (boat fuel `Gas` and car `GASOLINE` return nothing; real values `Gasoline` / `GAS`) | Step J/G2: a pass with an empty list is NOT a pass for a filter. Run each text/enum filter with verbose output, check `total`, compare the docs value with a value copied from a real record |
 | Zendesk Support | OAuth connection has no refresh code (tokens expire in 30 min) and old versions' refresh code is wrong | C2/C7: read the provider's token-expiry docs; refresh code must use grant_type refresh_token; ask for expires_in |
 | Zendesk Support | Most actions/triggers pinned to an old connection version (v4) while preferred is V11 | Step A: count versions per connection version; mixed versions = P0 |
 | Zendesk Support | Several actions "published" with no live-version pointer; several published versions per action | Step A: confirm which version is live; list old versions to unpublish |
@@ -569,6 +570,7 @@ User jab bhi bug, galti ya improvement bataye:
 6. Review ke dauraan nayi tarah ki galti mile (Step L) → user ke kahe bina bhi khud Section 6 mein add karo, same tareeke se, aur review ke end mein user ko batao.
 
 ## 10. Changelog
+- 2026-12-13: VehDB re-review — empty-but-passing filter check (docs value vs real value), added to learned checks.
 - 2026-12-13: User rule — static dropdowns must list ALL docs values (docs N / plug M check); dynamic dropdown empty in dry run → find cause, and if the account has no data create minimal test records (with the user's OK per app) so it can be tested.
 - 2026-12-13: User rule — mandatory dropdown audit (Step G2): static options vs docs, right control, dynamic dropdown load/search/paging/dependency, ID fields, and what to do when the option list is not available (dynamic via API, documented-only static with custom fallback, account-specific list, or text + Unverified + feedback). T-B11–T-B13. Tick table in report.
 - 2026-12-13: Zendesk Support review (38 actions, 12 triggers): 7 learned checks (refresh code, old connection versions, no live pointer, draft clutter, cursor paging, created_at, delete by search).
