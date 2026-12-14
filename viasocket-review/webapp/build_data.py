@@ -244,8 +244,32 @@ B("P1","dropdowns","Get Governance Proof","Format offers a value the API does no
 B("P1","fields","Register Identity","The Agent ID help does not say where the ID comes from, and no action lists it.","Fix the help.")],
 "dropdowns":[],"versions":None,"missing":[],"comp":"Earlier review. Full detail is in the report file."})
 
+
+# Review-time incidents (errors the agents hit while reviewing) and competitor counts (actions, triggers; None = not checked, 0 = not listed)
+INC={
+ "tender-radar":["The page loop was not run, to protect the 5,000 calls a day quota."],
+ "todoist":["No Todoist test account is connected, so the dry run was skipped."],
+ "airtable":["Airtable answered 429 Too many requests during the dry run (5 requests a second per base).","Old connection versions hold hard-coded credentials: flagged, values never shown."],
+ "vehdb":["VehDB answered 429: the Free plan allows 10 calls a minute.","viaSocket stopped a large dry-run batch (CAP_STOP).","Empty list forms came back 422: a narrowing filter is required."],
+ "veabird":["The dry run was declined, so three findings were checked with direct API calls."],
+ "unfoldip":["Empty form came back 400.","A wrong date format came back 422 with a bare error."],
+ "fundedlytics":["Fundedlytics answered 429: 10 calls a minute on the free key.","Two runs came back 403: the Pro plan is needed."],
+ "zendesk-support":["No Zendesk test account is connected, so the dry run was skipped."],
+ "veritahire":["Get Hiring Benchmark came back 422: the test job's role is not covered.","viaSocket stopped keyed actions run in one batch (CAP_STOP)."],
+ "osiro":["Create Lead with an empty body still waits for permission to run."],
+ "osuite":[]}
+NL={"zapier":[0,0],"n8n":[0,0],"pipedream":[0,0],"make":None}
+COMP={
+ "todoist":{"zapier":[14,3],"n8n":[36,0],"pipedream":[45,8],"make":[39,1]},
+ "airtable":{"zapier":[22,2],"n8n":[8,1],"pipedream":[19,8],"make":[23,2]},
+ "zendesk-support":{"zapier":[20,13],"n8n":None,"pipedream":[33,10],"make":None},
+ "osiro":{"zapier":None,"n8n":None,"pipedream":None,"make":None},
+ "osuite":{"zapier":None,"n8n":None,"pipedream":None,"make":None}}
+for a in apps:
+    a["incidents"]=INC.get(a["id"],[])
+    a["compCounts"]=COMP.get(a["id"],NL)
 json.dumps(apps)
-with open("reviews.json","w") as f:
+with open("api/seed-reviews.json","w") as f:
     f.write("[\n"+",\n".join(json.dumps(a,ensure_ascii=False) for a in apps)+"\n]\n")
 print(len(apps),"apps",sum(len(a["bugs"]) for a in apps),"bugs")
 for a in apps:

@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plug review desk</title>
+<meta name="claude:search" content="A team review desk for viaSocket app integrations (plugs). Reviewers type an app name to add it to a review queue, and results appear when the review agent finishes. It lists each reviewed app with a health score out of 100, its verdict, and every bug found, grouped by action and trigger with severity filters. A review village shows furry monster agents working through an app step by step: finding it, counting actions, comparing competitors, pinning bugs and running it, and a scoring tab explains the weights. A QA dashboard, audit tracker or bug scoreboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: an inspection ledger. A scoreboard of apps opens into one app's file: score against the 90 pass line, then findings filed under each action. */
+:root{
+  --bg:#f1f4f3; --surface:#ffffff; --sunk:#e8edeb; --ink:#13201d; --muted:#586a65; --line:#d3dcd9;
+  --accent:#0b6b5d; --accent-ink:#ffffff;
+  --p0:#b92d2d; --p1:#b85c0c; --p2:#8a6d05; --p3:#5f6d74; --ok:#1c7442;
+  --p0-bg:#fbe9e7; --p1-bg:#fcefdf; --p2-bg:#f8f1d3; --p3-bg:#e9edef; --ok-bg:#e0f2e7;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --r:10px;
+  --vbg:#eadfd1; --vcard:#f8f4ee; --vline:#e3d6c5; --horn:#d9a066; --grass:#cfe3c4; --grass2:#bfd8b2; --path:#e6d7b5; --wood:#8a5a32; --paper:#fffdf6;
+  --ag-lead:#0b6b5d; --ag-conn:#2f62a8; --ag-act:#7d45b4; --ag-trig:#b8571d; --ag-comp:#1f8a72; --ag-dry:#a8355e;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0e1514; --surface:#162120; --sunk:#111a19; --ink:#e4eeeb; --muted:#93a6a1; --line:#27373400;
+    --line:#273734; --accent:#4fc4af; --accent-ink:#06211c;
+    --p0:#ff8f85; --p1:#ffb168; --p2:#e6cb5c; --p3:#a9b8bf; --ok:#6fd49a;
+    --p0-bg:#3a1917; --p1-bg:#3a2611; --p2-bg:#332c0d; --p3-bg:#222d31; --ok-bg:#143021;
+    --vbg:#1e1a17; --vcard:#27221e; --vline:#3a322b; --horn:#c99256; --grass:#1d2e22; --grass2:#22362a; --path:#3a3427; --wood:#6e4a2c; --paper:#efe9d8;
+    --ag-lead:#4fc4af; --ag-conn:#7aa7ee; --ag-act:#bb8ff0; --ag-trig:#f29a5e; --ag-comp:#5fd3b4; --ag-dry:#f07aa2;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0e1514; --surface:#162120; --sunk:#111a19; --ink:#e4eeeb; --muted:#93a6a1; --line:#273734;
+  --accent:#4fc4af; --accent-ink:#06211c;
+  --p0:#ff8f85; --p1:#ffb168; --p2:#e6cb5c; --p3:#a9b8bf; --ok:#6fd49a;
+  --p0-bg:#3a1917; --p1-bg:#3a2611; --p2-bg:#332c0d; --p3-bg:#222d31; --ok-bg:#143021;
+    --vbg:#1e1a17; --vcard:#27221e; --vline:#3a322b; --horn:#c99256; --grass:#1d2e22; --grass2:#22362a; --path:#3a3427; --wood:#6e4a2c; --paper:#efe9d8;
+    --ag-lead:#4fc4af; --ag-conn:#7aa7ee; --ag-act:#bb8ff0; --ag-trig:#f29a5e; --ag-comp:#5fd3b4; --ag-dry:#f07aa2;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--body)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:26px;font-weight:700;letter-spacing:-.01em}
+h2{font-size:21px;font-weight:700}
+h3{font-size:15px;font-weight:700;font-family:var(--body)}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 20px 64px;display:flex;flex-direction:column;gap:20px}
+header.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:14px}
+.brand{display:flex;flex-direction:column;gap:2px}
+.brand small{color:var(--muted);font-size:13px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{padding:7px 13px;border-radius:999px;color:var(--muted);text-decoration:none;font-weight:500;border:1px solid transparent}
+nav a:hover{border-color:var(--line);color:var(--ink)}
+nav a[aria-current="page"]{background:var(--ink);color:var(--bg)}
+.muted{color:var(--muted)}
+.mono{font-family:var(--mono);font-size:13px}
+.num{font-variant-numeric:tabular-nums}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.grid{display:grid;gap:12px}
+.tiles{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.tile b{display:block;font:700 30px/1 var(--display);font-variant-numeric:tabular-nums}
+.tile span{color:var(--muted);font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill.p0{background:var(--p0-bg);color:var(--p0)} .pill.p1{background:var(--p1-bg);color:var(--p1)}
+.pill.p2{background:var(--p2-bg);color:var(--p2)} .pill.p3{background:var(--p3-bg);color:var(--p3)}
+.pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.plain{background:var(--sunk);color:var(--muted)}
+/* scoreboard */
+.rows{display:flex;flex-direction:column;gap:8px}
+.row{display:grid;grid-template-columns:minmax(150px,1.3fr) minmax(170px,1.2fr) minmax(190px,1.4fr) minmax(120px,.8fr) 20px;gap:14px;align-items:center;text-align:left;width:100%;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--p1);border-radius:var(--r);padding:12px 14px;cursor:pointer}
+.row:hover{border-color:var(--accent);border-left-color:var(--accent)}
+.row.has-p0{border-left-color:var(--p0)}
+.row .name{font:700 16px/1.2 var(--display)}
+.row .sub{color:var(--muted);font-size:12.5px}
+.counts{display:flex;gap:5px;flex-wrap:wrap}
+.chev{color:var(--muted);font-size:18px}
+.scorebar{position:relative;height:10px;border-radius:999px;background:var(--sunk);margin-top:6px}
+.scorebar i{position:absolute;inset:0 auto 0 0;border-radius:999px;background:var(--p1)}
+.scorebar i.low{background:var(--p0)} .scorebar i.pass{background:var(--ok)}
+.scorebar u{position:absolute;left:90%;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.scoreline{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.scoreline b{font:700 18px/1 var(--display)}
+.scoreline small{color:var(--muted);font-size:11.5px}
+@media (max-width:820px){.row{grid-template-columns:1fr 1fr}.row .chev{display:none}}
+@media (max-width:480px){.row{grid-template-columns:1fr}}
+/* detail */
+.back{align-self:flex-start;background:none;border:1px solid var(--line);border-radius:999px;padding:5px 13px;cursor:pointer;color:var(--muted)}
+.back:hover{color:var(--ink);border-color:var(--ink)}
+.file-head{display:grid;grid-template-columns:1fr minmax(240px,340px);gap:20px;align-items:start}
+@media (max-width:760px){.file-head{grid-template-columns:1fr}}
+.big-score{font:700 54px/1 var(--display);font-variant-numeric:tabular-nums}
+.big-score small{font:500 16px var(--body);color:var(--muted)}
+.areas{display:flex;flex-direction:column;gap:7px}
+.area{display:grid;grid-template-columns:150px 1fr 34px;gap:8px;align-items:center;font-size:13px}
+.area .bar{height:8px;border-radius:999px;background:var(--sunk);position:relative}
+.area .bar i{position:absolute;inset:0 auto 0 0;border-radius:999px;background:var(--p1)}
+.area .bar i.low{background:var(--p0)} .area .bar i.pass{background:var(--ok)}
+.area .bar u{position:absolute;left:90%;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;cursor:pointer;font-size:13px;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.toolbar input[type=search],.toolbar select{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 10px;min-width:0}
+.toolbar input[type=search]{flex:1 1 200px}
+.btn{border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:7px 14px;font-weight:600;cursor:pointer}
+.btn.ghost{background:none;color:var(--accent)}
+.item{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
+.item>h3{padding:10px 14px;background:var(--sunk);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}
+.bug{display:grid;grid-template-columns:54px 1fr 1fr;gap:12px;padding:10px 14px;border-top:1px solid var(--line);align-items:start}
+.bug:first-of-type{border-top:0}
+.bug .fix{color:var(--muted)}
+.bug .fix::before{content:"Fix  ";font-weight:600;color:var(--accent);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.bug .tag{display:inline-block;margin-left:6px;font-size:11.5px;color:var(--ok);font-weight:600}
+@media (max-width:700px){.bug{grid-template-columns:54px 1fr}.bug .fix{grid-column:2}}
+.two{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:6px 8px;border-top:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500;border-top:0;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.scroll{overflow-x:auto}
+ol.top5{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+/* walkthrough */
+.steps{display:flex;flex-direction:column;gap:0;position:relative}
+.step{display:grid;grid-template-columns:40px 1fr;gap:14px;padding:10px 0;position:relative}
+.step::before{content:"";position:absolute;left:19px;top:44px;bottom:-10px;width:2px;background:var(--line)}
+.step:last-child::before{display:none}
+.dot{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;font:700 15px var(--display);color:var(--muted)}
+.step.on .dot{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.step .body{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:11px 14px;display:flex;flex-direction:column;gap:5px}
+.step.on .body{border-color:var(--accent)}
+.step .found{display:none;font-size:13.5px}
+.step.on .found{display:block}
+.step .found ul{margin:4px 0 0;padding-left:18px}
+.stages{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.stage{display:flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:13px;color:var(--muted)}
+.stage b{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--sunk);font:700 11px var(--display)}
+.stage.done{color:var(--ink);border-color:var(--ok)} .stage.done b{background:var(--ok);color:var(--surface)}
+.stage.live{color:var(--ink);border-color:var(--accent)} .stage.live b{background:var(--accent);color:var(--accent-ink)}
+.lanes{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(310px,1fr))}
+.lane{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;min-height:170px}
+.lane.live{border-color:var(--accent)}
+.lane header{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;padding:10px 14px;border-bottom:1px solid var(--line)}
+.lane header small{display:block;color:var(--muted);font-size:12.5px;font-weight:400}
+.lane ul{list-style:none;margin:0;padding:8px 14px 12px;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.lane li{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:start}
+.lane li .t{font-family:var(--mono);font-size:11.5px;color:var(--muted);padding-top:2px}
+.lane .wait{color:var(--muted);padding:12px 14px;font-size:13.5px}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block}
+@media (prefers-reduced-motion:no-preference){.lane.live .pulse{animation:pulse 1s ease-in-out infinite}.lane li{animation:rise .25s ease-out}}
+@keyframes pulse{50%{opacity:.25}} @keyframes rise{from{opacity:.2;transform:translateY(4px)}to{opacity:1;transform:none}}
+.village{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
+@media (max-width:900px){.village{grid-template-columns:1fr}}
+.vcanvas{position:relative;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--grass)}
+.vcanvas canvas{display:block;width:100%}
+.vlog{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;max-height:620px}
+.vlog header{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:center}
+.vlog ol{list-style:none;margin:0;padding:8px 12px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;font-size:13px}
+.vlog li{display:grid;grid-template-columns:10px 1fr;gap:8px;align-items:start}
+.vlog li i{width:10px;height:10px;border-radius:50%;margin-top:4px}
+.vlog li b{font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.ask{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,380px);gap:16px;align-items:start}
+@media (max-width:860px){.ask{grid-template-columns:1fr}}
+.ask form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ask form .full{grid-column:1/-1}
+.ask label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:500}
+.ask input,.ask textarea{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;color:var(--ink);font:inherit;min-width:0}
+.ask textarea{min-height:60px;resize:vertical}
+@media (max-width:520px){.ask form{grid-template-columns:1fr}}
+.qlist{display:flex;flex-direction:column;gap:8px;max-height:330px;overflow-y:auto}
+.q{display:grid;grid-template-columns:1fr auto;gap:4px 10px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13.5px}
+.q .meta{color:var(--muted);font-size:12px;grid-column:1/-1}
+.linkbtn{background:none;border:0;padding:0;color:var(--accent);font-weight:600;cursor:pointer;font-size:12.5px}
+/* review village (monster agents) */
+.vil{background:var(--vbg);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:16px}
+.vil-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.vil-bar input{flex:1 1 260px;border:1px solid var(--vline);background:var(--vcard);border-radius:12px;padding:11px 14px;font-size:16px;color:var(--ink)}
+.vil-bar select{border:1px solid var(--vline);background:var(--vcard);border-radius:10px;padding:8px 10px}
+.vsteps{display:flex;flex-wrap:wrap;gap:6px}
+.vstep{padding:5px 11px;border-radius:999px;background:var(--vcard);border:1px solid var(--vline);font-size:12.5px;color:var(--muted)}
+.vstep.live{border-color:var(--accent);color:var(--ink);font-weight:600}
+.vstep.done{color:var(--ok);border-color:var(--ok)}
+.crew{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:66px 14px;padding-top:70px}
+@media (max-width:900px){.crew{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mcard{background:var(--vcard);border:1px solid var(--vline);border-radius:22px;padding:14px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;position:relative}
+.mcard .mon{width:min(116px,78%);height:auto;overflow:visible}
+.mcard h3{font:700 17px var(--display);color:var(--ink);margin-top:2px}
+.mcard p{font-size:12px;color:var(--muted);min-height:2.6em}
+.mst{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;color:var(--muted)}
+.mst i{width:9px;height:9px;border-radius:50%;background:#b8893a}
+.mcard[data-st="working"] .mst i{background:#4f8a5b}
+.mcard[data-st="found"] .mst i{background:var(--p0)}
+.mcard[data-st="error"] .mst i{background:#d9822b}
+.mcard[data-st="done"] .mst i{background:var(--muted)}
+.mcard[data-st="found"]{border-color:var(--p0)}
+.mcard[data-st="error"]{border-color:#d9822b}
+.mcard[data-st="working"]{border-color:#4f8a5b}
+.say{position:absolute;left:50%;top:-4px;transform:translate(-50%,-100%);background:var(--surface);color:var(--ink);border:1.5px solid var(--vline);border-radius:12px;padding:6px 10px;font-size:12.5px;width:max-content;max-width:min(230px,90vw);box-shadow:0 2px 6px rgba(0,0,0,.08);z-index:3;pointer-events:none;text-align:left}
+.say::after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;background:var(--surface);border-right:1.5px solid var(--vline);border-bottom:1.5px solid var(--vline);transform:translateX(-50%) rotate(45deg)}
+@media (prefers-reduced-motion:no-preference){
+ .mcard[data-st="working"] .mon{animation:bob 1.1s ease-in-out infinite;transform-origin:50% 100%}
+ .mcard.hop .mon{animation:hop .5s ease-out}
+ .mcard[data-st="error"] .mon{animation:shake .4s ease-in-out 2}
+}
+@keyframes bob{50%{transform:translateY(-4px) rotate(-1.5deg)}}
+@keyframes hop{30%{transform:translateY(-16px) scale(1.04,.96)}60%{transform:translateY(0) scale(.97,1.03)}}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.vgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:900px){.vgrid{grid-template-columns:1fr}}
+.vpanel{background:var(--vcard);border:1px solid var(--vline);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.feed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:430px;min-height:120px;overflow-y:auto}
+.feed li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;font-size:13.5px}
+.feed li .mini{width:34px;height:37px}
+.feed li.err{background:var(--p1-bg);border-radius:10px;padding:6px}
+.feed li b{font-weight:600}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fact{background:var(--surface);border:1px solid var(--vline);border-radius:12px;padding:8px 10px}
+.fact b{display:block;font:700 26px/1 var(--display);font-variant-numeric:tabular-nums}
+.fact span{font-size:12px;color:var(--muted)}
+.cbars{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.cbar{display:grid;grid-template-columns:82px 1fr 92px;gap:8px;align-items:center}
+.cbar .tr{height:12px;border-radius:999px;background:var(--surface);border:1px solid var(--vline);position:relative;overflow:hidden}
+.cbar .tr i{position:absolute;inset:0 auto 0 0;width:0;background:var(--accent);border-radius:999px}
+.cbar.us .tr i{background:#8b93e6}
+.cbar .n{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px}
+@media (prefers-reduced-motion:no-preference){.cbar .tr i{transition:width .7s ease}}
+.board{background:#9a6b40;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.board .paper{background:#fffaf0;border-radius:8px;min-height:120px;padding:10px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.board .paper .nt{width:26px;height:20px;border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.board h3{color:#fffaf0}
+.nt.P0{background:var(--p0)} .nt.P1{background:var(--p1)} .nt.P2{background:var(--p2)} .nt.P3{background:var(--p3)} .nt.ok{background:var(--ok)} .nt.gap{background:#5b7fd1} .nt.err{background:#d9822b}
+.flynote{position:fixed;width:26px;height:20px;border-radius:3px;z-index:50;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.vlegend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#fffaf0}
+.vlegend span{display:inline-flex;align-items:center;gap:5px}
+.vlegend .nt{width:14px;height:10px;display:inline-block;border-radius:2px}
+.vend{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--vcard);border:2px solid var(--ink);border-radius:18px;padding:14px 16px}
+.verdict{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.note{border-left:4px solid var(--accent);background:var(--surface);padding:10px 14px;border-radius:0 var(--r) var(--r) 0;font-size:14px}
+dialog{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);max-width:min(680px,92vw);padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog textarea{width:100%;height:300px;font:13px/1.45 var(--mono);background:var(--sunk);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:no-preference){.scorebar i,.area .bar i{transition:width .5s ease}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="fur" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5.5" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <radialGradient id="vol" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></radialGradient>
+</defs></svg>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1>Plug review desk</h1>
+      <small>viaSocket app reviews: what was checked, what broke, what to fix</small>
+    </div>
+    <nav aria-label="Sections">
+      <a href="#apps" data-nav="apps">Apps</a>
+      <a href="#village" data-nav="village">Review village</a>
+            <a href="#scoring" data-nav="scoring">Scoring</a>
+    </nav>
+  </header>
+  <main id="view"><p class="muted">Loading reviews…</p></main>
+</div>
+
+<dialog id="slack">
+  <h3>Slack message</h3>
+  <p class="muted" style="margin:6px 0 10px">Copy this into the channel. Slack shows the bold text and bullets as written.</p>
+  <textarea id="slack-text" readonly aria-label="Slack message text"></textarea>
+  <div class="toolbar" style="margin-top:10px;justify-content:flex-end">
+    <span id="slack-msg" class="muted" role="status"></span>
+    <button class="btn ghost" id="slack-close" type="button">Close</button>
+    <button class="btn" id="slack-copy" type="button">Copy text</button>
+  </div>
+</dialog>
+
+<script>
+const WEIGHTS=[["connection","Connection",10],["fields","Fields match the docs",20],["code","Code",20],["dropdowns","Dropdowns",10],["triggers","Triggers",15],["samples","Samples and text",10],["limits","Plan and limits stated",10],["publish","App and publish",5]];
+const AREA_NAME=Object.fromEntries(WEIGHTS.map(w=>[w[0],w[1]]));
+const SEV={P0:"Breaks the app now, or a security risk",P1:"Breaks automations or a team rule",P2:"Confusing form",P3:"Small text"};
+const STEPS=[
+ ["App details","Name, domain, logo, category and publish state.",b=>b.a==="publish"],
+ ["API docs and versions","Find the current API version and mark every item Current, Legacy or Mixed.",null],
+ ["Connection","Login type, test call, renew code, account label, help text.",b=>b.a==="connection"],
+ ["Dropdown audit","Every dropdown against the docs: all values present, right control, loads from the API.",b=>b.a==="dropdowns"],
+ ["Fields and limits","Every documented field has a form field, required flags match, plan and limits are stated.",b=>b.a==="fields"||b.a==="limits"],
+ ["Code","One request, real errors passed through, API response returned as it is.",b=>b.a==="code"],
+ ["Samples and text","Real samples, clear names, descriptions and help.",b=>b.a==="samples"],
+ ["Triggers","Right trigger type, no missed or repeated records.",b=>b.a==="triggers"],
+ ["Competitors and missing","Zapier, n8n, Pipedream and Make, ranked by how many have each action.",null],
+ ["Dry run, last","Run with required fields only, then some optional, then all fields. Each result confirms or clears a finding.",null]
+];
+let DATA=[], ME=null, REQ=[], state={sev:new Set(),area:"",q:"",conf:false,appq:"",vq:"",speed:"2"};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const count=(a,s)=>a.bugs.filter(b=>b.s===s).length;
+const dryLabel=d=>({done:["ok","Dry run done"],partial:["p2","Dry run partly done"],none:["p3","Dry run not done"]}[d.status]);
+const barClass=v=>v>=90?"pass":v<45?"low":"";
+
+function scoreBlock(a){
+  if(a.score==null) return `<div class="scoreline"><b class="muted">Not scored</b><small>reviewed before scoring began</small></div>`;
+  return `<div class="scoreline"><b class="num">${a.score}<small> / 100</small></b><small>pass line 90</small></div>
+  <div class="scorebar" role="img" aria-label="Score ${a.score} out of 100, pass line at 90"><i class="${barClass(a.score)}" style="width:${a.score}%"></i><u></u></div>`;
+}
+function viewApps(){
+  const total=s=>DATA.reduce((n,a)=>n+count(a,s),0);
+  const scored=DATA.filter(a=>a.score!=null);
+  return `<div style="display:flex;flex-direction:column;gap:16px">
+  <section class="card ask" aria-label="Request a review">
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div><h2>Review an app</h2><p class="muted" style="margin-top:4px;max-width:62ch">Enter the app's name as it appears in the viaSocket Developer Hub. The review agent checks this queue every hour, reviews read-only (nothing in the plug is changed), and posts the result on this page. Steps that need a person's approval, such as a live dry run, are marked not done.</p></div>
+      <form id="ask-form" novalidate>
+        <label class="full" for="ask-app">App name<input id="ask-app" name="app" required maxlength="80" placeholder="Airtable, todoist.com, Tender Radar" autocomplete="off"></label>
+        <label for="ask-link">Developer Hub link or domain (optional)<input id="ask-link" name="link" maxlength="200" placeholder="https://flow.viasocket.com/developer/…"></label>
+        <label for="ask-note">What to look at (optional)<input id="ask-note" name="note" maxlength="500" placeholder="New triggers, connection login"></label>
+        <div class="full toolbar"><button class="btn" type="submit" id="ask-send">Add to the review queue</button><span id="ask-msg" class="muted" role="status"></span></div>
+      </form>
+      <p class="muted" style="font-size:12.5px">${ME?`Signed in as <b>${esc(ME.name||ME.email)}</b>. Your name is saved with the request.`:`Sign-in details are not available here, so requests cannot be sent.`}</p>
+    </div>
+    <div><div class="toolbar" style="justify-content:space-between;margin-bottom:8px"><h3>Review queue</h3><button class="chip" type="button" id="q-refresh">Refresh</button></div><div class="qlist" id="qlist">${queueHtml()}</div></div>
+  </section>
+  <section class="grid tiles" aria-label="Summary">
+    <div class="card tile"><b>${DATA.length}</b><span>apps reviewed</span></div>
+    <div class="card tile"><b>${DATA.length}</b><span>not OK (none reached the pass line)</span></div>
+    <div class="card tile"><b>${total("P0")}</b><span>critical findings (P0)</span></div>
+    <div class="card tile"><b>${total("P1")}</b><span>must-fix findings (P1)</span></div>
+    <div class="card tile"><b>${DATA.filter(a=>a.dry.status==="done").length} of ${DATA.length}</b><span>dry runs fully done</span></div>
+  </section>
+  <p class="note">Scores are estimates from the review, on 8 weighted areas. An app passes only when every area reaches 90. ${scored.length} of ${DATA.length} apps are scored so far. Data as reviewed on 12 to 14 December 2026.</p>
+  <div class="toolbar"><input type="search" id="a-q" placeholder="Search apps or findings, e.g. Airtable, connection label, dry run" value="${esc(state.appq)}" aria-label="Search apps and findings"><span id="a-shown" class="muted num" role="status"></span></div>
+  <section class="rows" id="app-rows" aria-label="Reviewed apps">${appRows()}</section></div>`;
+}
+const QST={waiting:["plain","Waiting"],in_review:["p2","In review"],done:["ok","Done"],failed:["p0","Failed"],cancelled:["plain","Cancelled"]};
+function when(t){try{return new Date(t).toLocaleString([], {day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}catch{return t}}
+function queueHtml(){
+  const list=REQ.filter(r=>r.status!=="cancelled").slice(0,40);
+  if(!list.length) return `<p class="muted" style="font-size:13.5px">The queue is empty. Add an app on the left.</p>`;
+  return list.map(r=>{const st=QST[r.status]||["plain",r.status];const mine=ME&&r.by&&r.by.email&&ME.email&&r.by.email.toLowerCase()===ME.email.toLowerCase();
+    const review=r.reviewId&&DATA.find(a=>a.id===r.reviewId);
+    return `<div class="q"><span><b>${esc(r.app)}</b>${r.note?` <span class="muted">· ${esc(r.note)}</span>`:""}</span><span class="pill ${st[0]}">${r.status==="in_review"?'<span class="pulse"></span> ':""}${st[1]}</span>
+      <span class="meta">Asked by ${esc(r.by?.name||r.by?.email||"someone")} · ${when(r.at)}${r.statusNote?` · ${esc(r.statusNote)}`:""}
+      ${review?` · <button class="linkbtn" type="button" data-app="${review.id}">Open the review</button>`:""}
+      ${mine&&r.status==="waiting"?` · <button class="linkbtn" type="button" data-cancel="${r.id}">Cancel</button>`:""}</span></div>`}).join("");
+}
+async function loadQueue(){
+  try{const r=await fetch("/api/requests");if(!r.ok)throw 0;REQ=await r.json();}catch{return}
+  if(REQ.some(q=>q.status==="done"&&q.reviewId&&!DATA.find(a=>a.id===q.reviewId))){try{const r=await fetch("/api/reviews");if(r.ok){DATA=await r.json();if(!location.hash||location.hash==="#apps")return render()}}catch{}}
+  const el=$("#qlist"); if(el) el.innerHTML=queueHtml();
+}
+function appMatches(a,q){
+  if(!q) return {hit:true,n:0};
+  const inApp=(a.name+" "+a.domain+" "+a.state+" "+a.line).toLowerCase().includes(q);
+  const n=a.bugs.filter(b=>(b.i+" "+b.x+" "+b.f).toLowerCase().includes(q)).length;
+  return {hit:inApp||n>0,n};
+}
+function appRows(){
+  const q=state.appq.trim().toLowerCase();
+  const list=DATA.map(a=>[a,appMatches(a,q)]).filter(x=>x[1].hit);
+  if(!list.length) return `<p class="card muted">No app or finding matches “${esc(state.appq)}”.</p>`;
+  return list.map(([a,m])=>{const d=dryLabel(a.dry);return `
+    <button class="row ${count(a,"P0")?"has-p0":""}" data-app="${a.id}" type="button">
+      <span><span class="name">${esc(a.name)}</span><br><span class="sub mono">${esc(a.domain)}</span><br><span class="sub">${esc(a.state)}</span></span>
+      <span>${scoreBlock(a)}</span>
+      <span><span class="counts">${["P0","P1","P2","P3"].map(s=>`<span class="pill ${s.toLowerCase()}">${s} ${count(a,s)}</span>`).join("")}</span>
+        <span class="sub" style="display:block;margin-top:5px">${a.counts.actions??"?"} actions, ${a.counts.triggers} triggers</span></span>
+      <span><span class="pill ${d[0]}">${d[1]}</span><br><span class="sub">Reviewed ${esc(a.reviewed)}</span></span>
+      <span class="chev" aria-hidden="true">›</span>
+    </button>${m.n?`<p class="muted" style="margin:-4px 0 4px 14px;font-size:13px">${m.n} finding${m.n>1?"s":""} in ${esc(a.name)} match “${esc(state.appq)}”. Open the app to see them.</p>`:""}`}).join("");
+}
+function filteredBugs(a){
+  const q=state.q.trim().toLowerCase();
+  return a.bugs.filter(b=>(!state.sev.size||state.sev.has(b.s))&&(!state.area||b.a===state.area)&&(!state.conf||b.c)&&(!q||(b.i+" "+b.x+" "+b.f).toLowerCase().includes(q)));
+}
+function bugList(a){
+  const bugs=filteredBugs(a);
+  if(!bugs.length) return `<p class="card muted">No findings match these filters.</p>`;
+  const groups=new Map();
+  bugs.forEach(b=>{if(!groups.has(b.i))groups.set(b.i,[]);groups.get(b.i).push(b)});
+  return [...groups].map(([item,list])=>`
+    <div class="item"><h3><span>${esc(item)}</span><span class="pill plain">${list.length} finding${list.length>1?"s":""}</span></h3>
+    ${list.map(b=>`<div class="bug"><span><span class="pill ${b.s.toLowerCase()}" title="${SEV[b.s]}">${b.s}</span></span>
+      <span>${esc(b.x)}${b.c?'<span class="tag">confirmed in dry run</span>':""}<br><span class="sub muted">${AREA_NAME[b.a]}</span></span>
+      <span class="fix">${esc(b.f)}</span></div>`).join("")}</div>`).join("");
+}
+function viewApp(a){
+  const d=dryLabel(a.dry), top=a.bugs.slice(0,5);
+  return `
+  <div style="display:flex;flex-direction:column;gap:18px">
+  <button class="back" type="button" data-go="apps">‹ All apps</button>
+  <section class="card file-head">
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div><h2>${esc(a.name)}</h2><span class="mono muted">${esc(a.domain)}</span></div>
+      <div class="toolbar"><span class="pill p0">Not OK</span><span class="pill ${d[0]}">${d[1]}</span><span class="pill plain">${esc(a.state)}</span>
+        <span class="pill plain">${a.counts.actions??"?"} actions · ${a.counts.triggers} triggers · ${a.counts.connections} connection version${a.counts.connections>1?"s":""}</span></div>
+      <p>${esc(a.line)}</p>
+      <div class="toolbar"><button class="btn" type="button" id="open-slack">Slack message</button>
+                <button class="btn ghost" type="button" data-watch="${a.id}">Watch the agents review it</button></div>
+    </div>
+    <div>
+      ${a.score==null?`<p class="big-score muted" style="font-size:28px">Not scored</p><p class="muted" style="font-size:13px">This app was reviewed before scoring began. Its findings below are complete.</p>`:`
+      <p class="big-score">${a.score}<small> / 100</small></p>
+      <div class="areas" style="margin-top:10px">${WEIGHTS.map(([k,n])=>`<div class="area"><span>${n}</span><span class="bar" role="img" aria-label="${n} ${a.areas[k]} percent"><i class="${barClass(a.areas[k])}" style="width:${a.areas[k]}%"></i><u></u></span><span class="num">${a.areas[k]}</span></div>`).join("")}</div>
+      <p class="muted" style="font-size:12px;margin-top:8px">The dark mark is the pass line at 90. Estimate.</p>`}
+    </div>
+  </section>
+  <section class="card"><h3 style="margin-bottom:8px">Fix first</h3>
+    <ol class="top5">${top.map(b=>`<li><span class="pill ${b.s.toLowerCase()}">${b.s}</span> <b>${esc(b.i)}</b>: ${esc(b.x)} <span class="muted">Fix: ${esc(b.f)}</span></li>`).join("")}</ol></section>
+  <section style="display:flex;flex-direction:column;gap:10px">
+    <h2>Findings <span class="muted num" style="font:500 15px var(--body)" id="shown"></span></h2>
+    <div class="toolbar" role="group" aria-label="Filter findings">
+      ${["P0","P1","P2","P3"].map(s=>`<button class="chip" type="button" data-sev="${s}" aria-pressed="${state.sev.has(s)}" title="${SEV[s]}">${s} · ${count(a,s)}</button>`).join("")}
+      <select id="f-area" aria-label="Area"><option value="">All areas</option>${WEIGHTS.map(([k,n])=>`<option value="${k}" ${state.area===k?"selected":""}>${n}</option>`).join("")}</select>
+      <button class="chip" type="button" id="f-conf" aria-pressed="${state.conf}">Confirmed in dry run</button>
+      <input type="search" id="f-q" placeholder="Search an action or a word" value="${esc(state.q)}" aria-label="Search findings">
+    </div>
+    <div id="bugs" style="display:flex;flex-direction:column;gap:10px"></div>
+  </section>
+  <section class="grid two">
+    <div class="card"><h3 style="margin-bottom:6px">Dry run</h3><p><span class="pill ${d[0]}">${d[1]}</span></p><p style="margin-top:8px">${esc(a.dry.note)}</p></div>
+    <div class="card"><h3 style="margin-bottom:6px">Dropdown audit</h3>${a.dropdowns.length?`<div class="scroll"><table><tr><th>Field</th><th>Result</th><th>Note</th></tr>${a.dropdowns.map(r=>`<tr><td>${esc(r[0])}</td><td><span class="pill ${r[1]==="ok"?"ok":"p1"}">${r[1]==="ok"?"OK":"Fix"}</span></td><td>${esc(r[2])}</td></tr>`).join("")}</table></div>`:`<p class="muted">Not recorded for this earlier review.</p>`}</div>
+    <div class="card"><h3 style="margin-bottom:6px">API versions</h3>${a.versions?`<p class="muted" style="margin-bottom:6px">Current: ${esc(a.versions.current)}</p><div class="scroll"><table><tr><th>Item</th><th>Uses</th><th>Status</th></tr>${a.versions.rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="mono">${esc(r[1])}</td><td><span class="pill ${r[2]==="Current"?"ok":"p1"}">${r[2]}</span></td></tr>`).join("")}</table></div>`:`<p class="muted">Not recorded for this earlier review.</p>`}</div>
+    <div class="card"><h3 style="margin-bottom:6px">Missing actions and triggers</h3>${a.missing.length?`<div class="scroll"><table><tr><th>Missing</th><th>Competitors that have it</th><th>Priority</th></tr>${a.missing.map(r=>`<tr><td>${esc(r[0])}</td><td class="num">${esc(r[1])}</td><td><span class="pill ${r[2]==="High"?"p1":r[2]==="Medium"?"p2":"p3"}">${r[2]}</span></td></tr>`).join("")}</table></div>`:`<p class="muted">Nothing missing was found.</p>`}<p class="muted" style="margin-top:8px;font-size:13px">${esc(a.comp)}</p></div>
+  </section></div>`;
+}
+const CREW=[
+ {k:"finder",name:"App finder",job:"Finds the app in viaSocket",col:"#8b93e6",prop:"magnifier"},
+ {k:"inspector",name:"Plug inspector",job:"Counts actions, triggers and API versions",col:"#7eb6dd",prop:"clipboard"},
+ {k:"conn",name:"Connection checker",job:"Login, label, plan limits",col:"#d2a95f",prop:"key"},
+ {k:"act",name:"Actions checker",job:"Fields, dropdowns, code, samples",col:"#6fae9f",prop:"wrench"},
+ {k:"trig",name:"Triggers checker",job:"Trigger type, missed records",col:"#e3937c",prop:"bell"},
+ {k:"scout",name:"Competitor scout",job:"Zapier, n8n, Pipedream, Make",col:"#9fbb7c",prop:"binoculars"},
+ {k:"tester",name:"Dry-run tester",job:"Runs it last, catches live errors",col:"#b59ee0",prop:"flask"},
+ {k:"reporter",name:"Reporter",job:"Score, verdict, Slack message",col:"#c983b3",prop:"megaphone"}];
+const CREWK=Object.fromEntries(CREW.map(c=>[c.k,c]));
+const VSTEPS=["App arrives","Found in viaSocket","Counted","Competitors","Checking","Dry run","Report"];
+const PROPS={
+ magnifier:'<circle cx="99" cy="94" r="8" fill="rgba(255,255,255,.45)" stroke="#2b2440" stroke-width="3"/><path d="M105 100 L113 108" stroke="#2b2440" stroke-width="4" stroke-linecap="round"/>',
+ clipboard:'<rect x="88" y="84" width="20" height="26" rx="3" fill="#f6ead0" stroke="#2b2440" stroke-width="2"/><rect x="94" y="81" width="8" height="5" rx="1.5" fill="#2b2440"/><path d="M92 93h12M92 99h12M92 105h8" stroke="#2b2440" stroke-width="1.6"/>',
+ key:'<circle cx="95" cy="93" r="6" fill="#f3c64d" stroke="#2b2440" stroke-width="2"/><path d="M99 97 L111 109 M106 104 l3 -3 M109 107 l3 -3" stroke="#2b2440" stroke-width="2.6" stroke-linecap="round"/>',
+ wrench:'<path d="M92 86 a7 7 0 0 0 8 10 l10 10 a3 3 0 0 0 4 -4 l-10 -10 a7 7 0 0 0 -10 -8 l4 4 -2 4 -4 -2z" fill="#c9cfd6" stroke="#2b2440" stroke-width="2" stroke-linejoin="round"/>',
+ bell:'<path d="M90 104 q0 -16 10 -16 q10 0 10 16z" fill="#f3c64d" stroke="#2b2440" stroke-width="2"/><path d="M88 104h24" stroke="#2b2440" stroke-width="2.4" stroke-linecap="round"/><circle cx="100" cy="108" r="2.6" fill="#2b2440"/>',
+ binoculars:'<circle cx="92" cy="100" r="6" fill="#4a4a5e" stroke="#2b2440" stroke-width="2"/><circle cx="106" cy="100" r="6" fill="#4a4a5e" stroke="#2b2440" stroke-width="2"/><rect x="96" y="96" width="6" height="5" fill="#2b2440"/><circle cx="92" cy="100" r="2.4" fill="#9fd3ff"/><circle cx="106" cy="100" r="2.4" fill="#9fd3ff"/>',
+ flask:'<path d="M96 84 h8 v8 l8 16 a3 3 0 0 1 -3 4 h-18 a3 3 0 0 1 -3 -4 l8 -16z" fill="#fff" stroke="#2b2440" stroke-width="2"/><path d="M90 104 l4 -7 h12 l4 7 a2 2 0 0 1 -2 3 h-16 a2 2 0 0 1 -2 -3z" fill="#7dd3a8"/>',
+ megaphone:'<path d="M88 100 l16 -10 v20 z" fill="#f3c64d" stroke="#2b2440" stroke-width="2" stroke-linejoin="round"/><rect x="84" y="96" width="6" height="8" rx="1.5" fill="#e07a5f" stroke="#2b2440" stroke-width="2"/><path d="M108 94 q4 6 0 12 M112 90 q7 10 0 20" stroke="#2b2440" stroke-width="2" fill="none" stroke-linecap="round"/>'};
+function monster(c,cls="mon"){
+  return `<svg class="${cls}" viewBox="0 0 120 130" aria-hidden="true">
+   <ellipse cx="60" cy="123" rx="30" ry="5" fill="rgba(0,0,0,.14)"/>
+   <path d="M40 34 C31 22 31 11 35 4 C41 12 46 21 48 30Z" fill="var(--horn)" filter="url(#fur)"/>
+   <path d="M80 34 C89 22 89 11 85 4 C79 12 74 21 72 30Z" fill="var(--horn)" filter="url(#fur)"/>
+   <ellipse cx="48" cy="116" rx="11" ry="6" fill="var(--horn)" filter="url(#fur)"/><ellipse cx="72" cy="116" rx="11" ry="6" fill="var(--horn)" filter="url(#fur)"/>
+   <ellipse cx="25" cy="76" rx="9" ry="17" fill="${c.col}" filter="url(#fur)"/><ellipse cx="95" cy="76" rx="9" ry="17" fill="${c.col}" filter="url(#fur)"/>
+   <path d="M60 22 C87 22 97 41 97 67 C97 97 85 115 60 115 C35 115 23 97 23 67 C23 41 33 22 60 22Z" fill="${c.col}" filter="url(#fur)"/>
+   <path d="M60 22 C87 22 97 41 97 67 C97 97 85 115 60 115 C35 115 23 97 23 67 C23 41 33 22 60 22Z" fill="url(#vol)" filter="url(#fur)"/>
+   <circle cx="48" cy="53" r="9.5" fill="#fff"/><circle cx="72" cy="53" r="9.5" fill="#fff"/>
+   <circle cx="49" cy="54" r="6" fill="#1f2340"/><circle cx="73" cy="54" r="6" fill="#1f2340"/>
+   <circle cx="51" cy="51.5" r="2" fill="#fff"/><circle cx="75" cy="51.5" r="2" fill="#fff"/>
+   <path d="M54 72 Q60 76 66 72" stroke="#2b2440" stroke-width="2" fill="none" stroke-linecap="round"/>
+   ${PROPS[c.prop]||""}</svg>`;
+}
+const VILL={timer:null,app:null};
+function vilStory(a){
+  const E=[], cc=a.compCounts||{}, tot=x=>x?x[0]+x[1]:0, us=[a.counts.actions||0,a.counts.triggers||0];
+  const say=(st,ag,txt,o={})=>E.push({st,ag,txt,...o});
+  say(0,"finder",`New app to review: ${a.name}.`,{chip:true});
+  say(1,"finder",`Found ${a.name} in viaSocket (${a.domain}). ${a.state}.`);
+  say(2,"inspector",`Counted ${a.counts.actions??"?"} actions, ${a.counts.triggers} triggers and ${a.counts.connections} connection version${a.counts.connections>1?"s":""}.`,{facts:true});
+  if(a.versions){
+    say(2,"inspector",`API docs read. Current version: ${a.versions.current}`);
+    a.versions.rows.filter(r=>r[2]!=="Current").slice(0,3).forEach(r=>say(2,"inspector",`${r[0]} still uses ${r[1]} (${r[2]}).`,{note:"P1"}));
+  }
+  say(3,"scout",`viaSocket has ${us[0]} actions and ${us[1]} triggers. Fetching Zapier, n8n, Pipedream and Make…`,{bar:"viasocket",val:us});
+  for(const [k,label] of [["zapier","Zapier"],["n8n","n8n"],["pipedream","Pipedream"],["make","Make"]]){
+    const v=cc[k];
+    say(3,"scout",v==null?`${label}: not checked for this app.`:tot(v)?`${label}: ${v[0]} actions, ${v[1]} triggers.`:`${label}: ${a.name} is not listed there.`,{bar:k,val:v});
+  }
+  a.missing.slice(0,4).forEach(r=>say(3,"scout",`viaSocket is missing ${r[0]} (${r[1]}).`,{note:"gap"}));
+  const lanes={
+    conn:a.bugs.filter(b=>b.a==="connection"||b.a==="limits").slice(0,5),
+    act:a.bugs.filter(b=>["fields","code","dropdowns","samples","publish"].includes(b.a)).slice(0,7),
+    trig:a.bugs.filter(b=>b.a==="triggers").slice(0,4)};
+  const mx=Math.max(...Object.values(lanes).map(l=>l.length));
+  ["conn","act","trig"].forEach(k=>say(4,k,k==="trig"&&!a.counts.triggers&&!lanes.trig.length?"This app has no triggers. Nothing to check.":"Checking…"));
+  for(let i=0;i<mx;i++) for(const k of ["conn","act","trig"]) if(lanes[k][i]){const b=lanes[k][i];say(4,k,`${b.s} · ${b.i}: ${b.x}`,{note:b.s,found:true})}
+  const shown=Object.values(lanes).reduce((n,l)=>n+l.length,0);
+  if(a.bugs.length>shown) say(4,"reporter",`${a.bugs.length-shown} more findings are on the full review page.`);
+  say(5,"tester",`${dryLabel(a.dry)[1]}. ${a.dry.note}`);
+  (a.incidents||[]).forEach(t=>say(5,"tester",t,{err:true,note:"err"}));
+  a.bugs.filter(b=>b.c).slice(0,3).forEach(b=>say(5,"tester",`Confirmed live: ${b.i}: ${b.x}`,{note:"ok"}));
+  say(6,"reporter",a.score!=null?`Score: ${a.score} out of 100. Verdict: Not OK.`:"Not scored (reviewed before scoring began). Verdict: Not OK.");
+  return E;
+}
+function viewVillage(){
+  return `
+  <div class="vil">
+    <div style="display:flex;flex-direction:column;gap:6px"><h2>Review village</h2>
+      <p class="muted" style="max-width:72ch">Type an app name and press Start. The agents take it from there: they find it in viaSocket, count what it has, check Zapier, n8n, Pipedream and Make, look for bugs, and run it last. Apps already reviewed replay their recorded review. A new name goes to the review queue.</p></div>
+    <form class="vil-bar" id="vil-form" novalidate>
+      <input id="vil-app" list="vil-names" placeholder="Enter an app name, e.g. Airtable" value="${esc(VILL.app?VILL.app.name:"")}" aria-label="App name" autocomplete="off">
+      <datalist id="vil-names">${DATA.map(a=>`<option value="${esc(a.name)}">`).join("")}</datalist>
+      <button class="btn" type="submit">Start review</button>
+      <button class="btn ghost" type="button" id="vil-skip">Skip to the result</button>
+      <label for="vil-speed" class="muted">Speed</label>
+      <select id="vil-speed">${["1","2","4"].map(v=>`<option value="${v}" ${state.speed===v?"selected":""}>${v}×</option>`).join("")}</select>
+    </form>
+    <div class="vsteps" id="vil-steps">${VSTEPS.map((n,i)=>`<span class="vstep" data-i="${i}">${i+1}. ${n}</span>`).join("")}</div>
+    <section class="crew" aria-label="Agents">${CREW.map(c=>`<article class="mcard" data-ag="${c.k}" data-st="waiting">${monster(c)}<h3>${c.name}</h3><p>${c.job}</p><span class="mst"><i></i><span>Waiting</span></span></article>`).join("")}</section>
+    <div class="vgrid">
+      <section class="vpanel"><div class="toolbar" style="justify-content:space-between"><h3>What the agents are doing</h3><span class="muted" id="vil-status" role="status">Enter an app name to start.</span></div><ol class="feed" id="vil-feed"></ol></section>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <section class="vpanel"><h3 id="vil-appname">App</h3><div class="facts"><div class="fact"><b id="f-act">–</b><span>actions</span></div><div class="fact"><b id="f-trg">–</b><span>triggers</span></div><div class="fact"><b id="f-con">–</b><span>connection versions</span></div></div></section>
+        <section class="vpanel"><h3>Actions and triggers, compared</h3><div class="cbars" id="vil-bars">${[["viasocket","viaSocket"],["zapier","Zapier"],["n8n","n8n"],["pipedream","Pipedream"],["make","Make"]].map(([k,n])=>`<div class="cbar ${k==="viasocket"?"us":""}" data-k="${k}"><span>${n}</span><span class="tr"><i></i></span><span class="n">waiting</span></div>`).join("")}</div></section>
+        <section class="board" id="vil-board"><div class="toolbar" style="justify-content:space-between"><h3>Bug board</h3><span id="vil-bcount" style="color:#fffaf0;font-size:13px">0 notes</span></div><div class="paper" id="vil-paper"></div>
+          <div class="vlegend"><span><i class="nt P0"></i>P0</span><span><i class="nt P1"></i>P1</span><span><i class="nt P2"></i>P2</span><span><i class="nt gap"></i>Missing action</span><span><i class="nt err"></i>Error during review</span><span><i class="nt ok"></i>Confirmed live</span></div></section>
+      </div>
+    </div>
+    <section class="vend" id="vil-end" hidden></section>
+  </div>`;
+}
+function vilSet(ag,st,label){
+  const c=document.querySelector(`.mcard[data-ag="${ag}"]`); if(!c) return;
+  c.dataset.st=st; c.querySelector(".mst span").textContent=label||({waiting:"Waiting",working:"Working",found:"Found a problem",error:"Hit an error",done:"Done"}[st]);
+}
+function vilSay(ag,txt){
+  document.querySelectorAll(".say").forEach(x=>x.remove());
+  const c=document.querySelector(`.mcard[data-ag="${ag}"]`); if(!c) return;
+  const d=document.createElement("div"); d.className="say"; d.textContent=txt.length>110?txt.slice(0,107)+"…":txt; c.appendChild(d);
+}
+function vilNote(ag,kind,instant){
+  const paper=$("#vil-paper");
+  const add=()=>{const n=document.createElement("span");n.className="nt "+kind;paper.appendChild(n);const k=paper.children.length;$("#vil-bcount").textContent=`${k} note${k>1?"s":""}`};
+  const c=document.querySelector(`.mcard[data-ag="${ag}"] .mon`);
+  if(instant||!c||matchMedia("(prefers-reduced-motion: reduce)").matches){add();return}
+  const a=c.getBoundingClientRect(), b=paper.getBoundingClientRect(), f=document.createElement("span");
+  const x0=a.left+a.width*.7, y0=a.top+a.height*.6;
+  f.className="flynote nt "+kind; f.style.left=x0+"px"; f.style.top=y0+"px"; document.body.appendChild(f);
+  const dx=b.left+16+Math.random()*Math.max(10,b.width-50)-x0, dy=b.top+20-y0;
+  f.animate([{transform:"translate(0,0) rotate(0)"},{transform:`translate(${dx*.5}px,${dy*.5-80}px) rotate(-20deg)`},{transform:`translate(${dx}px,${dy}px) rotate(6deg)`}],
+    {duration:900/Number(state.speed||2),easing:"ease-in-out"}).onfinish=()=>{f.remove();add()};
+}
+function vilFeed(e){
+  const c=CREWK[e.ag], li=document.createElement("li"); if(e.err) li.className="err";
+  li.innerHTML=`${monster(c,"mini")}<span><b>${c.name}</b>${e.err?' <span class="pill p1">Error during review</span>':""} ${esc(e.txt)}</span>`;
+  const f=$("#vil-feed"); f.appendChild(li); f.scrollTop=f.scrollHeight;
+}
+function vilBar(e,a){
+  const row=document.querySelector(`.cbar[data-k="${e.bar}"]`); if(!row) return;
+  const all=Object.values(a.compCounts||{}).concat([[a.counts.actions||0,a.counts.triggers||0]]).filter(Boolean).map(v=>v[0]+v[1]);
+  const max=Math.max(1,...all), v=e.val, n=v?v[0]+v[1]:0;
+  row.querySelector("i").style.width=(v?Math.round(n/max*100):0)+"%";
+  row.querySelector(".n").textContent=v==null?"not checked":n?`${v[0]} actions, ${v[1]} triggers`:"not listed";
+}
+function vilApply(e,a,instant){
+  document.querySelectorAll(".vstep").forEach((s,i)=>{s.classList.toggle("done",i<e.st);s.classList.toggle("live",i===e.st)});
+  const parallel=e.st===4?["conn","act","trig"]:[];
+  CREW.forEach(c=>{const card=document.querySelector(`.mcard[data-ag="${c.k}"]`);
+    if(card&&c.k!==e.ag&&!parallel.includes(c.k)&&["working","found","error"].includes(card.dataset.st)) vilSet(c.k,"done")});
+  vilSet(e.ag,e.err?"error":e.found?"found":"working");
+  if(e.found&&!instant){const card=document.querySelector(`.mcard[data-ag="${e.ag}"]`);card.classList.remove("hop");void card.offsetWidth;card.classList.add("hop")}
+  if(!instant) vilSay(e.ag,e.txt);
+  vilFeed(e);
+  if(e.chip) $("#vil-appname").textContent=`${a.name} · ${a.domain}`;
+  if(e.facts){$("#f-act").textContent=a.counts.actions??"?";$("#f-trg").textContent=a.counts.triggers;$("#f-con").textContent=a.counts.connections}
+  if(e.bar) vilBar(e,a);
+  if(e.note) vilNote(e.ag,e.note,instant);
+}
+function vilFinish(a){
+  CREW.forEach(c=>vilSet(c.k,"done"));
+  document.querySelectorAll(".vstep").forEach(s=>{s.classList.add("done");s.classList.remove("live")});
+  document.querySelectorAll(".say").forEach(x=>x.remove());
+  vilSet("reporter","done","Report ready");
+  $("#vil-status").textContent="Review finished.";
+  const v=$("#vil-end"); v.hidden=false;
+  v.innerHTML=`<div><h2>${esc(a.name)}: ${a.score!=null?`about ${a.score} out of 100`:"not scored"} <span class="pill p0">Not OK</span></h2><p class="muted" style="margin-top:4px">${a.bugs.length} findings: ${count(a,"P0")} critical, ${count(a,"P1")} must fix. ${esc(a.line)}</p></div>
+   <div class="toolbar"><button class="btn" type="button" data-app="${a.id}">Open the full review</button></div>`;
+}
+function vilRun(a,instant){
+  clearInterval(VILL.timer); VILL.app=a; $("#view").innerHTML=viewVillage();
+  const E=vilStory(a);
+  if(instant||matchMedia("(prefers-reduced-motion: reduce)").matches){E.forEach(e=>vilApply(e,a,true));vilFinish(a);return}
+  $("#vil-status").textContent="Review running…"; let i=0;
+  const tick=()=>{ if(i>=E.length){clearInterval(VILL.timer);setTimeout(()=>vilFinish(a),400);return} vilApply(E[i],a,false); i++; };
+  tick(); VILL.timer=setInterval(tick,1700/Number(state.speed||2));
+}
+async function vilUnknown(name){
+  clearInterval(VILL.timer); VILL.app=null; $("#view").innerHTML=viewVillage(); $("#vil-app").value=name;
+  $("#vil-appname").textContent=name;
+  const steps=[["finder",`New app to review: ${name}.`],["finder",`${name} has not been reviewed yet. Sending it to the review queue.`]];
+  for(const [ag,t] of steps){vilSet(ag,"working");vilSay(ag,t);vilFeed({ag,txt:t});await new Promise(r=>setTimeout(r,900))}
+  let msg;
+  try{
+    const r=await fetch("/api/requests",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({app:name,note:"Added from the review village"})});
+    const b=await r.json().catch(()=>({}));
+    msg=r.ok?`Added ${b.app} to the review queue. The agents review it within about an hour, and the result appears here.`:(b.message||(b.error==="sign_in_required"?"Sign in to add an app to the queue.":"The queue did not accept it. Try again in a minute."));
+    if(r.ok) loadQueue();
+  }catch{msg="The page could not reach the server, so the app was not queued."}
+  vilSet("finder","done"); vilSet("reporter","waiting","Waiting for the hourly run"); vilSay("reporter",msg); vilFeed({ag:"reporter",txt:msg});
+  $("#vil-status").textContent="Queued.";
+}
+function vilStart(instant){
+  const inp=$("#vil-app"), q=(inp?inp.value:"").trim();
+  if(q.length<2){$("#vil-status").textContent="Enter an app name first.";if(inp)inp.focus();return}
+  const l=q.toLowerCase();
+  const a=DATA.find(x=>x.name.toLowerCase()===l||x.id===l||x.domain.toLowerCase()===l)||DATA.find(x=>x.name.toLowerCase().includes(l)||x.domain.toLowerCase().includes(l));
+  if(a) vilRun(a,instant); else vilUnknown(q);
+}
+function viewScoring(){
+  return `
+  <div class="grid two">
+  <section class="card"><h2 style="margin-bottom:10px">How the score is made</h2>
+    <p style="margin-bottom:10px">Each area gets a percentage. It is multiplied by its weight and the results are added up. The score is an estimate.</p>
+    <table><tr><th>Area</th><th>Weight</th></tr>${WEIGHTS.map(w=>`<tr><td>${w[1]}</td><td class="num">${w[2]}</td></tr>`).join("")}<tr><td><b>Total</b></td><td class="num"><b>100</b></td></tr></table>
+    <p class="note" style="margin-top:12px">An app is OK only when every area reaches 90. A good total does not save an app with one weak area. An area that was not checked is left out, never guessed.</p></section>
+  <section class="card"><h2 style="margin-bottom:10px">Severity</h2>
+    <table>${Object.entries(SEV).map(([k,v])=>`<tr><td><span class="pill ${k.toLowerCase()}">${k}</span></td><td>${v}</td></tr>`).join("")}</table>
+    <h3 style="margin:16px 0 6px">The ten steps, in order</h3>
+    <ol style="margin:0 0 4px;padding-left:20px">${STEPS.map(s=>`<li><b>${s[0]}.</b> <span class="muted">${s[1]}</span></li>`).join("")}</ol>
+    <h3 style="margin:16px 0 6px">What every review checks</h3>
+    <table><tr><th>Group</th><th>Rules</th></tr>
+      <tr><td>Process and safety</td><td>Fix in a V2 draft, never overwrite a teammate, publish only on request</td></tr>
+      <tr><td>Action fields</td><td>Only documented fields, plain-text IDs, no defaults in the form, every dropdown value</td></tr>
+      <tr><td>Code</td><td>One request for lists, real API errors, response returned as it is</td></tr>
+      <tr><td>Triggers</td><td>Right type, no missed records, real samples</td></tr>
+      <tr><td>Connection</td><td>Login type, test call, renew code, account label never a key</td></tr>
+      <tr><td>Plan and limits</td><td>Paid-plan features and rate limits written in the help</td></tr>
+    </table></section></div>`;
+}
+function slackText(a){
+  const top=a.bugs.slice(0,5), em={P0:"🔴",P1:"🟠",P2:"🟡",P3:"⚪"};
+  const head=`🔍 *${a.name} — Review*  |  ${a.score!=null?`*${a.score} / 100*`:"_not scored_"}  ❌ NOT OK\n_${a.counts.actions??"?"} actions · ${a.counts.triggers} triggers  |  ${dryLabel(a.dry)[1]}  |  ${a.reviewed}_\n\n*In one line:* ${a.line}\n\n*🔥 Fix first*\n`;
+  const t=top.map((b,i)=>`${i+1}. ${em[b.s]} *${b.i}* → ${b.x} → ${b.f}`).join("\n");
+  const rest=["P0","P1","P2","P3"].map(s=>{const l=a.bugs.filter(b=>b.s===s);return l.length?`\n\n*${em[s]} ${s} (${l.length})*\n`+l.map(b=>`${em[s]} *${b.i}* → ${b.x} → ${b.f}`).join("\n"):""}).join("");
+  return head+t+`\n\n*How to read:* 🔴 breaks the app now · 🟠 breaks automations or a team rule · 🟡 confusing form · ⚪ small text`+rest+`\n\n*🧪 Dry run:* ${a.dry.note}\n*➡️ Next step:* apply the fixes to a V2 draft. Nothing is published until we say "publish".\n*Owner:* @name   *Status:* ☐ Not started`;
+}
+function render(){
+  const h=(location.hash||"#apps").slice(1);
+  const app=DATA.find(a=>a.id===h);
+  document.querySelectorAll("nav a").forEach(n=>n.toggleAttribute("aria-current",false));
+  const navKey=app?"apps":(h==="how-it-works"?"village":["scoring","village"].includes(h)?h:"apps");
+  clearInterval(VILL.timer); document.querySelectorAll(".say,.flynote").forEach(x=>x.remove());
+  const cur=document.querySelector(`nav a[data-nav="${navKey}"]`); if(cur) cur.setAttribute("aria-current","page");
+  const v=$("#view");
+  if(app){ if(state.app!==app.id){state.sev=new Set();state.area="";state.q=state.appq||"";state.conf=false} state.app=app.id; v.innerHTML=viewApp(app); paintBugs(app); }
+  else if(h==="village"||h==="how-it-works"){ v.innerHTML=viewVillage(); if(VILL.app) vilRun(VILL.app,true); }
+  else if(h==="scoring") v.innerHTML=viewScoring();
+  else v.innerHTML=viewApps();
+  window.scrollTo(0,0);
+}
+function paintBugs(a){ $("#bugs").innerHTML=bugList(a); $("#shown").textContent=`${filteredBugs(a).length} of ${a.bugs.length}`; }
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button"); if(!t) return;
+  const a=DATA.find(x=>x.id===state.app);
+  if(t.dataset.app){location.hash=t.dataset.app}
+  else if(t.dataset.go){location.hash=t.dataset.go}
+  else if(t.dataset.watch){VILL.app=DATA.find(x=>x.id===t.dataset.watch);location.hash="village";setTimeout(()=>{if(VILL.app)vilRun(VILL.app,false)},0)}
+  else if(t.id==="vil-skip"){vilStart(true)}
+  else if(t.dataset.sev){state.sev.has(t.dataset.sev)?state.sev.delete(t.dataset.sev):state.sev.add(t.dataset.sev);t.setAttribute("aria-pressed",state.sev.has(t.dataset.sev));paintBugs(a)}
+  else if(t.id==="f-conf"){state.conf=!state.conf;t.setAttribute("aria-pressed",state.conf);paintBugs(a)}
+
+
+  else if(t.id==="open-slack"){$("#slack-text").value=slackText(a);$("#slack-msg").textContent="";$("#slack").showModal()}
+  else if(t.id==="slack-close"){$("#slack").close()}
+  else if(t.id==="slack-copy"){
+    const ta=$("#slack-text");
+    navigator.clipboard.writeText(ta.value).then(()=>{$("#slack-msg").textContent="Copied."},()=>{ta.focus();ta.select();$("#slack-msg").textContent="Copy did not work here. The text is selected: press Ctrl or Cmd + C."});
+  }
+});
+document.addEventListener("submit",async e=>{
+  if(e.target.id==="vil-form"){e.preventDefault();vilStart(false);return}
+  if(e.target.id!=="ask-form") return; e.preventDefault();
+  const f=e.target, msg=$("#ask-msg"), btn=$("#ask-send"), app=f.app.value.trim();
+  if(app.length<2){msg.textContent="Enter an app name.";f.app.focus();return}
+  btn.disabled=true; msg.textContent="Adding…";
+  try{const r=await fetch("/api/requests",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({app,link:f.link.value.trim(),note:f.note.value.trim()})});
+    const b=await r.json().catch(()=>({}));
+    if(r.ok){msg.textContent=`${b.app} is in the queue. It will be reviewed within about an hour.`;f.reset();await loadQueue()}
+    else msg.textContent=b.message||(b.error==="sign_in_required"?"Sign in to add an app.":"That did not work. Try again in a minute.");
+  }catch{msg.textContent="The page could not reach the server. Check your connection and try again."}
+  btn.disabled=false;
+});
+document.addEventListener("click",async e=>{
+  const c=e.target.closest("[data-cancel]"); if(c){c.disabled=true;
+    try{const r=await fetch(`/api/requests/${c.dataset.cancel}/cancel`,{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});if(!r.ok){const b=await r.json().catch(()=>({}));const m=$("#ask-msg");if(m)m.textContent=b.message||"Could not cancel it."}}catch{}
+    loadQueue();}
+  if(e.target.id==="q-refresh") loadQueue();
+});
+setInterval(()=>{if(!location.hash||location.hash==="#apps")loadQueue()},30000);
+document.addEventListener("input",e=>{
+  const a=DATA.find(x=>x.id===state.app);
+  if(e.target.id==="f-q"){state.q=e.target.value;paintBugs(a)}
+  if(e.target.id==="f-area"){state.area=e.target.value;paintBugs(a)}
+  if(e.target.id==="a-q"){state.appq=e.target.value;$("#app-rows").innerHTML=appRows()}
+  if(e.target.id==="vil-speed"){state.speed=e.target.value}
+});
+addEventListener("hashchange",render);
+Promise.all([fetch("/api/reviews").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),fetch("/api/me").then(r=>r.ok?r.json():{user:null}).catch(()=>({user:null})),fetch("/api/requests").then(r=>r.ok?r.json():[]).catch(()=>[])])
+ .then(([d,m,q])=>{DATA=d;ME=m.user;REQ=q;render()})
+ .catch(()=>{$("#view").innerHTML='<p class="card">The review data did not load. Reload the page. If it still fails, the review data service may be down: try again in a few minutes.</p>'});
+</script>
+</body>
+</html>

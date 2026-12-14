@@ -1,0 +1,9 @@
+{
+  "name": "plug-review-desk",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Team review desk for viaSocket plugs (locked; data lives in plug-review-api)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

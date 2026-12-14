@@ -689,10 +689,14 @@ If a rule here disagrees with an older line of this file, **this section wins** 
 
 ## 7d. Review desk web app (user request 2026-12-14)
 
-- Live at https://plug-review-desk.embarko.app (Embarko app `plug-review-desk`, workspace walkover, public link by the user's choice). Source: `viasocket-review/webapp/` (`index.html`, `reviews.json`, `build_data.py`, `embarko.json`).
-- Views: Apps scoreboard, one app's file (score vs the 90 pass line, findings by action, dropdowns, API versions, dry run, missing, Slack message), Review run (replay of the checkers working step by step; labelled as a replay), Scoring.
-- After each new review, when the user asks to update the web app: add the app to `build_data.py`, run it, redeploy the two files with the same app name and the token in `~/.embarko/credentials` (ask the user for the key again if the file is gone; never print it, never commit it), open the link once, then commit.
-- Never put secrets, tokens, emails or raw records into `reviews.json`. Security findings name the place, never the value.
+- Team page: https://plug-review-team.embarko.app (Embarko service `plug-review-team`, workspace walkover, locked: team sign-in). Source `viasocket-review/webapp/desk/` (`server.js` serves `public/index.html` and passes `/api/reviews` and `/api/requests` to the data service with the UI key; it adds who is signed in from the Embarko user headers).
+- Data service: https://plug-review-api.embarko.app (service `plug-review-api`, unlocked, every data call needs a key). Source `viasocket-review/webapp/api/`. Store `$DATA_DIR/store.json` (reviews, queue). Seed reviews come from `api/seed-reviews.json` (made by `webapp/build_data.py`); a review the hourly agent saved (`source:'agent'`) is never overwritten by the seed.
+- The old link https://plug-review-desk.embarko.app is a static page that points to the team page.
+- Views: Apps (review form + queue, search, tiles), one app's file (score vs the 90 pass line, findings by action, dropdowns, API versions, dry run, missing, Slack message), Review village, Scoring.
+- Review village: 8 furry monster agents (App finder, Plug inspector, Connection checker, Actions checker, Triggers checker, Competitor scout, Dry-run tester, Reporter). Enter an app name: a reviewed app replays its recorded review step by step (found in viaSocket, counts, API versions, Zapier/n8n/Pipedream/Make counts as bars, missing actions, findings flying to the bug board, errors met during the review, dry run, score). An unknown name goes to the review queue. For each new review fill `compCounts` (`[actions, triggers]`, `[0,0]` = not listed, `None` = not checked) and `incidents` (errors met while reviewing, plain words, no secrets) in `build_data.py`.
+- Queue: reviewers add app names on the page. The hourly agent claims the queue with its own key (stored as an environment network secret, never in files), reviews read-only, then `PUT /api/reviews/:id` and `PATCH /api/requests/:id`.
+- Deploy: tar each folder, `POST https://ship.embarko.ai/apps` with X-App-Name, X-Agent-Name claude-code, X-Company-Id 80577 and the token in `~/.embarko/credentials` (ask the user again if the file is gone; never print it, never commit it). Env keys UI_KEY and CLAIM_CODE live only in Embarko env vars and the session scratchpad. Check `/health`, a 401 without a key, a 302 on the team page without sign-in, then commit.
+- Never put secrets, tokens, emails or raw records into the review data. Security findings name the place, never the value.
 
 ## 8. Limits
 - viaSocket ke apne plugs: sirf padhna + feedback; edit nahi.
